@@ -1,0 +1,362 @@
+{
+  "passed": 71,
+  "total": 71,
+  "results": [
+    {
+      "name": "8 módulos disponibles",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Comunidad apagada de fábrica",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Casilla envío deshabilitada",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Botón sincronizar oculto",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 320px inicio",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 320px evaluacion",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 320px territorio",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 320px clima",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 320px seguimiento",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 320px comunidad",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 320px aprender",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 320px proyecto",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 360px inicio",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 360px evaluacion",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 360px territorio",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 360px clima",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 360px seguimiento",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 360px comunidad",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 360px aprender",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 360px proyecto",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 390px inicio",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 390px evaluacion",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 390px territorio",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 390px clima",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 390px seguimiento",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 390px comunidad",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 390px aprender",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 390px proyecto",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 768px inicio",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 768px evaluacion",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 768px territorio",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 768px clima",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 768px seguimiento",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 768px comunidad",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 768px aprender",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 768px proyecto",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 1024px inicio",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 1024px evaluacion",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 1024px territorio",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 1024px clima",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 1024px seguimiento",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 1024px comunidad",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 1024px aprender",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 1024px proyecto",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 1440px inicio",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 1440px evaluacion",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 1440px territorio",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 1440px clima",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 1440px seguimiento",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 1440px comunidad",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 1440px aprender",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Layout 1440px proyecto",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Comparación dengue/leptospirosis y porcentajes",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Evaluación no persistida",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Aviso inmediato ante señales de alarma",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Guardado local confirmado",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin consentimiento no se envía",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "No queda formulario abierto tras persistir",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Entrada XSS solo texto",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Reportes sobreviven reinicio simulado",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Búsqueda de reportes",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Búsqueda reversible",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Backup conserva referencia remota",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Referencia restaurada no afirma verificación",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Borrado bloqueado si remoto no verificable",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Fallo localStorage no cierra formulario",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Fallo localStorage no crea informe visible",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Error de persistencia notificado",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Fallo seguimiento no crea fila",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Borrar datos locales sin remoto",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin errores JS en pruebas",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "limitations": "about:blank and localStorage mock. Not Netlify HTTPS / real Supabase"
+}

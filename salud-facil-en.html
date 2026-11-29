@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en" class="reading-page">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#153a32">
+  <link rel="alternate" hreflang="es-PE" href="./salud-facil.html">
+  <link rel="alternate" hreflang="en" href="./salud-facil-en.html">
+  <link rel="alternate" hreflang="pt-BR" href="./salud-facil-pt.html">
+  <meta name="description" content="Plain-language health information and audio to get help, find care, and prevent dengue and leptospirosis in Sullana.">
+  <title>Health made easy · Alerta Chira</title>
+  <link rel="icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./salud-facil.css?v=4.11.0">
+  <link rel="stylesheet" href="./lectura.css?v=4.11.0">
+  <script defer src="./lectura.js?v=4.11.0"></script>
+  <script defer src="./barrio-datos.js?v=4.4.0"></script>
+  <script defer src="./salud-datos.js?v=4.11.0"></script>
+  <script defer src="./salud-facil.js?v=4.11.0"></script>
+</head>
+<body class="easy">
+  <script type="application/json" id="easy-messages">{"province": "Sullana province", "all": "All districts", "one": "health center", "many": "health centers", "date": "Hours from the {date} registry.", "empty": "No health centers in this selection. You can call 113 for advice.", "call": "Call", "advice": "Call 113 for advice", "directions": "Get directions in Google Maps", "hours": "Published hours", "ask_center": "Ask the health center", "open_all_day": "24 hours", "quick_confirm": "If you can, check availability with the facility before going.", "quick_other": "A quick care listing for {district} is pending. Use the directory to find local facilities.", "quick_services": {"emergency": "Hospital with an emergency department", "inpatient": "Health center with inpatient care"}, "quick_access": "Ask the facility about step-free access and written communication.", "quick_review": "Sources reviewed: {review}. Registry date: {registry}.", "quick_service_source": "Source for the service (Spanish)", "quick_pilot": "Listings for Sullana and Bellavista. If you can, check availability with the facility before going."}</script>
+  <a class="easy-skip" href="#principal">Skip to content</a>
+  <header class="easy-header">
+    <div class="easy-wrap easy-bar">
+      <a class="easy-brand" href="./index.html#inicio"><img src="./icon-192.png" alt="" width="40" height="40"><span>Alerta Chira</span></a>
+      <a id="easy-full-health" href="./salud.html">Full health section (Spanish)</a>
+    </div>
+  </header>
+  <main class="easy-wrap" id="principal" tabindex="-1">
+    <header class="easy-intro">
+      <h1>Health made easy</h1>
+      <p>Find help and learn how to stay safe in Sullana province, Peru.</p>
+      <nav class="easy-languages" aria-label="Language">
+        <span aria-hidden="true">Language</span>
+        <a href="./salud-facil.html" data-easy-language lang="es-PE" hreflang="es-PE">Español</a>
+        <a href="./salud-facil-en.html" data-easy-language lang="en" hreflang="en" aria-current="page">English</a>
+        <a href="./salud-facil-pt.html" data-easy-language lang="pt-BR" hreflang="pt-BR">Português</a>
+        <a href="#audios-originarios">Quechua and other languages</a>
+      </nav>
+    </header>
+
+    <section class="easy-care" aria-labelledby="atencion-ahora">
+      <h2 id="atencion-ahora" tabindex="-1">I need care now</h2>
+      <div class="easy-emergency easy-panel" id="ayuda">
+        <h3>In an emergency</h3>
+        <p>Get medical care right away. If you need help calling, ask someone nearby.</p>
+        <a class="easy-button easy-urgent" href="tel:106">Call 106 · SAMU</a>
+        <a class="easy-text-link" href="https://www.gob.pe/547">Official emergency numbers (Spanish)</a>
+        <details class="easy-help-message">
+          <summary>Show someone a message asking for help</summary>
+          <p lang="es-PE">Necesito ayuda médica. Por favor, llama al 106 y explica dónde estamos.</p>
+          <p class="easy-note">I need medical help. Please call 106 and explain where we are.</p>
+        </details>
+      </div>
+      <div class="easy-care-directory">
+        <h3>Find care in your district</h3>
+        <div class="easy-directory-control" id="quick-district-control" hidden>
+          <label for="quick-district">District</label>
+          <select id="quick-district"></select>
+        </div>
+        <p id="quick-status" class="easy-note" role="status"></p>
+        <ul id="quick-places" class="easy-centers easy-care-list"></ul>
+        <div class="easy-care-links">
+          <a id="quick-directory-link" href="./salud.html#lugares">See the district’s health centers</a>
+          <a href="#orientacion">Health advice by phone or WhatsApp · MINSA</a>
+        </div>
+      </div>
+    </section>
+
+    <nav aria-label="Jump to a topic" class="easy-navigation">
+      <a href="#orientacion">Get health advice</a>
+      <a href="#centros">Find a health center</a>
+      <a href="#alarmas">Read the warning signs</a>
+      <a href="#prevencion">Learn how to prevent illness</a>
+    </nav>
+
+    <section class="easy-access" aria-labelledby="easy-access-title">
+      <h2 id="easy-access-title">Accessibility options</h2>
+      <div class="easy-supports">
+        <details class="easy-support" id="senas">
+          <summary>Peruvian Sign Language</summary>
+          <div class="easy-support-body">
+            <p>Watch the official video about dengue warning signs with Peruvian Sign Language interpretation. You can also ask for health advice in writing.</p>
+            <ul>
+              <li><a href="https://www.facebook.com/DireccionRegionalDeSaludPiura/videos/706763788111813/">Watch the dengue video on Facebook · DIRESA Piura</a></li>
+              <li><a href="https://www.digesa.minsa.gob.pe/Boletines/BOLETIN%20DE%20SALUD%20AMBIENTAL%20-%20LIMA%20METROPOLITANA%20Y%20REGIONES%20VOL%2040-%202024.pdf#page=20">See the video entry in the DIGESA bulletin (Spanish PDF)</a></li>
+              <li><a href="https://wa.me/51955557000">Message MINSA on WhatsApp</a></li>
+            </ul>
+          </div>
+        </details>
+        <details class="easy-support easy-settings" id="ajustes">
+          <summary>Text, contrast and movement</summary>
+          <div class="easy-support-body" data-reading-options hidden>
+            <div class="reading-controls">
+              <label for="easy-text-size">Text size
+                <select id="easy-text-size" data-reading-size>
+                  <option value="normal">Default</option>
+                  <option value="large">Large · 150%</option>
+                  <option value="largest">Extra large · 200%</option>
+                </select>
+              </label>
+              <label class="reading-check"><input type="checkbox" data-reading-contrast> Increase contrast</label>
+              <label class="reading-check"><input type="checkbox" data-reading-motion> Reduce motion</label>
+              <label class="reading-check"><input type="checkbox" data-reading-targets> Make touch controls larger</label>
+              <button type="button" class="easy-button easy-outline" data-reading-reset>Reset settings</button>
+            </div>
+            <p class="easy-note" role="status" data-reading-status data-reset="Accessibility settings reset." data-unsaved="Settings apply on this page. Your browser couldn’t save them for next time."></p>
+          </div>
+          <p class="easy-support-body easy-note">Use Tab to move. Press Enter or Space to open an option.</p>
+        </details>
+        <details class="easy-support" id="audio">
+          <summary>Audio and transcripts</summary>
+          <div class="easy-support-body">
+            <p>Listen to a guide in your chosen language. The same information is written next to the player.</p>
+            <ul>
+              <li><a href="#reproducir-alarmas">Listen to the warning signs</a></li>
+              <li><a href="#reproducir-dengue">Listen to how to prevent dengue</a></li>
+              <li><a href="#reproducir-leptospirosis">Listen to how to prevent leptospirosis</a></li>
+            </ul>
+          </div>
+        </details>
+        <details class="easy-support" id="pasos">
+          <summary>Guide in short steps</summary>
+          <div class="easy-support-body">
+            <ol>
+              <li>If you see a warning sign, get help now. <a href="#alarmas">Read the warning signs</a>.</li>
+              <li>Choose your district to find care. <a href="#centros">Find a health center</a>.</li>
+              <li>At home, cover stored water. During a flood, avoid walking through floodwater. <a href="#prevencion">Learn how to prevent illness</a>.</li>
+            </ol>
+          </div>
+        </details>
+        <details class="easy-support" id="lenguas">
+          <summary>Quechua and other languages</summary>
+          <div class="easy-support-body" id="audios-originarios" tabindex="-1">
+            <p>MINSA has a video in Quechua about dengue, as well as health resources in Aymara, Asháninka, Shipibo-Konibo, Awajún, and other languages.</p>
+            <ul>
+              <li><a href="https://www.youtube.com/watch?v=6s7BMp1f17w">Watch the video about dengue in Quechua · MINSA</a></li>
+              <li><a href="https://www.gob.pe/saludenpueblosindigenas">Health resources in Indigenous languages · MINSA</a></li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="easy-section" id="orientacion" tabindex="-1" aria-labelledby="easy-help-title">
+      <h2 id="easy-help-title">Get health advice</h2>
+      <p>Peru’s Ministry of Health (MINSA) offers free health advice through its 113 line.</p>
+      <div class="easy-actions">
+        <a class="easy-button" href="tel:113">Call 113</a>
+        <a class="easy-button easy-outline" href="https://wa.me/51955557000">Message MINSA on WhatsApp</a>
+      </div>
+      <p class="easy-note"><a href="https://www.gob.pe/555-recibir-informacion-y-orientacion-en-salud-linea-113-salud">See all 113 contact options (Spanish)</a></p>
+    </section>
+
+    <section class="easy-section" id="centros" tabindex="-1" aria-labelledby="easy-centers-title">
+      <h2 id="easy-centers-title">Find a health center</h2>
+      <p>Choose your district. Call the health center to confirm its hours and ask about accessibility.</p>
+      <div class="easy-directory-control" id="easy-directory-control" hidden>
+        <label for="easy-district">District</label>
+        <select id="easy-district"></select>
+      </div>
+      <p id="easy-directory-status" class="easy-note" role="status"></p>
+      <ul id="easy-centers" class="easy-centers"></ul>
+      <p class="easy-note"><a id="easy-full-directory" href="./salud.html#lugares">See the full health directory (Spanish)</a></p>
+    </section>
+
+    <section class="easy-section" id="alarmas" aria-labelledby="easy-signs-title">
+      <h2 id="easy-signs-title">Warning signs</h2>
+      <article class="easy-panel">
+        <div data-audio-text="alarmas">
+          <p>Get medical care right away if you or someone else has any of these warning signs.</p>
+          <ul>
+            <li>Severe belly pain.</li>
+            <li>Vomiting that won’t stop.</li>
+            <li>Bleeding, for example from the nose or gums.</li>
+            <li>Extreme sleepiness or trouble waking up.</li>
+            <li>Trouble breathing.</li>
+          </ul>
+          <p>You can call 106 in Piura. If you need help calling, ask someone nearby.</p>
+        </div>
+        <div class="easy-player" id="reproducir-alarmas" tabindex="-1">
+          <p id="easy-audio-alarmas"><strong>Listen to the warning signs</strong></p>
+          <audio controls preload="none" aria-labelledby="easy-audio-alarmas" src="./assets/salud-facil/alarmas-en.mp3"></audio>
+        </div>
+        <p class="easy-note"><a href="https://www.gob.pe/41804-que-es-el-dengue-sintomas-y-signos">Dengue warning signs · MINSA (Spanish)</a></p>
+      </article>
+    </section>
+
+    <section class="easy-section" id="prevencion" aria-labelledby="easy-prevention-title">
+      <h2 id="easy-prevention-title">Prevention</h2>
+      <div class="easy-prevention-grid">
+        <article class="easy-panel" aria-labelledby="easy-dengue-title">
+          <h3 id="easy-dengue-title">Dengue</h3>
+          <div data-audio-text="dengue">
+            <p>A mosquito bite can spread dengue.</p>
+            <ul>
+              <li>Cover the containers you use to store water.</li>
+              <li>Wash and scrub buckets and other water containers.</li>
+              <li>Empty water that collects in tires, bottles and other objects.</li>
+              <li>Use insect repellent and follow the instructions on the label.</li>
+            </ul>
+          </div>
+          <div class="easy-player" id="reproducir-dengue" tabindex="-1">
+            <p id="easy-audio-dengue"><strong>Listen to how to prevent dengue</strong></p>
+            <audio controls preload="none" aria-labelledby="easy-audio-dengue" src="./assets/salud-facil/dengue-en.mp3"></audio>
+          </div>
+          <p class="easy-note"><a href="https://www.gob.pe/institucion/minsa/noticias/1386294-minsa-brinda-recomendaciones-para-evitar-enfermar-por-dengue-y-leptospirosis-en-feriado-largo">Dengue prevention · MINSA (Spanish)</a></p>
+        </article>
+        <article class="easy-panel" aria-labelledby="easy-lepto-title">
+          <h3 id="easy-lepto-title">Leptospirosis</h3>
+          <div data-audio-text="leptospirosis">
+            <p>Floodwater and mud can be contaminated.</p>
+            <ul>
+              <li>Avoid walking through puddles or flooded areas.</li>
+              <li>If you have to cross, wear rubber boots.</li>
+              <li>Wash your hands with soap and water.</li>
+              <li>Keep trash in sealed bags to keep rats away.</li>
+            </ul>
+            <p>If you develop a fever after being in floodwater, go to a health center and tell them what happened.</p>
+          </div>
+          <div class="easy-player" id="reproducir-leptospirosis" tabindex="-1">
+            <p id="easy-audio-lepto"><strong>Listen to how to prevent leptospirosis</strong></p>
+            <audio controls preload="none" aria-labelledby="easy-audio-lepto" src="./assets/salud-facil/leptospirosis-en.mp3"></audio>
+          </div>
+          <p class="easy-note"><a href="https://www.gob.pe/113355-que-es-la-leptospirosis">Leptospirosis prevention · MINSA (Spanish)</a></p>
+        </article>
+      </div>
+    </section>
+  </main>
+  <footer class="easy-footer">
+    <div class="easy-wrap easy-bar"><span>Alerta Chira · Sullana, Piura</span><a href="./privacidad.html">Privacy (Spanish)</a></div>
+  </footer>
+</body>
+</html>

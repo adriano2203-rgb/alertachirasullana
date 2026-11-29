@@ -1,0 +1,61 @@
+.health-intro { padding-bottom: 20px; }
+.health-nav { margin: 20px 0; }
+.urgent-care, .health-section-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+}
+.urgent-care { border-color: #edc5b8; background: #fff1eb; }
+.urgent-care h2 { color: #742f22; font-size: 22px; }
+.urgent-care p { margin-top: 6px; color: #6c433b; }
+.urgent-care .controls { margin: 0; }
+.button.urgent-call { background: #973d2f; border-color: #973d2f; }
+.today-panel { background: #edf6ed; border-color: #bbd8c6; border-radius: 15px; }
+.today-panel > .controls { margin-top: 16px; }
+.health-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%,180px),1fr)); gap: 14px; }
+.directory-filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.6fr); }
+.health-field { display: grid; min-width: 0; gap: 5px; font-size: .875rem; font-weight: 700; }
+.health-field input, .health-field select {
+  color: var(--ink); background: white; border: 1px solid #8da99b; border-radius: 8px;
+  padding: 8px 10px; width: 100%; min-height: 44px; font: 1rem/1.4 system-ui,sans-serif;
+}
+.health-section-head > .health-field { width: min(100%, 245px); }
+.health-source-list { margin: 12px 0 0; padding-left: 22px; }
+.health-source-list li + li { margin-top: 10px; }
+.archived-snapshot, .official-sources { margin-top: 14px; }
+.archived-snapshot summary, .weekly-details summary {
+  font-weight: 740; min-height: 44px; padding-block: 10px; cursor: pointer;
+}
+.archived-snapshot .health-field { width: min(100%, 280px); margin-bottom: 12px; }
+.health-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.health-table th, .health-table td { text-align: start; padding: 9px 6px; border-bottom: 1px solid var(--line); }
+.health-card > .note { margin: 4px 0; }
+.health-card .button { margin-top: 4px; }
+.health-card dl { display: grid; row-gap: 8px; margin: 10px 0 14px; }
+.health-card dt, .health-card dd { margin: 0; }
+.health-card dt { font-size: .875rem; color: #37594d; font-weight: 700; }
+.notice-list { display: grid; gap: 10px; list-style: none; margin: 12px 0 0; padding: 0; }
+.notice-meta { font-size: .875rem; color: #37594d; margin: 5px 0; }
+.notice-summary { margin: 8px 0; }
+#latest-notice { margin-top: 12px; }
+.feed-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.feed-actions .health-field { flex: 1 1 200px; }
+.weekly-panel .health-filters { margin-block: 12px; }
+.weekly-bars {
+  display: grid; grid-template-columns: repeat(var(--weeks,52),minmax(0,1fr)); gap: 2px;
+  height: 116px; margin: 14px 0 4px; padding: 0; border-bottom: 1px solid #789b8b;
+}
+.weekly-bars i { display: block; height: var(--bar); align-self: end; background: #16705c; border-radius: 3px 3px 0 0; }
+.weekly-axis { display: flex; justify-content: space-between; color: #37594d; font-size: .875rem; }
+.weekly-table-wrap { max-height: 360px; overflow: auto; padding-inline: 3px; }
+.weekly-table-wrap thead { background: white; position: sticky; top: 0; }
+.offline-card-content { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; overflow-wrap: anywhere; }
+.offline-card-content ul { padding-left: 20px; }
+.offline-card-content li + li { margin-top: 7px; }
+@media (max-width: 680px) {
+  .directory-filters { grid-template-columns: minmax(0, 1fr); }
+  .urgent-care .controls { width: 100%; }
+  .urgent-care .controls a { flex: 1 1 auto; }
+}
+@media (max-width: 420px) {
+  .health-table th, .health-table td { font-size: .875rem; padding-inline: 3px; }
+  .weekly-bars { gap: 1px; height: 85px; }
+}

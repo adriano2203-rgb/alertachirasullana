@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#12362f">
+  <title>Portal de colegios · Alerta Chira</title>
+  <link rel="icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./colegios.css?v=4.8.0">
+  <script defer src="./cloud-config.js"></script>
+  <script defer src="./vendor/supabase/supabase.js"></script>
+  <script defer src="./turnstile.js?v=4.6.1"></script>
+  <script defer src="./zonas-datos.js?v=4.8.0"></script>
+  <script defer src="./colegios.js?v=4.8.0"></script>
+</head>
+<body>
+  <header class="portal-bar">
+    <a href="./index.html#comunidad" class="portal-brand"><img src="./icon-192.png" width="38" height="38" alt=""><span>Alerta Chira</span></a>
+    <div class="portal-links"><a href="./salud.html#lugares">Buscar atención</a><button type="button" class="secondary" id="sign-out" hidden>Cerrar sesión</button></div>
+  </header>
+  <main>
+    <h1 id="portal-title">Portal de colegios</h1>
+    <p class="intro" id="portal-intro">Comparte los trabajos de tu brigada escolar en un espacio privado.</p>
+    <p id="portal-status" class="message" role="status"></p>
+    <form id="sign-in" class="panel login" hidden>
+      <h2>Iniciar sesión</h2>
+      <label>Correo de la cuenta<input type="email" id="login-email" autocomplete="username" required></label>
+      <label>Contraseña<input type="password" id="login-password" autocomplete="current-password" required></label>
+      <div id="login-captcha" class="login-captcha" role="region" aria-label="Verificación antibots" tabindex="-1" hidden></div>
+      <button type="submit" id="login-submit">Entrar al portal</button>
+    </form>
+
+    <section id="admin-area" class="admin-grid" aria-label="Administración de colegios" hidden>
+      <div class="panel">
+        <div class="evidence-header"><h2>Colegios</h2><button type="button" class="secondary" id="refresh-schools">Actualizar colegios</button></div>
+        <label>Seleccionar colegio<select id="school-select"></select></label>
+        <p id="school-access" class="muted"></p>
+        <div class="actions">
+          <button type="button" class="secondary" id="edit-school" hidden>Editar colegio</button>
+          <button type="button" class="secondary" id="school-toggle" hidden></button>
+        </div>
+      </div>
+      <form id="school-form" class="panel">
+        <h2 id="school-form-title">Vincular un colegio</h2>
+        <p class="muted">Usa un correo que ya esté confirmado en Supabase Auth.</p>
+        <label>Nombre del colegio<input type="text" id="school-name" minlength="2" maxlength="120" required></label>
+        <label>Correo institucional<input type="email" id="school-email" required></label>
+        <div class="actions">
+          <button type="submit" id="school-save">Vincular colegio</button>
+          <button type="button" class="secondary" id="cancel-school" hidden>Cancelar edición</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="zones-admin" class="panel zones-admin" aria-labelledby="zones-admin-title" hidden>
+      <div class="evidence-header">
+        <div><h2 id="zones-admin-title">Moderación de zonas</h2><p class="muted">Revisa el área y el indicio ambiental antes de decidir qué aparece en el mapa.</p></div>
+        <button type="button" class="secondary" id="zones-admin-refresh">Consultar zonas</button>
+      </div>
+      <label for="zones-admin-filter">Estado
+        <select id="zones-admin-filter"><option value="pendiente">Pendientes</option><option value="aprobada">Aprobadas</option></select>
+      </label>
+      <p id="zones-admin-status" class="muted" role="status"></p>
+      <ul id="zones-admin-list"></ul>
+    </section>
+
+    <section id="evidence-area" aria-labelledby="evidence-title" hidden>
+      <div class="evidence-header">
+        <h2 id="evidence-title">Evidencias</h2>
+        <button type="button" class="secondary" id="refresh-files">Actualizar archivos</button>
+      </div>
+      <form id="upload-form" class="panel upload" hidden>
+        <label for="upload-files">Subir evidencias</label>
+        <p class="muted" id="formats">Fotos, videos, PDF, CSV o Excel. Hasta 50 MB por archivo. Evita subir datos o imágenes identificables de estudiantes.</p>
+        <input type="file" id="upload-files" multiple aria-describedby="formats"
+          accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.pdf,.csv,.xlsx" required>
+        <button type="submit">Subir a la nube</button>
+      </form>
+      <div id="file-list" class="panel" aria-live="polite"></div>
+      <button type="button" class="secondary" id="load-more" hidden>Ver más archivos</button>
+    </section>
+  </main>
+
+  <dialog id="preview" aria-labelledby="preview-title">
+    <div class="evidence-header">
+      <h2 id="preview-title"></h2>
+      <form method="dialog"><button type="submit" class="secondary">Cerrar</button></form>
+    </div>
+    <div id="preview-content"></div>
+  </dialog>
+</body>
+</html>

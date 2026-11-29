@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="${locale}" class="reading-page">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#153a32">
+  <link rel="alternate" hreflang="es-PE" href="./salud-facil.html">
+  <link rel="alternate" hreflang="en" href="./salud-facil-en.html">
+  <link rel="alternate" hreflang="pt-BR" href="./salud-facil-pt.html">
+  <meta name="description" content="${description}">
+  <title>${title} · Alerta Chira</title>
+  <link rel="icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./salud-facil.css?v=4.11.0">
+  <link rel="stylesheet" href="./lectura.css?v=4.11.0">
+  <script defer src="./lectura.js?v=4.11.0"></script>
+  <script defer src="./barrio-datos.js?v=4.4.0"></script>
+  <script defer src="./salud-datos.js?v=4.11.0"></script>
+  <script defer src="./salud-facil.js?v=4.11.0"></script>
+</head>
+<body class="easy">
+  <script type="application/json" id="easy-messages">${messages}</script>
+  <a class="easy-skip" href="#principal">${skip}</a>
+  <header class="easy-header">
+    <div class="easy-wrap easy-bar">
+      <a class="easy-brand" href="./index.html#inicio"><img src="./icon-192.png" alt="" width="40" height="40"><span>Alerta Chira</span></a>
+      <a id="easy-full-health" href="./salud.html">${full_health}</a>
+    </div>
+  </header>
+  <main class="easy-wrap" id="principal" tabindex="-1">
+    <header class="easy-intro">
+      <h1>${title}</h1>
+      <p>${intro}</p>
+      <nav class="easy-languages" aria-label="${languages}">
+        <span aria-hidden="true">${languages}</span>
+        ${language_links}
+        <a href="#audios-originarios">${origin_link}</a>
+      </nav>
+    </header>
+
+    <section class="easy-care" aria-labelledby="atencion-ahora">
+      <h2 id="atencion-ahora" tabindex="-1">${quick_title}</h2>
+      <div class="easy-emergency easy-panel" id="ayuda">
+        <h3>${emergency}</h3>
+        <p>${emergency_intro}</p>
+        <a class="easy-button easy-urgent" href="tel:106">${call106}</a>
+        <a class="easy-text-link" href="https://www.gob.pe/547">${official_emergency}</a>
+        <details class="easy-help-message">
+          <summary>${show_message}</summary>
+          <p lang="es-PE">${help_message}</p>
+          ${help_translation}
+        </details>
+      </div>
+      <div class="easy-care-directory">
+        <h3>${quick_find}</h3>
+        <div class="easy-directory-control" id="quick-district-control" hidden>
+          <label for="quick-district">${district}</label>
+          <select id="quick-district"></select>
+        </div>
+        <p id="quick-status" class="easy-note" role="status"></p>
+        <ul id="quick-places" class="easy-centers easy-care-list"></ul>
+        <div class="easy-care-links">
+          <a id="quick-directory-link" href="./salud.html#lugares">${quick_more_centers}</a>
+          <a href="#orientacion">${quick_orientation}</a>
+        </div>
+      </div>
+    </section>
+
+    <nav aria-label="${topic_navigation}" class="easy-navigation">
+      <a href="#orientacion">${ask_help}</a>
+      <a href="#centros">${find_center}</a>
+      <a href="#alarmas">${see_signs}</a>
+      <a href="#prevencion">${see_prevention}</a>
+    </nav>
+
+    <section class="easy-access" aria-labelledby="easy-access-title">
+      <h2 id="easy-access-title">${access}</h2>
+      <div class="easy-supports">
+        <details class="easy-support" id="senas">
+          <summary>${sign_language}</summary>
+          <div class="easy-support-body">
+            <p>${lsp_intro}</p>
+            <ul>
+              <li><a href="https://www.facebook.com/DireccionRegionalDeSaludPiura/videos/706763788111813/">${lsp_video}</a></li>
+              <li><a href="https://www.digesa.minsa.gob.pe/Boletines/BOLETIN%20DE%20SALUD%20AMBIENTAL%20-%20LIMA%20METROPOLITANA%20Y%20REGIONES%20VOL%2040-%202024.pdf#page=20">${lsp_source}</a></li>
+              <li><a href="https://wa.me/51955557000">${whatsapp}</a></li>
+            </ul>
+          </div>
+        </details>
+        <details class="easy-support easy-settings" id="ajustes">
+          <summary>${reading}</summary>
+          <div class="easy-support-body" data-reading-options hidden>
+            <div class="reading-controls">
+              <label for="easy-text-size">${text_size}
+                <select id="easy-text-size" data-reading-size>
+                  <option value="normal">${normal}</option>
+                  <option value="large">${large}</option>
+                  <option value="largest">${largest}</option>
+                </select>
+              </label>
+              <label class="reading-check"><input type="checkbox" data-reading-contrast> ${contrast}</label>
+              <label class="reading-check"><input type="checkbox" data-reading-motion> ${motion}</label>
+              <label class="reading-check"><input type="checkbox" data-reading-targets> ${targets}</label>
+              <button type="button" class="easy-button easy-outline" data-reading-reset>${reset}</button>
+            </div>
+            <p class="easy-note" role="status" data-reading-status data-reset="${reset_notice}" data-unsaved="${unsaved}"></p>
+          </div>
+          <p class="easy-support-body easy-note">${keyboard}</p>
+        </details>
+        <details class="easy-support" id="audio">
+          <summary>${audio_text}</summary>
+          <div class="easy-support-body">
+            <p>${audio_intro}</p>
+            <ul>
+              <li><a href="#reproducir-alarmas">${hear_warning}</a></li>
+              <li><a href="#reproducir-dengue">${hear_dengue}</a></li>
+              <li><a href="#reproducir-leptospirosis">${hear_lepto}</a></li>
+            </ul>
+          </div>
+        </details>
+        <details class="easy-support" id="pasos">
+          <summary>${step_by_step}</summary>
+          <div class="easy-support-body">
+            <ol>
+              <li>${step_one} <a href="#alarmas">${see_signs}</a>.</li>
+              <li>${step_two} <a href="#centros">${find_center}</a>.</li>
+              <li>${step_three} <a href="#prevencion">${see_prevention}</a>.</li>
+            </ol>
+          </div>
+        </details>
+        <details class="easy-support" id="lenguas">
+          <summary>${origin_link}</summary>
+          <div class="easy-support-body" id="audios-originarios" tabindex="-1">
+            <p>${origin_intro}</p>
+            <ul>
+              <li><a href="https://www.youtube.com/watch?v=6s7BMp1f17w">${quechua_video}</a></li>
+              <li><a href="https://www.gob.pe/saludenpueblosindigenas">${origin_source}</a></li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="easy-section" id="orientacion" tabindex="-1" aria-labelledby="easy-help-title">
+      <h2 id="easy-help-title">${ask_help}</h2>
+      <p>${help_intro}</p>
+      <div class="easy-actions">
+        <a class="easy-button" href="tel:113">${call113}</a>
+        <a class="easy-button easy-outline" href="https://wa.me/51955557000">${whatsapp}</a>
+      </div>
+      <p class="easy-note"><a href="https://www.gob.pe/555-recibir-informacion-y-orientacion-en-salud-linea-113-salud">${channels}</a></p>
+    </section>
+
+    <section class="easy-section" id="centros" tabindex="-1" aria-labelledby="easy-centers-title">
+      <h2 id="easy-centers-title">${find_center}</h2>
+      <p>${choose_district}</p>
+      <div class="easy-directory-control" id="easy-directory-control" hidden>
+        <label for="easy-district">${district}</label>
+        <select id="easy-district"></select>
+      </div>
+      <p id="easy-directory-status" class="easy-note" role="status"></p>
+      <ul id="easy-centers" class="easy-centers"></ul>
+      <p class="easy-note"><a id="easy-full-directory" href="./salud.html#lugares">${full_directory}</a></p>
+    </section>
+
+    <section class="easy-section" id="alarmas" aria-labelledby="easy-signs-title">
+      <h2 id="easy-signs-title">${warning_signs}</h2>
+      <article class="easy-panel">
+        <div data-audio-text="alarmas">
+          <p>${warning_intro}</p>
+          <ul>
+            <li>${sign_pain}</li>
+            <li>${sign_vomit}</li>
+            <li>${sign_bleed}</li>
+            <li>${sign_sleep}</li>
+            <li>${sign_breath}</li>
+          </ul>
+          <p>${call_nearby}</p>
+        </div>
+        <div class="easy-player" id="reproducir-alarmas" tabindex="-1">
+          <p id="easy-audio-alarmas"><strong>${hear_warning}</strong></p>
+          <audio controls preload="none" aria-labelledby="easy-audio-alarmas" src="./assets/salud-facil/alarmas${audio_suffix}.mp3"></audio>
+        </div>
+        <p class="easy-note"><a href="https://www.gob.pe/41804-que-es-el-dengue-sintomas-y-signos">${source_warning}</a></p>
+      </article>
+    </section>
+
+    <section class="easy-section" id="prevencion" aria-labelledby="easy-prevention-title">
+      <h2 id="easy-prevention-title">${prevention}</h2>
+      <div class="easy-prevention-grid">
+        <article class="easy-panel" aria-labelledby="easy-dengue-title">
+          <h3 id="easy-dengue-title">Dengue</h3>
+          <div data-audio-text="dengue">
+            <p>${dengue_intro}</p>
+            <ul>
+              <li>${dengue_cover}</li>
+              <li>${dengue_scrub}</li>
+              <li>${dengue_empty}</li>
+              <li>${dengue_repellent}</li>
+            </ul>
+          </div>
+          <div class="easy-player" id="reproducir-dengue" tabindex="-1">
+            <p id="easy-audio-dengue"><strong>${hear_dengue}</strong></p>
+            <audio controls preload="none" aria-labelledby="easy-audio-dengue" src="./assets/salud-facil/dengue${audio_suffix}.mp3"></audio>
+          </div>
+          <p class="easy-note"><a href="https://www.gob.pe/institucion/minsa/noticias/1386294-minsa-brinda-recomendaciones-para-evitar-enfermar-por-dengue-y-leptospirosis-en-feriado-largo">${source_dengue}</a></p>
+        </article>
+        <article class="easy-panel" aria-labelledby="easy-lepto-title">
+          <h3 id="easy-lepto-title">${lepto_name}</h3>
+          <div data-audio-text="leptospirosis">
+            <p>${lepto_intro}</p>
+            <ul>
+              <li>${lepto_avoid}</li>
+              <li>${lepto_boots}</li>
+              <li>${lepto_wash}</li>
+              <li>${lepto_trash}</li>
+            </ul>
+            <p>${lepto_fever}</p>
+          </div>
+          <div class="easy-player" id="reproducir-leptospirosis" tabindex="-1">
+            <p id="easy-audio-lepto"><strong>${hear_lepto}</strong></p>
+            <audio controls preload="none" aria-labelledby="easy-audio-lepto" src="./assets/salud-facil/leptospirosis${audio_suffix}.mp3"></audio>
+          </div>
+          <p class="easy-note"><a href="https://www.gob.pe/113355-que-es-la-leptospirosis">${source_lepto}</a></p>
+        </article>
+      </div>
+    </section>
+  </main>
+  <footer class="easy-footer">
+    <div class="easy-wrap easy-bar"><span>Alerta Chira · Sullana, Piura</span><a href="./privacidad.html">${privacy}</a></div>
+  </footer>
+</body>
+</html>

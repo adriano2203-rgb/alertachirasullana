@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="es-PE" class="reading-page">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#153a32">
+  <meta name="description" content="Consulta los avisos sanitarios, horarios de atención y datos epidemiológicos de la provincia de Sullana, Piura.">
+  <title>Buscar atención · Alerta Chira</title>
+  <link rel="icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./barrio.css?v=4.6.0">
+  <link rel="stylesheet" href="./salud.css?v=4.6.0">
+  <link rel="stylesheet" href="./lectura.css?v=4.11.0">
+  <script defer src="./lectura.js?v=4.11.0"></script>
+  <script defer src="./barrio-datos.js?v=4.4.0"></script>
+  <script defer src="./salud-datos.js?v=4.11.0"></script>
+  <script defer src="./salud-semanas.js?v=4.6.0"></script>
+  <script defer src="./salud.js?v=4.11.0"></script>
+</head>
+<body class="public-health">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="masthead">
+    <div class="wrap header-inner">
+      <a class="brand" href="./index.html#inicio"><img src="./icon-192.png" width="40" height="40" alt=""><span>Alerta Chira</span></a>
+      <div class="health-header-links">
+        <a class="back-link" href="./index.html#inicio">Volver al inicio</a>
+        <a class="easy-entry" id="health-easy-link" href="./salud-facil.html">Abrir Salud fácil</a>
+      </div>
+    </div>
+  </header>
+  <main class="wrap" id="contenido">
+    <header class="intro health-intro">
+      <h1>Salud hoy en mi distrito</h1>
+      <p>Avisos oficiales, atención y seguimiento en la provincia de Sullana.</p>
+    </header>
+    <section class="urgent-care panel" aria-labelledby="urgent-title">
+      <div>
+        <h2 id="urgent-title">Ante una emergencia médica</h2>
+        <p>Busca atención de inmediato. Puedes llamar al SAMU en Piura.</p>
+      </div>
+      <div class="controls">
+        <a class="button urgent-call" href="tel:106">Llamar al 106 · SAMU</a>
+        <a class="button secondary" href="tel:113">Línea 113 · Orientación</a>
+      </div>
+    </section>
+    <nav class="section-nav health-nav" aria-label="Servicios de salud">
+      <a href="#lugares">Buscar atención</a>
+      <a href="./salud-facil.html#atencion-ahora" id="health-quick-link">Necesito atención ahora</a>
+      <a href="#avisos">Avisos oficiales</a>
+      <a href="#situacion">Situación sanitaria</a>
+      <a href="#tarjeta">Tarjeta sin internet</a>
+      <a href="./index.html#seguimiento">Mi seguimiento</a>
+    </nav>
+    <details class="panel reading-settings" data-reading-options hidden>
+      <summary>Ajustes de lectura</summary>
+      <div class="reading-controls">
+        <label for="health-text-size">Tamaño del texto
+          <select id="health-text-size" data-reading-size>
+            <option value="normal">Normal</option>
+            <option value="large">Grande · 150 %</option>
+            <option value="largest">Muy grande · 200 %</option>
+          </select>
+        </label>
+        <label class="reading-check"><input type="checkbox" data-reading-contrast> Aumentar contraste</label>
+        <label class="reading-check"><input type="checkbox" data-reading-motion> Reducir movimiento</label>
+        <button type="button" class="button secondary" data-reading-reset>Restablecer ajustes</button>
+      </div>
+      <p class="note" role="status" data-reading-status></p>
+    </details>
+    <p id="health-offline" class="network-note" role="status" hidden>Estás consultando la versión guardada. Los enlaces de mapa y fuentes requieren internet.</p>
+    <noscript><p>Activa JavaScript para usar los filtros. Puedes llamar al <a href="tel:113">113</a> para orientación.</p></noscript>
+    <section class="today-panel panel" aria-labelledby="today-title">
+      <div class="health-section-head">
+        <h2 id="today-title">Última publicación verificada</h2>
+        <label class="health-field" for="today-district">Distrito<select id="today-district"></select></label>
+      </div>
+      <div id="latest-notice"></div>
+      <div class="controls">
+        <a class="button secondary" href="#avisos">Ver avisos y suscribirme</a>
+        <a class="button secondary" href="./index.html#evaluacion">Evaluar síntomas</a>
+      </div>
+    </section>
+    <section class="block" id="lugares" aria-labelledby="care-title">
+      <div class="section-head">
+        <h2 id="care-title">Establecimientos de salud</h2>
+        <p>Confirma el horario, el servicio y la dirección con el establecimiento antes de acudir.</p>
+      </div>
+      <div class="health-filters directory-filters">
+        <label class="health-field" for="health-district">Distrito<select id="health-district"></select></label>
+        <label class="health-field" for="place-service">Servicio u horario
+          <select id="place-service">
+            <option value="">Todo el directorio</option>
+            <option value="emergencies">Emergencias</option>
+            <option value="laboratory">Laboratorio</option>
+            <option value="full-day">Horario publicado de 24 horas</option>
+          </select>
+        </label>
+        <label class="health-field" for="place-search">Buscar por nombre o dirección<input type="search" id="place-search" maxlength="90" enterkeyhint="search"></label>
+      </div>
+      <p id="place-count" class="note" role="status"></p>
+      <div id="health-places" class="service-list"></div>
+      <p class="note"><a href="https://www.datosabiertos.gob.pe/dataset/registro-nacional-de-entidades-prestadoras-de-servicios-de-salud-renipress" target="_blank" rel="noopener noreferrer">Consultar RENIPRESS</a></p>
+    </section>
+    <section class="block" id="avisos" aria-labelledby="notices-title">
+      <div class="section-head">
+        <h2 id="notices-title">Avisos oficiales</h2>
+        <p>Consulta la fecha y el ámbito de cada publicación.</p>
+      </div>
+      <div class="panel">
+        <div class="health-section-head">
+          <div><h3>Seguir avisos</h3><p id="follow-status" class="note" role="status"></p></div>
+          <label class="health-field" for="notice-district">Distrito<select id="notice-district"></select></label>
+        </div>
+        <div class="controls">
+          <button class="button secondary" type="button" id="follow-district">Seguir en este navegador</button>
+          <button class="button secondary" type="button" id="show-feed" aria-controls="feed-panel" aria-expanded="false">Suscribirme con RSS</button>
+        </div>
+        <div id="feed-panel" hidden>
+          <p class="note">Agrega este enlace a tu lector de RSS para recibir las publicaciones que Alerta Chira incorpore al canal.</p>
+          <div class="feed-actions">
+            <label class="health-field" for="feed-url">Enlace del canal<input id="feed-url" readonly type="url"></label>
+            <button class="button secondary" id="copy-feed" type="button">Copiar enlace</button>
+          </div>
+          <p id="feed-status" class="note" role="status"></p>
+        </div>
+      </div>
+      <ul id="notice-list" class="notice-list"></ul>
+    </section>
+    <section class="block" id="situacion" aria-labelledby="situation-title">
+      <div class="section-head">
+        <h2 id="situation-title">Situación sanitaria</h2>
+        <p id="situation-district"></p>
+      </div>
+      <div class="panel weekly-panel">
+        <h3>Evolución por semanas</h3>
+        <div class="health-filters">
+          <label class="health-field" for="series-district">Distrito<select id="series-district"></select></label>
+          <label class="health-field" for="series-disease">Enfermedad
+            <select id="series-disease"><option value="dengue">Dengue</option><option value="leptospirosis">Leptospirosis</option></select>
+          </label>
+          <label class="health-field" for="series-year">Año<select id="series-year"></select></label>
+        </div>
+        <div id="weekly-series"></div>
+      </div>
+      <div class="panel official-sources">
+        <h3>Publicaciones oficiales</h3>
+        <p class="info-body">Usa los filtros de la fuente oficial para consultar datos recientes. La semana y la fecha de corte se indican en cada plataforma.</p>
+        <ul class="health-source-list">
+          <li><a href="https://app7.dge.gob.pe/maps/clima-salud/" target="_blank" rel="noopener noreferrer">Tendencias por distrito · CDC Perú</a></li>
+          <li><a href="https://app7.dge.gob.pe/maps2/sala_diaria_dengue.html" target="_blank" rel="noopener noreferrer">Dengue · Sala situacional del CDC Perú</a></li>
+          <li><a href="https://app7.dge.gob.pe/maps/sala_zoonosis/" target="_blank" rel="noopener noreferrer">Leptospirosis · Sala de zoonosis del CDC Perú</a></li>
+          <li><a href="https://www.gob.pe/institucion/regionpiura-dsrslcc/colecciones/4765-salas-situacionales-dsrslcc" target="_blank" rel="noopener noreferrer">Boletines de la Subregión de Salud Luciano Castillo Colonna</a></li>
+        </ul>
+      </div>
+      <details class="panel archived-snapshot">
+        <summary>Ver un corte histórico por distrito</summary>
+        <label class="health-field" for="snapshot-district">Filtrar la tabla por distrito<select id="snapshot-district"></select></label>
+        <div id="health-snapshot"></div>
+      </details>
+    </section>
+    <section class="block" id="tarjeta" aria-labelledby="offline-title">
+      <div class="section-head">
+        <h2 id="offline-title">Tarjeta de salud sin internet</h2>
+        <p>Descárgala y ábrela desde Archivos o Descargas cuando la necesites.</p>
+      </div>
+      <div class="panel offline-card">
+        <div class="health-section-head">
+          <label class="health-field" for="card-district">Distrito<select id="card-district"></select></label>
+          <button class="button secondary" id="download-health-card" type="button">Descargar tarjeta</button>
+        </div>
+        <div id="health-card-content" class="offline-card-content"></div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-foot">
+    <div class="wrap foot-inner">
+      <span>Alerta Chira · Sullana, Piura</span>
+      <a href="https://www.gob.pe/547" target="_blank" rel="noopener noreferrer">Teléfonos oficiales de emergencia</a>
+      <a href="./privacidad.html">Privacidad</a>
+    </div>
+  </footer>
+</body>
+</html>

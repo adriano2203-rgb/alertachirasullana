@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Alerta Chira · Salitral</title>
+    <link>https://www.gob.pe/institucion/regionpiura-dsrslcc/colecciones/4765-salas-situacionales-dsrslcc</link>
+    <description>Publicaciones sanitarias verificadas que Alerta Chira incorpora a su canal de Salitral.</description>
+    <language>es-PE</language>
+    <lastBuildDate>Wed, 25 Nov 2026 17:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Defensoría pide reforzar la prevención del dengue</title>
+      <link>https://www.defensoria.gob.pe/defensoria-del-pueblo-insta-al-minsa-y-a-los-gobiernos-regionales-a-intensificar-la-vacunacion-y-las-acciones-de-prevencion-frente-al-dengue/</link>
+      <guid isPermaLink="false">urn:alerta-chira:aviso:defensoria-dengue-2026-11-24</guid>
+      <pubDate>Tue, 24 Nov 2026 17:00:00 GMT</pubDate>
+      <category>Pronunciamiento</category>
+      <description>Perú. La Defensoría pidió intensificar la prevención y el control del dengue. Piura está entre los departamentos con más casos notificados en el corte citado. Revisa y elimina los criaderos de zancudos en casa. Fuente: Defensoría del Pueblo.</description>
+    </item>
+    <item>
+      <title>Dengue en la subregión · Semana 44 de 2026</title>
+      <link>https://www.gob.pe/institucion/regionpiura-dsrslcc/informes-publicaciones/8818453-sala-situacional-semanal-de-dengue-integral-semana-44-dia-11-de-noviembre-del-2026-oficina-de-epidemiologia</link>
+      <guid isPermaLink="false">urn:alerta-chira:aviso:lcc-dengue-2026-se44</guid>
+      <pubDate>Wed, 11 Nov 2026 17:00:00 GMT</pubDate>
+      <category>Boletín</category>
+      <description>Subregión Luciano Castillo Colonna. El boletín presenta datos de vigilancia por distrito hasta la semana epidemiológica 44. Consulta la tabla por distrito y la fecha de corte en el boletín. Fuente: Subregión de Salud Luciano Castillo Colonna.</description>
+    </item>
+    <item>
+      <title>Alerta regional por incremento de dengue</title>
+      <link>https://www.gob.pe/institucion/regionpiura-diresa/informes-publicaciones/8172032-alerta-epidemiologica-regional-incremento-de-casos-de-dengue-y-el-ingreso-del-serotipo-denv-3-en-la-region-piura</link>
+      <guid isPermaLink="false">urn:alerta-chira:aviso:diresa-piura-dengue-2026-05-20</guid>
+      <pubDate>Wed, 20 May 2026 17:00:00 GMT</pubDate>
+      <category>Archivo · alerta regional</category>
+      <description>Región Piura. DIRESA Piura publicó la alerta AER 002-2026 por el incremento de casos de dengue en la región. Consulta la alerta original y los avisos más recientes de DIRESA Piura. Fuente: DIRESA Piura.</description>
+    </item>
+    <item>
+      <title>Alerta regional por incremento de leptospirosis</title>
+      <link>https://www.gob.pe/institucion/regionpiura-diresa/informes-publicaciones/7939468-alerta-epidemiologica-incremento-de-casos-de-leptospirosis-con-elevada-letalidad-en-la-region-piura</link>
+      <guid isPermaLink="false">urn:alerta-chira:aviso:diresa-piura-leptospirosis-2026-03-27</guid>
+      <pubDate>Fri, 27 Mar 2026 17:00:00 GMT</pubDate>
+      <category>Archivo · alerta regional</category>
+      <description>Región Piura. DIRESA Piura publicó una alerta sobre el aumento de casos de leptospirosis en la región. Consulta la alerta original y las orientaciones actuales de la autoridad sanitaria. Fuente: DIRESA Piura.</description>
+    </item>
+  </channel>
+</rss>

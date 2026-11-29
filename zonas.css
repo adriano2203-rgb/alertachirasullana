@@ -1,0 +1,101 @@
+.map-search {
+  margin: 0 0 6px;
+  max-width: 720px;
+}
+.map-search label {
+  display: block;
+  margin-bottom: 5px;
+  color: #235249;
+  font-size: .875rem;
+  font-weight: 750;
+}
+.map-input-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.map-search input {
+  min-width: 0;
+  flex: 1;
+  min-height: 44px;
+  border: 1px solid #94b2a8;
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: #153c33;
+  font-size: 1rem;
+}
+.zone-tools,.zone-actions,.zone-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 10px;
+  margin-block: 10px;
+}
+.zone-tools .button,.zone-actions .button,.zones-public .button {
+  white-space: normal;
+  min-height: 44px;
+}
+#zone-pick[aria-pressed="true"] {
+  background: #186861;
+  border-color: #186861;
+  color: #fff;
+}
+.zone-note {
+  color: #48645b;
+  margin: 6px 0;
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+.zone-note:empty { display: none; }
+.map-search-results,.zones-public-list {
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  margin: 6px 0 0;
+}
+.map-search-results button,.zones-public-list button {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  text-align: start;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #cedfd6;
+  background: #f5faf7;
+  color: #17473a;
+}
+.map-search-results small,.zones-public-list small { color: #45685a; }
+.zone-proposal {
+  margin-block: 12px;
+  border: 1px solid #bdd8c9;
+  border-radius: 12px;
+  background: #f0f7f3;
+  padding: clamp(12px,2vw,18px);
+}
+.zone-proposal h3 { margin: 0 0 4px; font-size: 1rem; }
+.zone-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.zone-fields .field { margin: 4px 0; min-width: 0; font-size: .8125rem; }
+.zone-fields select { min-height: 44px; font-size: 1rem; }
+#zone-captcha { margin-block: 10px; width: 100%; }
+.zone-legend {
+  align-items: center;
+  margin: 6px 0 0;
+  font-size: .8125rem;
+}
+.zone-legend label { min-height: 44px; display: inline-flex; align-items: center; gap: 5px; }
+.zone-swatch { display: inline-block; width: 14px; height: 12px; border-radius: 3px; }
+.zone-swatch.dengue { background: #df931b46; border: 2px solid #98520b; }
+.zone-swatch.leptospirosis { background: #7962bc3d; border: 2px dashed #59428e; }
+.zones-public { margin-top: 16px; }
+.zones-public .section-heading { flex-wrap: wrap; }
+.zones-public-list { grid-template-columns: repeat(auto-fit,minmax(min(100%,210px),1fr)); }
+.zones-public-list button { width: 100%; }
+.zones-public summary { cursor: pointer; padding-block: 10px; min-height: 44px; }
+.leaflet-container.is-selecting-zone { cursor: crosshair; }
+@media (max-width: 550px) {
+  .zone-fields { grid-template-columns: minmax(0,1fr); }
+  .map-input-row .button { padding-inline: 10px; }
+}

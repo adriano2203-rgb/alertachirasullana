@@ -1,0 +1,52 @@
+{
+  "passed": 9,
+  "total": 9,
+  "results": [
+    {
+      "name": "Modo comunidad habilitado en simulación",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin permiso no hay transmisión",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Con consentimiento queda en cola, sin identidad",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Verificación manual luego envío",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Cola no duplica envíos",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Borrado remoto fallido conserva dato local",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Borrado remoto exitoso reduce lista local",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Cerrar sesión al borrar todo",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Borrado global vacía localStorage",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "limitations": "Supabase simulated, not connected"
+}

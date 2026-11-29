@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#153a32">
+  <meta name="description" content="Guías, servicios y actividades de prevención para los barrios de la provincia de Sullana.">
+  <title>Guía del barrio · Alerta Chira</title>
+  <link rel="icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="./barrio.css?v=4.6.0">
+  <script defer src="./vendor/leaflet/leaflet.js"></script>
+  <script defer src="./barrio-datos.js?v=4.4.0"></script>
+  <script defer src="./barrio.js?v=4.4.0"></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="masthead">
+    <div class="wrap header-inner">
+      <a class="brand" href="./index.html#inicio"><img src="./icon-192.png" alt="" width="40" height="40"><span>Alerta Chira</span></a>
+      <nav class="quick-nav" aria-label="Accesos"><a class="back-link" href="./salud.html#lugares">Buscar atención</a><a class="back-link" href="./index.html#inicio">Inicio</a></nav>
+    </div>
+  </header>
+
+  <main class="wrap" id="contenido">
+    <header class="intro">
+      <div>
+        <h1>Cuida tu barrio</h1>
+        <p>Guías para actuar después de las lluvias y servicios de prevención en la provincia de Sullana.</p>
+      </div>
+      <label class="district-label" for="barrio-district">Distrito
+        <select id="barrio-district"><option value="">Toda la provincia</option></select>
+      </label>
+    </header>
+    <nav class="section-nav" aria-label="Guía del barrio">
+      <a href="#guias">Guías</a><a href="#agenda">Agenda</a><a href="#servicios">Servicios</a><a href="#biblioteca">Biblioteca</a><a href="#historial">Historial</a>
+    </nav>
+    <p class="network-note" id="barrio-network" role="status" hidden>Estás sin conexión. Puedes consultar la copia guardada de las guías, la biblioteca y el directorio. Verifica la vigencia antes de salir.</p>
+    <noscript><p class="network-note">Activa JavaScript para consultar las fichas y los listados de esta página.</p></noscript>
+
+    <section id="guias" class="block guides" aria-labelledby="guides-title">
+      <div class="section-head">
+        <h2 id="guides-title">¿Qué está pasando en tu casa?</h2>
+        <p>Elige una situación para ver qué puedes hacer.</p>
+      </div>
+      <div id="guide-list" class="guide-list"></div>
+    </section>
+
+    <section id="agenda" class="block" aria-labelledby="agenda-title">
+      <div class="section-head">
+        <h2 id="agenda-title">Agenda local</h2>
+        <p>Jornadas de recojo, prevención y atención comunitaria anunciadas por sus organizadores.</p>
+      </div>
+      <div class="agenda-grid">
+        <div class="panel" id="event-list" aria-live="polite"></div>
+        <aside class="panel own-plan" aria-labelledby="reminder-title">
+          <h3 id="reminder-title">Una revisión cada semana</h3>
+          <p>Reserva un momento para revisar los recipientes que juntan agua. El recordatorio se guarda en tu calendario personal al importar el archivo.</p>
+          <button class="button" type="button" id="download-reminder">Descargar recordatorio</button>
+        </aside>
+      </div>
+      <div class="announcements">
+        <h3>Canales de los organizadores</h3>
+        <ul id="announcement-list"></ul>
+      </div>
+    </section>
+
+    <section id="servicios" class="block" aria-labelledby="services-title">
+      <div class="section-head section-row">
+        <div>
+          <h2 id="services-title">Servicios después de las lluvias</h2>
+          <p>Busca atención, información sobre agua y orientación de Defensa Civil.</p>
+        </div>
+        <div class="switch" role="group" aria-label="Vista de servicios">
+          <button type="button" id="services-list-button" aria-pressed="true" aria-controls="service-list">Lista</button>
+          <button type="button" id="services-map-button" aria-pressed="false" aria-controls="services-map-view">Mapa</button>
+        </div>
+      </div>
+      <label class="category-label" for="service-category">Tipo de servicio
+        <select id="service-category">
+          <option value="">Todos los servicios</option><option value="salud">Atención y orientación de salud</option>
+          <option value="agua">Agua segura</option><option value="albergue">Albergues</option><option value="orientacion">Coordinación municipal</option>
+        </select>
+      </label>
+      <p class="note" id="service-availability"></p>
+      <div id="service-list" class="service-list" aria-live="polite"></div>
+      <div id="services-map-view" class="panel map-panel" hidden>
+        <div id="service-map" role="region" aria-label="Mapa de servicios en Sullana"></div>
+        <p class="note" id="map-notice" role="status"></p>
+        <p class="note" id="unmapped-services"></p>
+      </div>
+    </section>
+
+    <section id="biblioteca" class="block" aria-labelledby="library-title">
+      <div class="section-head">
+        <h2 id="library-title">Biblioteca comunitaria</h2>
+        <p>Escucha, imprime o comparte las fichas en tu barrio.</p>
+      </div>
+      <div id="library-list" class="resource-grid"></div>
+    </section>
+
+    <section id="historial" class="block" aria-labelledby="history-title">
+      <div class="section-head section-row">
+        <div>
+          <h2 id="history-title">Historial de acciones</h2>
+          <p>Actividades y resultados publicados por las entidades responsables.</p>
+        </div>
+        <button class="button secondary" type="button" id="download-history">Descargar historial CSV</button>
+      </div>
+      <div id="history-list" class="timeline" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap foot-inner">
+      <span>Alerta Chira · Sullana, Piura</span>
+      <span id="barrio-reviewed"></span>
+      <a href="./privacidad.html">Privacidad</a>
+    </div>
+  </footer>
+  <article id="print-sheet" aria-hidden="true"></article>
+</body>
+</html>

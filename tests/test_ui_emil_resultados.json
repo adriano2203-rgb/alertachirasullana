@@ -1,0 +1,287 @@
+{
+  "passed": 70,
+  "total": 70,
+  "cases": [
+    {
+      "test": "inicio no overflow 320px",
+      "pass": true
+    },
+    {
+      "test": "evaluacion no overflow 320px",
+      "pass": true
+    },
+    {
+      "test": "territorio no overflow 320px",
+      "pass": true
+    },
+    {
+      "test": "clima no overflow 320px",
+      "pass": true
+    },
+    {
+      "test": "seguimiento no overflow 320px",
+      "pass": true
+    },
+    {
+      "test": "comunidad no overflow 320px",
+      "pass": true
+    },
+    {
+      "test": "aprender no overflow 320px",
+      "pass": true
+    },
+    {
+      "test": "proyecto no overflow 320px",
+      "pass": true
+    },
+    {
+      "test": "focus moves to view heading 320px",
+      "pass": true
+    },
+    {
+      "test": "motion tokens defined 320px",
+      "pass": true
+    },
+    {
+      "test": "inicio no overflow 360px",
+      "pass": true
+    },
+    {
+      "test": "evaluacion no overflow 360px",
+      "pass": true
+    },
+    {
+      "test": "territorio no overflow 360px",
+      "pass": true
+    },
+    {
+      "test": "clima no overflow 360px",
+      "pass": true
+    },
+    {
+      "test": "seguimiento no overflow 360px",
+      "pass": true
+    },
+    {
+      "test": "comunidad no overflow 360px",
+      "pass": true
+    },
+    {
+      "test": "aprender no overflow 360px",
+      "pass": true
+    },
+    {
+      "test": "proyecto no overflow 360px",
+      "pass": true
+    },
+    {
+      "test": "focus moves to view heading 360px",
+      "pass": true
+    },
+    {
+      "test": "motion tokens defined 360px",
+      "pass": true
+    },
+    {
+      "test": "inicio no overflow 390px",
+      "pass": true
+    },
+    {
+      "test": "evaluacion no overflow 390px",
+      "pass": true
+    },
+    {
+      "test": "territorio no overflow 390px",
+      "pass": true
+    },
+    {
+      "test": "clima no overflow 390px",
+      "pass": true
+    },
+    {
+      "test": "seguimiento no overflow 390px",
+      "pass": true
+    },
+    {
+      "test": "comunidad no overflow 390px",
+      "pass": true
+    },
+    {
+      "test": "aprender no overflow 390px",
+      "pass": true
+    },
+    {
+      "test": "proyecto no overflow 390px",
+      "pass": true
+    },
+    {
+      "test": "focus moves to view heading 390px",
+      "pass": true
+    },
+    {
+      "test": "motion tokens defined 390px",
+      "pass": true
+    },
+    {
+      "test": "inicio no overflow 768px",
+      "pass": true
+    },
+    {
+      "test": "evaluacion no overflow 768px",
+      "pass": true
+    },
+    {
+      "test": "territorio no overflow 768px",
+      "pass": true
+    },
+    {
+      "test": "clima no overflow 768px",
+      "pass": true
+    },
+    {
+      "test": "seguimiento no overflow 768px",
+      "pass": true
+    },
+    {
+      "test": "comunidad no overflow 768px",
+      "pass": true
+    },
+    {
+      "test": "aprender no overflow 768px",
+      "pass": true
+    },
+    {
+      "test": "proyecto no overflow 768px",
+      "pass": true
+    },
+    {
+      "test": "focus moves to view heading 768px",
+      "pass": true
+    },
+    {
+      "test": "motion tokens defined 768px",
+      "pass": true
+    },
+    {
+      "test": "inicio no overflow 1024px",
+      "pass": true
+    },
+    {
+      "test": "evaluacion no overflow 1024px",
+      "pass": true
+    },
+    {
+      "test": "territorio no overflow 1024px",
+      "pass": true
+    },
+    {
+      "test": "clima no overflow 1024px",
+      "pass": true
+    },
+    {
+      "test": "seguimiento no overflow 1024px",
+      "pass": true
+    },
+    {
+      "test": "comunidad no overflow 1024px",
+      "pass": true
+    },
+    {
+      "test": "aprender no overflow 1024px",
+      "pass": true
+    },
+    {
+      "test": "proyecto no overflow 1024px",
+      "pass": true
+    },
+    {
+      "test": "focus moves to view heading 1024px",
+      "pass": true
+    },
+    {
+      "test": "motion tokens defined 1024px",
+      "pass": true
+    },
+    {
+      "test": "inicio no overflow 1440px",
+      "pass": true
+    },
+    {
+      "test": "evaluacion no overflow 1440px",
+      "pass": true
+    },
+    {
+      "test": "territorio no overflow 1440px",
+      "pass": true
+    },
+    {
+      "test": "clima no overflow 1440px",
+      "pass": true
+    },
+    {
+      "test": "seguimiento no overflow 1440px",
+      "pass": true
+    },
+    {
+      "test": "comunidad no overflow 1440px",
+      "pass": true
+    },
+    {
+      "test": "aprender no overflow 1440px",
+      "pass": true
+    },
+    {
+      "test": "proyecto no overflow 1440px",
+      "pass": true
+    },
+    {
+      "test": "focus moves to view heading 1440px",
+      "pass": true
+    },
+    {
+      "test": "motion tokens defined 1440px",
+      "pass": true
+    },
+    {
+      "test": "tap highlight removed",
+      "pass": true
+    },
+    {
+      "test": "dialog not open before request",
+      "pass": true
+    },
+    {
+      "test": "report dialog opens",
+      "pass": true
+    },
+    {
+      "test": "focus returns to report open control",
+      "pass": true
+    },
+    {
+      "test": "dialog closed properly",
+      "pass": true
+    },
+    {
+      "test": "percentages preserved",
+      "pass": true
+    },
+    {
+      "test": "reduced motion disables view animation",
+      "pass": true
+    },
+    {
+      "test": "500 local reports load",
+      "pass": true
+    },
+    {
+      "test": "500 report view no horizontal overflow",
+      "pass": true
+    },
+    {
+      "test": "report search usable",
+      "pass": true
+    }
+  ],
+  "limitation": "DOM and mocked localStorage, not a live Netlify or Supabase test, and not physical hardware."
+}
