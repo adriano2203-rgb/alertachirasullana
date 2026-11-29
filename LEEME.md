@@ -1,4 +1,4 @@
-# Alerta Chira 4.14 · Mi plan de salud
+# Alerta Chira 4.15 · Cuentas personales
 
 [Mi plan de salud y cuentas personales](SALUD.md#mi-plan-de-salud) · [Administrar avisos de salud](SALUD.md#avisos-vigentes-por-distrito) · [Administrar privacidad y términos](PRIVACIDAD.md) · [Salud fácil](SALUD.md#salud-fácil) · [Mapa y moderación de zonas](ZONAS.md) · [Configurar el portal privado de colegios](PORTAL_COLEGIOS.md) · [Mantener la Guía del barrio](GUIA_DEL_BARRIO.md)
 

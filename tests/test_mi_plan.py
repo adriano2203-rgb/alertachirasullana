@@ -8,7 +8,7 @@ from playwright.sync_api import expect, sync_playwright
 
 BASE = (sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8792').rstrip('/')
 API = 'https://prueba.supabase.co'
-CONFIG = f"window.ALERTA_CHIRA_SUPABASE={{personalAccountEnabled:true,url:'{API}',publishableKey:'sb_publishable_prueba123',turnstileSiteKey:'sitekey-para-pruebas'}};"
+CONFIG = f"window.ALERTA_CHIRA_SUPABASE={{personalAccountEnabled:true,url:'{API}',publishableKey:'sb_publishable_prueba123',personalAccountAnonKey:'eyJprueba.token.firma',turnstileSiteKey:'sitekey-para-pruebas'}};"
 TURNSTILE = """
 window.turnstile = {
   render(target, opts) {
@@ -24,8 +24,9 @@ window.turnstile = {
 """
 DAY_TASK = 'agua-tapada'
 OTHER_TASK = 'basura'
-EMAIL = 'vecina@ejemplo.invalid'
-EMAIL_B = 'vecino@ejemplo.invalid'
+USERNAME = 'vecina'
+USERNAME_B = 'vecino'
+DOMAIN = '@cuentas.alertachira.invalid'
 PASSWORD = 'frase-de-prueba-123456'
 
 
@@ -33,7 +34,7 @@ class Cloud:
     def __init__(self):
         self.rows = {}
         self.events = []
-        self.accounts = {'sesion-a':EMAIL,'sesion-b':EMAIL_B}
+        self.accounts = {'sesion-b':USERNAME_B}
 
     def api(self, route):
         request = route.request
@@ -49,7 +50,8 @@ class Cloud:
             route.fulfill(status=status,headers=headers,json=value)
 
         def user(uid):
-            return {'id':uid,'email':self.accounts[uid],'aud':'authenticated','role':'authenticated',
+            return {'id':uid,'email':self.accounts[uid]+DOMAIN,'aud':'authenticated','role':'authenticated',
+                    'app_metadata':{'chira_account':'personal'},
                     'email_confirmed_at':'2026-11-24T12:00:00Z','created_at':'2026-11-24T12:00:00Z'}
 
         def session(uid):
@@ -59,27 +61,21 @@ class Cloud:
 
         body = request.post_data_json
         path = url.path
-        if path in ('/auth/v1/signup','/auth/v1/recover'):
-            assert body['gotrue_meta_security']['captcha_token']=='captcha-de-prueba'
-            assert len(body['code_challenge'])>=43
-            assert queries['redirect_to']==[BASE+'/mi-plan.html']
+        if path == '/functions/v1/cuenta-personal':
+            assert body == {'usuario':USERNAME,'password':PASSWORD,'accepted':True}
+            assert request.headers['authorization'] == 'Bearer eyJprueba.token.firma'
             self.events.append(path)
-            send(user('sesion-a') if path.endswith('signup') else {})
-        elif path == '/auth/v1/token':
-            if queries['grant_type']==['pkce']:
-                assert body['auth_code'] in ('confirmacion-prueba','recuperacion-prueba')
-                assert len(body['code_verifier'])>=43
-                self.events.append(body['auth_code'])
-                send(session('sesion-a'))
+            if USERNAME in self.accounts.values():
+                send({'code':'taken'},409)
             else:
-                assert body['gotrue_meta_security']['captcha_token']=='captcha-de-prueba'
-                assert body['password']==PASSWORD
-                uid = next(uid for uid,email in self.accounts.items() if email==body['email'])
-                send(session(uid))
-        elif path == '/auth/v1/user' and request.method=='PUT':
-            assert body['password']=='Nueva-frase-prueba-654321'
-            self.events.append('password')
-            send(user('sesion-a'))
+                self.accounts['sesion-a']=USERNAME
+                send({'code':'created'},201)
+        elif path == '/auth/v1/token':
+            assert queries['grant_type']==['password']
+            assert body['gotrue_meta_security']['captcha_token']=='captcha-de-prueba'
+            assert body['password']==PASSWORD
+            uid = next(uid for uid,name in self.accounts.items() if name+DOMAIN==body['email'])
+            send(session(uid))
         elif path == '/auth/v1/logout':
             route.fulfill(status=204,headers=headers)
         elif path == '/rest/v1/plan_prevencion':
@@ -117,18 +113,19 @@ def choose(page,value):
     return page.locator(f'#plan-tasks input[value="{value}"]')
 
 
-def login(page,email):
-    page.locator('#account-email').fill(email)
+def login(page,username):
+    page.locator('#account-username').fill(username)
     page.locator('#account-password').fill(PASSWORD)
     page.locator('#account-submit').click()
     page.get_by_role('button',name='Validar en la prueba').click()
-    expect(page.locator('#account-owner')).to_have_text(email)
+    expect(page.locator('#account-owner')).to_have_text(username)
     expect(page.locator('#plan-status')).to_have_text('El avance se guarda en tu cuenta.')
 
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path='/usr/bin/chromium')
-    guest=browser.new_page(viewport={'width':320,'height':740},accept_downloads=True)
+    guest=browser.new_page(viewport={'width':320,'height':740},accept_downloads=True,service_workers='block')
+    guest.route(BASE+'/cloud-config.js',lambda route:route.fulfill(body='window.ALERTA_CHIRA_SUPABASE={personalAccountEnabled:false};',content_type='application/javascript'))
     guest.goto(BASE+'/index.html#inicio')
     guest.locator('.home-hero').get_by_role('link',name='Mi plan de salud').click()
     choose(guest,DAY_TASK).check()
@@ -159,51 +156,48 @@ with sync_playwright() as pw:
     context=browser.new_context(service_workers='block')
     connect(context,cloud)
     page=context.new_page()
-    page.goto(BASE+'/mi-plan.html')
+    page.goto(BASE+'/mi-plan.html?crear=1#mi-cuenta')
     choose(page,DAY_TASK).check()
-    page.get_by_role('button',name='Crear cuenta',exact=True).click()
-    page.locator('#account-email').fill(EMAIL)
+    expect(page.locator('#account-submit')).to_have_text('Crear cuenta personal')
+    page.locator('#account-username').fill(USERNAME.upper())
     page.locator('#account-password').fill(PASSWORD)
+    page.locator('#account-password-again').fill(PASSWORD)
     page.locator('#account-consent input').check()
     page.locator('#account-submit').click()
-    page.get_by_role('button',name='Validar en la prueba').click()
-    expect(page.locator('#account-status')).to_contain_text('Revisa tu correo')
+    expect(page.locator('#account-status')).to_contain_text('Tu cuenta está lista')
     assert not cloud.rows
-    new_tab=context.new_page()
-    new_tab.goto(BASE+'/mi-plan.html?code=confirmacion-prueba')
-    expect(new_tab.locator('#account-status')).to_have_text('Tu cuenta está lista.')
-    expect(new_tab.locator('#plan-count')).to_have_text('0 de 4 hechas')
-    assert 'code=' not in new_tab.url
-    new_tab.locator('#plan-import').click()
-    expect(choose(new_tab,DAY_TASK)).to_be_checked()
-    choose(new_tab,OTHER_TASK).check()
-    expect(new_tab.locator('#plan-count')).to_have_text('2 de 4 hechas')
-    assert 'chira-mi-cuenta-v1' not in new_tab.evaluate('JSON.stringify(localStorage)')
+    login(page,USERNAME)
+    expect(page.locator('#plan-count')).to_have_text('0 de 4 hechas')
+    page.locator('#plan-import').click()
+    expect(choose(page,DAY_TASK)).to_be_checked()
+    choose(page,OTHER_TASK).check()
+    expect(page.locator('#plan-count')).to_have_text('2 de 4 hechas')
+    assert 'chira-mi-cuenta-v2' not in page.evaluate('JSON.stringify(localStorage)')
+    page.reload()
+    expect(page.locator('#account-owner')).to_have_text(USERNAME)
+    expect(page.locator('#plan-count')).to_have_text('2 de 4 hechas')
 
     other=browser.new_context(service_workers='block')
     connect(other,cloud)
     second=other.new_page()
     second.goto(BASE+'/mi-plan.html')
-    login(second,EMAIL_B)
+    login(second,USERNAME_B)
     expect(second.locator('#plan-count')).to_have_text('0 de 4 hechas')
     second.locator('#account-logout').click()
     expect(second.locator('#account-status')).to_have_text('Cerraste sesión.')
-    login(second,EMAIL)
+    login(second,USERNAME)
     expect(second.locator('#plan-count')).to_have_text('2 de 4 hechas')
     second.once('dialog',lambda dialog:dialog.accept())
     second.locator('#account-clear').click()
     expect(second.locator('#plan-count')).to_have_text('0 de 4 hechas')
     second.locator('#account-logout').click()
-    second.get_by_role('button',name='Olvidé mi contraseña').click()
-    second.locator('#account-email').fill(EMAIL)
+    second.get_by_role('button',name='Crear cuenta',exact=True).click()
+    second.locator('#account-username').fill(USERNAME)
+    second.locator('#account-password').fill(PASSWORD)
+    second.locator('#account-password-again').fill(PASSWORD)
+    second.locator('#account-consent input').check()
     second.locator('#account-submit').click()
-    second.get_by_role('button',name='Validar en la prueba').click()
-    expect(second.locator('#account-status')).to_contain_text('recibirás un enlace')
-    second.goto(BASE+'/mi-plan.html?code=recuperacion-prueba')
-    expect(second.locator('#account-status')).to_have_text('Escribe una nueva contraseña.')
-    second.locator('#account-password').fill('Nueva-frase-prueba-654321')
-    second.locator('#account-submit').click()
-    expect(second.locator('#account-status')).to_have_text('Guardaste tu nueva contraseña.')
-    assert cloud.events==['/auth/v1/signup','confirmacion-prueba','/auth/v1/recover','recuperacion-prueba','password']
+    expect(second.locator('#account-status')).to_contain_text('ya está en uso')
+    assert cloud.events==['/functions/v1/cuenta-personal']*2
     browser.close()
-    print('PASS lista, calendario, persistencia local, cuenta, recuperación y sincronización aislada')
+    print('PASS lista, calendario, persistencia local, registro, inicio de sesión y sincronización aislada')

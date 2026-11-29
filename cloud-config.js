@@ -4,7 +4,8 @@
 window.ALERTA_CHIRA_SUPABASE = Object.freeze({
   communityEnabled: false,
   schoolPortalEnabled: true,
-  personalAccountEnabled: false,
+  personalAccountEnabled: true,
+  personalAccountAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9saHVqZWhzZWJsYnhma3B1eXplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2MjgxNjcsImV4cCI6MjExMTIwNDE2N30.RL7o9WyFyEOjCk-OPBespWixcCsx9XVP0CoZSq9XdBQ',
   zonesEnabled: false, // Activar después de ejecutar 05-zonas-comunitarias.sql.
   url: 'https://olhujehseblbxfkpuyze.supabase.co',
   publishableKey: 'sb_publishable_o51BiAXIeVla8tCF4mmXyA_Z0Ybf-9X',

@@ -4,9 +4,9 @@
 
 El [plan semanal](mi-plan.html) funciona sin cuenta. Marca las tareas de la semana, borra el avance del navegador o descarga el archivo de calendario. El archivo propone revisar las tareas los sábados a las 9 a. m., hora del Perú.
 
-La integración de cuentas usa el correo como usuario y requiere confirmación y recuperación por correo. Antes de habilitarla, completa los datos del responsable en Privacidad, configura el [envío de correo de Supabase](https://supabase.com/docs/guides/auth/auth-smtp) y registra `https://alertachirasullana.netlify.app/mi-plan.html` en [las URL permitidas de Supabase Auth](https://supabase.com/dashboard/project/olhujehseblbxfkpuyze/auth/url-configuration). Verifica que un correo externo pueda confirmar y recuperar su cuenta. El mismo Turnstile del sitio protege los formularios. Una vez verificado el envío y la configuración, pon `personalAccountEnabled: true` en `cloud-config.js`.
+En **Crear cuenta** desde Inicio, elige un nombre de usuario y una contraseña. Entra después con las mismas credenciales y completa Turnstile. Guarda la contraseña en un gestor. La cuenta por usuario aún no ofrece recuperación.
 
-La migración `supabase/07-mi-plan.sql` limita cada cuenta a sus propias tareas. Las marcas del navegador se mantienen aparte y el usuario decide si las añade a la cuenta. El historial de síntomas y las notas de seguimiento quedan en el dispositivo.
+Las migraciones `supabase/07-mi-plan.sql` y `supabase/08-registro-personal.sql` limitan el avance a su cuenta y la creación de usuarios a la función de Supabase `cuenta-personal`. La función utiliza el nombre para generar un identificador interno reservado. Su clave administrativa se obtiene en Supabase durante la ejecución. El navegador usa una clave pública para llamar a la función y otra para Auth y la API. Las marcas del navegador se mantienen aparte y el usuario decide si las añade a la cuenta.
 
 ## Avisos vigentes por distrito
 

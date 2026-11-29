@@ -1,3 +1,8 @@
+## 4.15.0 · Cuentas personales
+
+- Registro público con nombre de usuario y contraseña desde Inicio.
+- Inicio de sesión con Turnstile y sincronización privada del plan semanal.
+
 ## 4.14.0 · Mi plan de salud
 
 - Lista semanal de tareas para prevenir el dengue y la leptospirosis, con avance guardado en el navegador.
