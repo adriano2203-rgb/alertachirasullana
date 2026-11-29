@@ -3,6 +3,7 @@ import base64
 import json
 import re
 import sys
+import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -46,6 +47,8 @@ class SupabaseMock:
         self.login_tokens = []
         self.require_captcha = False
         self.notices = []
+        self.verified_factor = False
+        self.upload_error = None
 
     def api(self, route):
         request = route.request
@@ -59,6 +62,16 @@ class SupabaseMock:
         def reply(body, status=200):
             route.fulfill(status=status,headers=headers,json=body)
 
+        def account(email):
+            return {'id':email,'email':email,'aud':'authenticated','role':'authenticated',
+                    'created_at':'2026-11-24T12:00:00Z',
+                    'factors':[{'id':'fixture-factor','factor_type':'totp','status':'verified'}] if self.verified_factor else []}
+
+        def session(email,aal):
+            token = base64.urlsafe_b64encode(json.dumps({'sub':email,'exp':4102444800,'aal':aal}).encode()).decode().rstrip('=')
+            return {'user':account(email),'access_token':f'eyJhbGciOiJIUzI1NiJ9.{token}.eA',
+                    'refresh_token':'mock-refresh','token_type':'bearer','expires_in':3600}
+
         if path == '/auth/v1/token':
             login = request.post_data_json
             email = login['email']
@@ -70,15 +83,13 @@ class SupabaseMock:
             if login['password'] != 'solo-credencial-de-pruebas':
                 reply({'code':'invalid_credentials','msg':'Invalid login credentials'},400)
                 return
-            user = {'id':email,'email':email,'aud':'authenticated','role':'authenticated','created_at':'2026-11-24T12:00:00Z'}
-            token = base64.urlsafe_b64encode(json.dumps({'sub':email,'exp':4102444800}).encode()).decode().rstrip('=')
-            reply({'user':user,'access_token':f'eyJhbGciOiJIUzI1NiJ9.{token}.x',
-                   'refresh_token':'mock-refresh','token_type':'bearer','expires_in':3600})
+            reply(session(email,'aal1'))
             return
 
         try:
             token = request.headers['authorization'].split()[1].split('.')[1]
-            email = json.loads(base64.urlsafe_b64decode(token+'='*((-len(token))%4)))['sub']
+            claims = json.loads(base64.urlsafe_b64decode(token+'='*((-len(token))%4)))
+            email = claims['sub']
         except (KeyError, ValueError, IndexError):
             if path == '/rest/v1/avisos_salud' and request.method == 'GET':
                 reply([row for row in self.notices if row['estado'] == 'publicado'])
@@ -86,10 +97,26 @@ class SupabaseMock:
             reply({'message':'Sin sesión'},401)
             return
 
-        admin = email == 'admin@ejemplo.invalid'
+        rostered = email == 'admin@ejemplo.invalid'
+        admin = rostered and claims['aal']=='aal2'
         member = next((school for school in self.schools if school['correo']==email and school['activo']),None)
         if path == '/auth/v1/logout':
             route.fulfill(status=204,headers=headers)
+        elif path == '/auth/v1/user':
+            reply(account(email))
+        elif path == '/auth/v1/factors' and rostered:
+            reply({'id':'fixture-factor','type':'totp','totp':{'secret':'SOLOPRUEBA',
+                   'qr_code':'<svg xmlns="http://www.w3.org/2000/svg"/>','uri':'otpauth://totp/fixture'}})
+        elif path == '/auth/v1/factors/fixture-factor/challenge' and rostered:
+            reply({'id':'fixture-challenge','type':'totp'})
+        elif path == '/auth/v1/factors/fixture-factor/verify' and rostered:
+            if request.post_data_json['code']!='123456':
+                reply({'code':'mfa_verification_failed','msg':'Código inválido'},422)
+            else:
+                self.verified_factor = True
+                reply(session(email,'aal2'))
+        elif path == '/rest/v1/rpc/colegio_mfa_pendiente':
+            reply(rostered and not admin)
         elif path == '/rest/v1/avisos_salud' and admin:
             if request.method == 'GET':
                 reply(self.notices)
@@ -118,6 +145,14 @@ class SupabaseMock:
             data = request.post_data_json
             next(school for school in self.schools if school['id']==data['p_id'])['activo'] = data['p_activo']
             route.fulfill(status=204,headers=headers)
+        elif path == '/functions/v1/colegio-evidencia' and member:
+            if self.upload_error:
+                reply({'code':self.upload_error},415)
+            else:
+                name = f"{member['id']}/{uuid.uuid4()}-{request.headers['x-evidence-name']}"
+                assert int(request.headers['x-evidence-size']) == len(request.post_data_buffer)
+                self.files[name] = request.post_data_buffer
+                reply({'code':'uploaded'},201)
         elif path == '/storage/v1/object/list/colegios-evidencias':
             prefix = request.post_data_json['prefix']
             self.prefixes.append((email,prefix))
@@ -131,8 +166,7 @@ class SupabaseMock:
             if not admin and (not member or member['id']!=name.split('/')[0]):
                 reply({'message':'Sin acceso'},403)
             elif request.method == 'POST':
-                self.files[name] = PHOTO
-                reply({'Key':name})
+                reply({'message':'Las subidas directas están deshabilitadas'},403)
             else:
                 route.fulfill(body=self.files[name],headers=headers,content_type='image/png')
         else:
@@ -195,6 +229,11 @@ with sync_playwright() as pw:
     with school.expect_download() as download:
         school.get_by_role('button',name='Descargar Foto-de-campana.png').click()
     assert download.value.suggested_filename=='Foto-de-campana.png'
+    mock.upload_error = 'format'
+    school.locator('#upload-files').set_input_files({'name':'incorrecto.png','mimeType':'image/png','buffer':b'otro formato'})
+    school.get_by_role('button',name='Subir a la nube').click()
+    expect(school.locator('#portal-status')).to_contain_text('El contenido no coincide')
+    expect(school.locator('#file-list')).not_to_contain_text('incorrecto.png')
     assert 'supabase' not in school.evaluate('JSON.stringify(localStorage)')
     assert school.evaluate('document.documentElement.scrollWidth===innerWidth')
     school.get_by_role('button',name='Cerrar sesión').click()
@@ -204,6 +243,17 @@ with sync_playwright() as pw:
 
     admin = setup(browser,mock,1440)
     login(admin,'admin@ejemplo.invalid')
+    expect(admin.locator('#admin-mfa')).to_be_visible()
+    expect(admin.locator('#admin-area')).to_be_hidden()
+    admin.locator('#admin-mfa-enroll').click()
+    expect(admin.locator('#admin-mfa-key')).to_have_text('SOLOPRUEBA')
+    expect(admin.locator('#admin-mfa-qr')).to_have_attribute('src',re.compile('^data:image/svg'))
+    admin.locator('#admin-mfa-code').fill('000000')
+    admin.locator('#admin-mfa-verify button').click()
+    expect(admin.locator('#portal-status')).to_contain_text('Revisa el código')
+    admin.locator('#admin-mfa-code').fill('123456')
+    admin.locator('#admin-mfa-verify button').click()
+    expect(admin.locator('#admin-mfa-key')).to_be_empty()
     expect(admin.locator('#portal-title')).to_have_text('Administración de colegios')
     admin.locator('#school-select').select_option(SCHOOL_B)
     expect(admin.locator('#file-list')).to_contain_text('proyecto-b.pdf')

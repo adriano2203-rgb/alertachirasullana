@@ -57,32 +57,55 @@ const quiz = [
   {q:'¿Qué ayuda a prevenir criaderos de mosquitos?',a:['Tapar y limpiar los depósitos de agua','Dejar envases en el patio','Almacenar agua al aire libre'],correct:0,explain:'Eliminar y cubrir depósitos reduce lugares donde se reproduce el mosquito.'}
 ];
 
-function load(key, fallback) {try { const value=JSON.parse(localStorage.getItem(STORE+key)); return value === null ? fallback : (value ?? fallback); } catch { return fallback; }}
-function save(key, value) {
- try {
-  const payload=JSON.stringify(value);
-  localStorage.setItem(STORE+key,payload);
-  if(localStorage.getItem(STORE+key)!==payload)throw new Error('No se comprobó la escritura');
-  return true;
- } catch(e){toast('No se guardaron los cambios: almacenamiento no disponible o lleno.');return false;}
+const healthKeys = ['tracker','care-plan'];
+let persistHealth = false;
+try { persistHealth = sessionStorage.getItem(STORE+'health-persist') === 'true'; } catch {}
+function storageFor(key) {
+  return healthKeys.includes(key) && !persistHealth ? sessionStorage : localStorage;
 }
-function saveBatch(next){
- const keys=Object.keys(next),old=new Map();
- try {
-  for(const key of keys)old.set(key,localStorage.getItem(STORE+key));
-  for(const key of keys){const payload=JSON.stringify(next[key]);localStorage.setItem(STORE+key,payload);if(localStorage.getItem(STORE+key)!==payload)throw new Error('Almacenamiento no verificable');}
-  return true;
- } catch {
-  for(const key of keys){try{const value=old.get(key);if(value===null)localStorage.removeItem(STORE+key);else localStorage.setItem(STORE+key,value);}catch{}}
-  toast('No se completó la operación. Los datos anteriores se intentaron conservar.');return false;
- }
+function load(key, fallback) {
+  try { return JSON.parse(storageFor(key).getItem(STORE+key)) ?? fallback; }
+  catch { return fallback; }
+}
+function save(key, value) {
+  return saveBatch({[key]:value});
+}
+function saveBatch(next) {
+  const old = new Map();
+  try {
+    for (const key of Object.keys(next)) {
+      const storage = storageFor(key);
+      old.set(key,{storage,value:storage.getItem(STORE+key)});
+    }
+    for (const [key,value] of Object.entries(next)) {
+      const {storage} = old.get(key);
+      const payload = JSON.stringify(value);
+      storage.setItem(STORE+key,payload);
+      if (storage.getItem(STORE+key) !== payload) throw new Error('Almacenamiento no verificable');
+    }
+    return true;
+  } catch {
+    for (const [key,{storage,value}] of old) {
+      try {
+        if (value === null) storage.removeItem(STORE+key);
+        else storage.setItem(STORE+key,value);
+      } catch {}
+    }
+    toast('No se guardaron los cambios: almacenamiento no disponible o lleno.');
+    return false;
+  }
+}
+function readTracker() {
+  const rows = load('tracker',[]);
+  return Array.isArray(rows) ? rows.filter(e => e && isoDate(e.date) &&
+    (e.temp === null || (Number.isFinite(e.temp) && e.temp >= 34 && e.temp <= 43))).slice(-365) : [];
 }
 function isUUID(s){return typeof s==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(s);}
 let district = cities[load('district','Sullana')] ? load('district','Sullana') : 'Sullana';
 let reports = Array.isArray(load('reports',[])) ? load('reports',[]).filter(validReport).slice(-500) : [];
 let carePlan = normalizeCarePlan(load('care-plan',null));
 let consultation = null;
-let tracker = Array.isArray(load('tracker',[])) ? load('tracker',[]).filter(e => e && typeof e.date==='string' && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && (e.temp===null|| (Number.isFinite(e.temp)&&e.temp>=34&&e.temp<=43))).slice(-365) : [];
+let tracker = readTracker();
 let brigades = Array.isArray(load('brigades',[])) ? load('brigades',[]).filter(e=>e&&typeof e.id==='string'&&typeof e.team==='string'&&e.team.length<100).slice(-300) : [];
 let prevention = Array.isArray(load('prevention',[])) ? load('prevention',[]).map(Boolean).slice(0,6) : [];
 const savedWeather = load('weather', {});
@@ -961,7 +984,29 @@ function printFamilyPlan(){
  w.document.open();w.document.write(content);w.document.close();w.focus();setTimeout(()=>{try{w.print();}catch{}},400);
 }
 
-function exportAll(){download(JSON.stringify({project:'Alerta Chira',version:4,exportDate:new Date().toISOString(),district,reports,tracker,brigades,prevention,carePlan},null,2),`alerta-chira-respaldo-${localISODate()}.json`,'application/json');}
+function exportAll() {
+ const privateIncluded=$('#export-private').checked;
+ const exportedReports=privateIncluded ? reports : reports.map(report => ({
+   ...report,description:'',lat:null,lon:null,geoSource:'distrito',
+ }));
+ const backup={project:'Alerta Chira',version:4,exportDate:new Date().toISOString(),district,
+   reports:exportedReports,tracker:privateIncluded?tracker:[],brigades,prevention,privateIncluded};
+ if(privateIncluded)backup.carePlan=carePlan;
+ download(JSON.stringify(backup,null,2),`alerta-chira-respaldo-${localISODate()}.json`,'application/json');
+}
+function syncHealthStorage() {
+ $('#health-persist').checked=persistHealth;
+ $('#health-storage-status').textContent=persistHealth
+   ? 'Se usa el historial guardado en este navegador. Desactiva esta opción si compartes el equipo.'
+   : 'Modo temporal para esta pestaña. Activa la opción para abrir un historial guardado.';
+ tracker=readTracker();
+ carePlan=normalizeCarePlan(load('care-plan',null));
+ consultation=null;
+ $('#tracker-notes').value='';
+ $('#tracker-temp').value='';
+ renderTracker();
+ renderCarePlan();
+}
 async function importAll(event){
  const f=event.target.files?.[0];event.target.value='';if(!f)return;
  if(f.size>1500000){toast('Archivo demasiado grande. Máximo 1,5 MB.');return;}
@@ -976,8 +1021,11 @@ async function importAll(event){
   if(!confirm(`¿Reemplazar los datos locales de este navegador con ${nextReports.length} reportes, ${nextTracker.length} registros y ${nextBrigades.length} actividades del archivo? Esta acción no se puede deshacer.`))return;
   const nextPrevention=v.prevention.map(Boolean).slice(0,6),nextDistrict=cities[v.district]?v.district:'Sullana';
   const nextCarePlan=Object.hasOwn(v,'carePlan')?normalizeCarePlan(v.carePlan):carePlan;
-  if(!saveBatch({reports:nextReports,tracker:nextTracker,brigades:nextBrigades,prevention:nextPrevention,district:nextDistrict,'care-plan':nextCarePlan}))return;
-  reports=nextReports;tracker=nextTracker;brigades=nextBrigades;prevention=nextPrevention;district=nextDistrict;carePlan=nextCarePlan;
+  const replacement={reports:nextReports,brigades:nextBrigades,prevention:nextPrevention,district:nextDistrict};
+  if(v.privateIncluded!==false)Object.assign(replacement,{tracker:nextTracker,'care-plan':nextCarePlan});
+  if(!saveBatch(replacement))return;
+  if(v.privateIncluded!==false){tracker=nextTracker;carePlan=nextCarePlan;}
+  reports=nextReports;brigades=nextBrigades;prevention=nextPrevention;district=nextDistrict;
   setDistrict(district);renderReports();renderTracker();renderCarePlan();renderPrevention();renderBrigades();toast('Copia restaurada. Referencias remotas conservadas; verificar sesión antes de borrar. Los reportes pendientes importados NO se enviarán automáticamente.');
  }catch{toast('No fue posible leer la copia JSON. No se ha cambiado ningún dato.');}
 }
@@ -1005,7 +1053,12 @@ async function deleteAll(){
  }
  try {
   for(const key of Object.keys(localStorage).filter(k=>k.startsWith(STORE)))localStorage.removeItem(key);
-  if(Object.keys(localStorage).some(k=>k.startsWith(STORE)))throw new Error('Persisten claves locales');
+  localStorage.removeItem('chira-plan-prevencion');
+  for(const key of [...healthKeys,'health-persist'])sessionStorage.removeItem(STORE+key);
+  if(Object.keys(localStorage).some(k=>k.startsWith(STORE)) || localStorage.getItem('chira-plan-prevencion') !== null ||
+     [...healthKeys,'health-persist'].some(key=>sessionStorage.getItem(STORE+key) !== null))throw new Error('Persisten claves locales');
+  persistHealth=false;
+  syncHealthStorage();
  }catch{toast('No se pudo comprobar la eliminación local; revisa los ajustes del navegador.');return;}
  window.AlertaChiraReading?.sync();
  window.AlertaChiraPrivacy?.sync();
@@ -1047,6 +1100,17 @@ function bind(){bindHealth();window.addEventListener('hashchange',linkNavigation
    dialog.close();
  });
  $('#report-dialog').addEventListener('cancel', event => event.currentTarget.removeAttribute('data-motion'));$('#report-dialog').addEventListener('close',()=>{if($('#open-report').isConnected)$('#open-report').focus({preventScroll:true});});$('#report-form').addEventListener('submit',saveReport);$('#my-location').addEventListener('click',getMyLocation);$('#report-list').addEventListener('click',e=>{const b=e.target.closest('[data-delete-report]');if(!b)return;deleteReportById(b.dataset.deleteReport);});$('#export-reports').addEventListener('click',exportReports);$('#refresh-community').addEventListener('click',loadCommunityReports);$('#sync-reports').addEventListener('click',()=>syncPendingReports(true));$('#report-search').addEventListener('input',renderReports);$('#report-filter').addEventListener('change',renderReports);$('#report-district').addEventListener('change',()=>{if($('#report-district').value!==district){pickedPoint=null;if(mapMarker&&map){map.removeLayer(mapMarker);mapMarker=null;}}updateReportCoordinateLabel();});
+ $('#health-persist').addEventListener('change',event=>{
+   persistHealth=event.currentTarget.checked;
+   try { sessionStorage.setItem(STORE+'health-persist',String(persistHealth)); } catch {}
+   syncHealthStorage();
+ });
+ window.addEventListener('pageshow',event=>{
+   if(!event.persisted)return;
+   try { persistHealth=sessionStorage.getItem(STORE+'health-persist')==='true'; } catch { persistHealth=false; }
+   syncHealthStorage();
+ });
+ syncHealthStorage();
  $('#refresh-weather').addEventListener('click',()=>getWeather(true));$('#tracker-date').value=localISODate();$('#tracker-form').addEventListener('submit',saveTracker);$('#export-tracker').addEventListener('click',exportTracker);$('#tracker-entries').addEventListener('click',e=>{const b=e.target.closest('[data-delete-tracker]');if(!b)return;const next=tracker.filter(x=>x.date!==b.dataset.deleteTracker);if(save('tracker',next)){tracker=next;renderTracker();}});$('#clear-tracker').addEventListener('click',()=>{if(tracker.length&&confirm('¿Eliminar todos los registros diarios de este navegador?')){if(save('tracker',[])){tracker=[];renderTracker();}}});
  $('#prevention-options').addEventListener('change',e=>{const idx=Number(e.target.dataset.preventIndex);if(Number.isInteger(idx)&&idx>=0&&idx<6){const next=[...prevention];next[idx]=e.target.checked;if(save('prevention',next))prevention=next;renderPrevention();}});$('#reset-prevention').addEventListener('click',()=>{if(save('prevention',[])){prevention=[];renderPrevention();}});$('#brigade-date').value=localISODate();$('#brigade-form').addEventListener('submit',saveBrigade);$('#brigade-list').addEventListener('click',e=>{const b=e.target.closest('[data-delete-brigade]');if(!b)return;const next=brigades.filter(x=>x.id!==b.dataset.deleteBrigade);if(save('brigades',next)){brigades=next;renderBrigades();}});$('#export-brigades').addEventListener('click',exportBrigades);$('#print-family-plan').addEventListener('click',printFamilyPlan);
  $('#quiz-container').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-quiz-answer'))answerQuiz(Number(b.dataset.quizAnswer));if(b.id==='quiz-next'){quizIndex++;renderQuiz();}if(b.id==='quiz-again'){quizIndex=0;quizScore=0;renderQuiz();}});$('#export-all').addEventListener('click',exportAll);$('#import-all').addEventListener('change',importAll);$('#delete-all').addEventListener('click',deleteAll);

@@ -17,6 +17,7 @@ const mimeByExtension = {
 let client = null;
 let authSubscription = null;
 let access = null;
+let mfaFactor = null;
 let schools = [];
 let schoolId = null;
 let editing = null;
@@ -51,6 +52,7 @@ function resetPreview() {
 
 function clearSession() {
   sessionGeneration++;
+  hideMfa();
   window.AlertaChiraAvisosAdmin?.close();
   fileRequest++;
   authSubscription?.unsubscribe();
@@ -130,25 +132,24 @@ async function signIn(event) {
     }
     byId('login-password').value = '';
     const [membership] = result(await database.rpc('colegio_contexto'));
+    if (membership?.rol === 'admin') {
+      const assurance = result(await database.auth.mfa.getAuthenticatorAssuranceLevel());
+      if (assurance.currentLevel !== 'aal2') {
+        await beginMfa(database);
+        return;
+      }
+    } else if (!membership) {
+      const pending = await database.rpc('colegio_mfa_pendiente');
+      if (pending.error?.code !== 'PGRST202' && result(pending)) {
+        await beginMfa(database);
+        return;
+      }
+    }
     if (!membership) {
       await database.auth.signOut({scope:'local'});
       throw new Error('Esta cuenta todavía no está vinculada a un colegio activo.');
     }
-    access = membership;
-    sessionGeneration++;
-    byId('sign-in').hidden = true;
-    byId('sign-out').hidden = false;
-    const admin = membership.rol === 'admin';
-    byId('admin-area').hidden = !admin;
-    if (admin) window.AlertaChiraAvisosAdmin?.open(database);
-    byId('zones-admin').hidden = !admin || configuration.zonesEnabled !== true;
-    byId('portal-title').textContent = admin ? 'Administración de colegios' : membership.nombre;
-    byId('portal-intro').textContent = admin
-      ? 'Vincula cuentas institucionales, administra accesos y revisa las evidencias de cada colegio.'
-      : 'Sube, consulta y descarga las evidencias de tu colegio.';
-    message('');
-    if (admin) await loadSchools();
-    else await showSchool(membership.colegio_id);
+    await openPortal(membership,database);
   } catch (error) {
     message(error.message || 'No se pudo iniciar sesión. Intenta nuevamente.', true);
   } finally {
@@ -156,6 +157,82 @@ async function signIn(event) {
     email.readOnly = password.readOnly = false;
     submit.disabled = false;
   }
+}
+
+function hideMfa() {
+  mfaFactor = null;
+  byId('admin-mfa-key').textContent = '';
+  byId('admin-mfa-qr').removeAttribute('src');
+  byId('admin-mfa-code').value = '';
+  for (const id of ['admin-mfa','admin-mfa-setup','admin-mfa-enroll','admin-mfa-verify']) byId(id).hidden = true;
+}
+
+async function beginMfa(database) {
+  const factors = result(await database.auth.mfa.listFactors()).totp;
+  if (database !== client) return;
+  mfaFactor = factors[0]?.id || null;
+  byId('sign-in').hidden = true;
+  byId('sign-out').hidden = false;
+  byId('admin-mfa').hidden = false;
+  byId('admin-mfa-instructions').textContent = mfaFactor
+    ? 'Introduce el código de tu aplicación autenticadora.'
+    : 'Configura una aplicación autenticadora en tu teléfono para proteger la cuenta de administración.';
+  byId('admin-mfa-enroll').hidden = Boolean(mfaFactor);
+  byId('admin-mfa-verify').hidden = !mfaFactor;
+  message('');
+  byId('admin-mfa-title').focus();
+}
+
+async function enrollMfa() {
+  const database = client;
+  if (!database || mfaFactor) return;
+  const factor = result(await database.auth.mfa.enroll({factorType:'totp'}));
+  if (database !== client) return;
+  mfaFactor = factor.id;
+  byId('admin-mfa-key').textContent = factor.totp.secret;
+  if (/^data:image\/svg\+xml[;,]/i.test(factor.totp.qr_code)) byId('admin-mfa-qr').src = factor.totp.qr_code;
+  byId('admin-mfa-setup').hidden = false;
+  byId('admin-mfa-enroll').hidden = true;
+  byId('admin-mfa-verify').hidden = false;
+  byId('admin-mfa-instructions').textContent = 'Escanea el QR e introduce el código de seis dígitos que aparezca.';
+  byId('admin-mfa-code').focus();
+}
+
+async function verifyMfa() {
+  const database = client;
+  const input = byId('admin-mfa-code');
+  if (!database || !mfaFactor) return;
+  try {
+    const response = await database.auth.mfa.challengeAndVerify({factorId:mfaFactor,code:input.value});
+    if (response.error) throw new Error('Revisa el código de tu aplicación y vuelve a intentarlo.');
+    if (database !== client) return;
+    const [membership] = result(await database.rpc('colegio_contexto'));
+    if (membership?.rol !== 'admin') throw new Error('La cuenta ya no tiene acceso de administración.');
+    await openPortal(membership,database);
+    byId('portal-title').focus();
+  } finally {
+    input.value = '';
+  }
+}
+
+async function openPortal(membership,database) {
+  if (database !== client) return;
+  hideMfa();
+  access = membership;
+  sessionGeneration++;
+  byId('sign-in').hidden = true;
+  byId('sign-out').hidden = false;
+  const admin = membership.rol === 'admin';
+  byId('admin-area').hidden = !admin;
+  if (admin) window.AlertaChiraAvisosAdmin?.open(database);
+  byId('zones-admin').hidden = !admin || configuration.zonesEnabled !== true;
+  byId('portal-title').textContent = admin ? 'Administración de colegios' : membership.nombre;
+  byId('portal-intro').textContent = admin
+    ? 'Vincula cuentas institucionales, administra accesos y revisa las evidencias de cada colegio.'
+    : 'Sube, consulta y descarga las evidencias de tu colegio.';
+  message('');
+  if (admin) await loadSchools();
+  else await showSchool(membership.colegio_id);
 }
 
 async function signOut() {
@@ -332,7 +409,6 @@ async function uploadFiles() {
   const database = client;
   const selection = Array.from(byId('upload-files').files);
   const generation = sessionGeneration;
-  const id = schoolId;
   let count = 0;
   const errors = [];
   for (const file of selection) {
@@ -344,8 +420,24 @@ async function uploadFiles() {
     }
     message(`Subiendo ${count+errors.length+1} de ${selection.length}…`);
     try {
-      const path = `${id}/${crypto.randomUUID()}-${portableName(file.name)}`;
-      result(await storage(database).upload(path,file,{contentType:type,cacheControl:'0',upsert:false}));
+      const session = result(await database.auth.getSession()).session;
+      if (generation !== sessionGeneration) return;
+      if (!session?.access_token) throw new Error('Vuelve a iniciar sesión.');
+      const response = await fetch(`${baseUrl}/functions/v1/colegio-evidencia`,{
+        method:'POST',body:file,headers:{apikey:publicKey,Authorization:`Bearer ${session.access_token}`,
+          'Content-Type':'application/octet-stream','X-Evidence-Name':portableName(file.name),
+          'X-Evidence-Size':String(file.size)},
+      });
+      if (!response.ok) {
+        const {code} = await response.json().catch(()=>({}));
+        const reasons = {
+          format:'El contenido no coincide con un formato admitido.',
+          quota:'El colegio alcanzó su límite de 250 MB o 200 archivos.',
+          forbidden:'Este colegio ya no tiene permiso para subir evidencias.',
+          session:'Vuelve a iniciar sesión.',
+        };
+        throw new Error(reasons[code] || 'No se pudo guardar en la nube. Inténtalo de nuevo.');
+      }
       count++;
     } catch (error) {
       errors.push(`${file.name}: ${error.message}`);
@@ -501,6 +593,8 @@ if (!window.isSecureContext) {
   byId('sign-in').hidden = false;
   byId('sign-in').addEventListener('submit',signIn);
   byId('sign-out').addEventListener('click',signOut);
+  byId('admin-mfa-enroll').addEventListener('click',event => operate(event.currentTarget,enrollMfa));
+  bindForm('admin-mfa-verify',verifyMfa);
   byId('school-select').addEventListener('change',event => {
     resetSchoolForm();
     void showSchool(event.currentTarget.value || null);

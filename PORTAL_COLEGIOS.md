@@ -29,6 +29,10 @@ Alerta Chira 4.3.0 añade **Portal de colegios** en el menú y en **Acción comu
 
 El módulo comunitario puede usar la misma Site Key cuando se habilite. Las páginas de salud y las funciones locales se abren directamente.
 
+## Proteger el acceso de administración
+
+Ejecuta [09-colegios-mfa.sql](supabase/09-colegios-mfa.sql) después de publicar el portal con verificación en dos pasos. En el portal, entra con tu correo y contraseña, elige **Configurar aplicación autenticadora**, escanea el QR e introduce el código que aparece en el teléfono. Si pierdes el teléfono, la persona propietaria del proyecto puede restablecer el factor desde la cuenta en **Supabase → Authentication → Users**. Confirma la identidad de la persona antes de restablecer el factor.
+
 ## Incorporar un colegio
 
 1. Crea una cuenta institucional confirmada en **Authentication → Users** y entrega la credencial por un canal privado. Usa una cuenta diferente por colegio. El archivo ZIP no incluye credenciales.
@@ -38,7 +42,8 @@ El módulo comunitario puede usar la misma Site Key cuando se habilite. Las pág
 
 ## Archivos, privacidad y caché
 
-- Se admiten JPG, PNG, WebP, GIF, MP4, WebM, PDF, CSV y XLSX, con un máximo de 50 MB por archivo, sujeto también al límite de tu proyecto de Supabase.
+- Se admiten JPG, PNG, WebP, GIF, MP4, WebM, PDF, CSV y XLSX. El cupo es de 50 MiB por archivo y de 250 MiB o 200 archivos por colegio.
+- Para habilitar las cargas, despliega `colegio-evidencia` en Supabase Edge Functions y aplica [11-evidencias-verificadas.sql](supabase/11-evidencias-verificadas.sql). El servidor valida el formato y el cupo antes de guardar el archivo.
 - Cada archivo vive en la carpeta privada del colegio en Supabase Storage. Las reglas comprueban la cuenta y el colegio también cuando alguien intenta solicitar una ruta manualmente.
 - El service worker conserva la interfaz del portal. Los archivos y la sesión del colegio no se guardan en `localStorage` ni en la caché de la aplicación. Abrir o recargar el portal requiere conexión y una nueva sesión.
 - Define con los colegios qué documentos se pueden recoger y durante cuánto tiempo. Evita evidencias con estudiantes identificables o datos de salud sin la autorización correspondiente.

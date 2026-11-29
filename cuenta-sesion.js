@@ -32,7 +32,7 @@
 
   function getClient() {
     if (!clientPromise) {
-      const library = window.supabase ? Promise.resolve() : loadScript('./vendor/supabase/supabase.js');
+      const library = window.supabase ? Promise.resolve() : loadScript('./vendor/supabase/supabase.js?v=2.119.2');
       clientPromise = library.then(() => window.supabase.createClient(config.url,config.publishableKey,{
         auth:{storage:sessionStorage,storageKey,detectSessionInUrl:false,
           persistSession:true,autoRefreshToken:true},

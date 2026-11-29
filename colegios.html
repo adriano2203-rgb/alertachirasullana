@@ -7,15 +7,15 @@
   <title>Portal de colegios · Alerta Chira</title>
   <link rel="icon" href="./icon-192.png">
   <link rel="stylesheet" href="./privacidad.css?v=4.12.0">
-  <link rel="stylesheet" href="./colegios.css?v=4.13.0">
+  <link rel="stylesheet" href="./colegios.css?v=4.16.0">
   <link rel="stylesheet" href="./avisos-salud.css?v=4.13.0">
   <script defer src="./cloud-config.js"></script>
-  <script defer src="./vendor/supabase/supabase.js"></script>
+  <script defer src="./vendor/supabase/supabase.js?v=2.119.2"></script>
   <script defer src="./turnstile.js?v=4.6.1"></script>
   <script defer src="./zonas-datos.js?v=4.8.0"></script>
   <script defer src="./avisos-salud.js?v=4.13.0"></script>
   <script defer src="./avisos-admin.js?v=4.13.0"></script>
-  <script defer src="./colegios.js?v=4.13.0"></script>
+  <script defer src="./colegios.js?v=4.16.0"></script>
 </head>
 <body>
   <header class="portal-bar">
@@ -23,7 +23,7 @@
     <div class="portal-links"><a href="#avisos-admin" id="notice-admin-shortcut" hidden>Avisos de salud</a><a href="./salud.html#lugares">Buscar atención</a><button type="button" class="secondary" id="sign-out" hidden>Cerrar sesión</button></div>
   </header>
   <main>
-    <h1 id="portal-title">Portal de colegios</h1>
+    <h1 id="portal-title" tabindex="-1">Portal de colegios</h1>
     <p class="intro" id="portal-intro">Comparte los trabajos de tu brigada escolar en un espacio privado.</p>
     <p id="portal-status" class="message" role="status"></p>
     <form id="sign-in" class="panel login" hidden>
@@ -37,6 +37,20 @@
       <div id="login-captcha" class="login-captcha" role="region" aria-label="Verificación antibots" tabindex="-1" hidden></div>
       <button type="submit" id="login-submit">Entrar al portal</button>
     </form>
+
+    <section id="admin-mfa" class="panel login" aria-labelledby="admin-mfa-title" hidden>
+      <h2 id="admin-mfa-title" tabindex="-1">Verificación en dos pasos</h2>
+      <p id="admin-mfa-instructions"></p>
+      <button type="button" id="admin-mfa-enroll" hidden>Configurar aplicación autenticadora</button>
+      <div id="admin-mfa-setup" hidden>
+        <img id="admin-mfa-qr" alt="Código QR para la aplicación autenticadora" width="200" height="200">
+        <p>También puedes introducir esta clave en la aplicación <code id="admin-mfa-key"></code></p>
+      </div>
+      <form id="admin-mfa-verify" hidden>
+        <label>Código de seis dígitos<input id="admin-mfa-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+        <button type="submit">Verificar código</button>
+      </form>
+    </section>
 
     <section class="panel portal-notices" id="avisos-admin" aria-labelledby="notice-admin-title" hidden>
       <div class="evidence-header">
@@ -117,7 +131,7 @@
       </div>
       <form id="upload-form" class="panel upload" hidden>
         <label for="upload-files">Subir evidencias</label>
-        <p class="muted" id="formats">Fotos, videos, PDF, CSV o Excel. Hasta 50 MB por archivo. Evita subir datos o imágenes identificables de estudiantes.</p>
+        <p class="muted" id="formats">Fotos, videos, PDF, CSV o Excel. Hasta 50 MB por archivo. Cada colegio puede guardar 250 MB o 200 archivos en total. Evita subir datos o imágenes identificables de estudiantes.</p>
         <input type="file" id="upload-files" multiple aria-describedby="formats"
           accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.pdf,.csv,.xlsx" required>
         <button type="submit">Subir a la nube</button>

@@ -1,3 +1,11 @@
+## 4.16.0 · Seguridad y privacidad
+
+- El acceso a la administración requiere un código de una app autenticadora.
+- El registro personal verifica un reto firmado y aplica límites separados a los intentos y a las altas completadas.
+- El portal valida el formato de las evidencias antes de guardarlas y controla la capacidad por colegio.
+- El seguimiento de salud es temporal por defecto. Los respaldos excluyen datos sensibles salvo inclusión expresa.
+- Netlify publica una carpeta de archivos web y usa una versión actualizada de Supabase JS.
+
 ## 4.15.1 · Accesos de cuenta
 
 - Inicio muestra «Iniciar sesión» y «Crear cuenta» a visitantes. Con sesión activa ofrece «Mi cuenta».

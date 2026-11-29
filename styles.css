@@ -696,3 +696,8 @@ button,.button,.round-icon,.icon-button,.nav-list a,.quiz-choices button,.source
 
 .home-guide-row .barrio-entry { flex-basis: 285px; min-width: 0; }
 .home-guide-row .home-reading-entry { background: #e4f1e9; border-color: #a9d1c0; }
+
+.health-storage-choice input, .backup-private input { width:18px; height:18px; min-height:18px; padding:0; flex:none; margin-right:6px; accent-color:#126b53; }
+.health-storage-choice, .backup-private { display:flex; min-height:44px; align-items:center; gap:6px; font-size:.875rem; }
+.data-tool-buttons { flex-wrap:wrap; }
+.backup-private { flex-basis:100%; }

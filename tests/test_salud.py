@@ -156,7 +156,7 @@ with sync_playwright() as p:
     page.locator('#care-next-date').fill(today)
     page.get_by_role('button',name='Guardar seguimiento').click()
     expect(page.locator('#care-plan-status')).to_contain_text('Seguimiento guardado')
-    assert page.evaluate(f'JSON.parse(localStorage.getItem("{PLAN_KEY}")).nextDate')==today
+    assert page.evaluate(f'JSON.parse(sessionStorage.getItem("{PLAN_KEY}")).nextDate')==today
     expect(page.locator('.health-timeline')).to_contain_text('Indicaciones de prueba del establecimiento')
     expect(page.locator('.health-timeline')).to_contain_text('37,2')
     expect(page.locator('.health-timeline')).to_contain_text('Próximo control')
@@ -169,6 +169,12 @@ with sync_playwright() as p:
     expect(page.locator('#care-instructions')).to_have_value('Indicaciones de prueba del establecimiento')
 
     page.evaluate("location.hash='proyecto'")
+    with page.expect_download() as standard:
+        page.locator('#export-all').click()
+    standard_data=json.loads(standard.value.path().read_text())
+    assert standard_data['privateIncluded'] is False
+    assert standard_data['tracker']==[] and 'carePlan' not in standard_data
+    page.locator('#export-private').check()
     with page.expect_download() as backup:
         page.locator('#export-all').click()
     backup_data=json.loads(backup.value.path().read_text())
@@ -178,7 +184,7 @@ with sync_playwright() as p:
     page.once('dialog',lambda dialog:dialog.accept())
     page.locator('#clear-care-plan').click()
     expect(page.locator('#care-instructions')).to_have_value('')
-    assert page.evaluate(f'JSON.parse(localStorage.getItem("{PLAN_KEY}"))') is None
+    assert page.evaluate(f'JSON.parse(sessionStorage.getItem("{PLAN_KEY}"))') is None
 
     page.evaluate("location.hash='proyecto'")
     page.once('dialog',lambda dialog:dialog.accept())
@@ -188,6 +194,13 @@ with sync_playwright() as p:
     page.evaluate("location.hash='seguimiento'")
     expect(page.locator('#care-next-date')).to_have_value(today)
     expect(page.locator('#care-instructions')).to_have_value('Indicaciones de prueba del establecimiento')
+    page.evaluate("(key)=>localStorage.setItem(key, sessionStorage.getItem(key))",PLAN_KEY)
+    fresh=context.new_page()
+    fresh.goto(BASE+'/#seguimiento')
+    expect(fresh.locator('#care-instructions')).to_have_value('')
+    fresh.locator('#health-persist').check()
+    expect(fresh.locator('#care-instructions')).to_have_value('Indicaciones de prueba del establecimiento')
+    fresh.close()
     assert not errors, errors
     print('PASS atención sin geolocalización, alarma antes de calcular, ficha privada e imprimible, seguimiento y respaldo')
     print('PASS directorio y datos históricos filtrados, dirección en Maps y lectura sin conexión a 320 px')

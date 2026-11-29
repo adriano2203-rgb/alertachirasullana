@@ -92,6 +92,7 @@
       captcha_failed:'No se pudo validar la verificación antibots. Vuelve a intentarlo.',
       taken:'Ese nombre de usuario ya está en uso. Prueba otro.',
       quota:'Se alcanzó el límite de registros. Inténtalo más tarde.',
+      proof:'La verificación del registro venció o falló. Vuelve a intentarlo.',
       invalid:'Revisa el nombre de usuario, la contraseña y la aceptación de los términos.',
     };
     return Object.hasOwn(names,error?.code) ? names[error.code] :
@@ -131,15 +132,39 @@
     username.focus();
   });
 
-  async function register(usuario,value) {
+  async function registrationRequest(data) {
     const key = config.personalAccountAnonKey;
     const response = await fetch(new URL('/functions/v1/cuenta-personal',config.url),{
       method:'POST',
       headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},
-      body:JSON.stringify({usuario,password:value,accepted:form.elements.terms.checked}),
+      body:JSON.stringify(data),
       signal:AbortSignal.timeout(15000),
     });
-    if (!response.ok) throw {code:(await response.json()).code};
+    const payload = await response.json();
+    if (!response.ok) throw {code:payload.code};
+    return payload;
+  }
+
+  function solveRegistration(challenge) {
+    const worker = new Worker('./registro-reto-worker.js?v=4.16.0',{type:'module'});
+    return new Promise((resolve,reject) => {
+      function finish(proof) {
+        clearTimeout(timeout);
+        worker.terminate();
+        if (proof) resolve(proof);
+        else reject({code:'proof'});
+      }
+      const timeout = setTimeout(()=>finish(null),25000);
+      worker.addEventListener('message',event=>finish(event.data),{once:true});
+      worker.addEventListener('error',()=>finish(null),{once:true});
+      worker.postMessage(challenge);
+    });
+  }
+
+  async function register(usuario,value) {
+    const challenge = await registrationRequest({action:'challenge'});
+    const proof = await solveRegistration(challenge);
+    await registrationRequest({usuario,password:value,accepted:form.elements.terms.checked,proof});
   }
 
   form.addEventListener('submit',async event => {
@@ -161,7 +186,7 @@
     toggleBusy(true);
     try {
       if (creating) {
-        tell('Creando tu cuenta…');
+        tell('Verificando y creando tu cuenta…');
         await register(usuario,value);
         showMode('signin');
         username.value = usuario;
@@ -199,6 +224,9 @@
     try {
       const {error} = await db.auth.signOut({scope:'local'});
       if (error) throw error;
+      for (const key of ['tracker','care-plan','health-persist']) {
+        try { sessionStorage.removeItem('alerta-chira-v2:'+key); } catch {}
+      }
       showSession(null);
       tell('Cerraste sesión.');
       toggleBusy(false);

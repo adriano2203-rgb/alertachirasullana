@@ -13,7 +13,6 @@ BASE = (sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8774').rstrip('/
 API = 'https://zonas-prueba.supabase.co'
 TURNSTILE = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
 ROOT = Path(__file__).resolve().parents[1]
-SDK = ROOT/'vendor/supabase/supabase.js'
 CSP = re.search(r'Content-Security-Policy: ([^\n]+)',(ROOT/'_headers').read_text())[1]
 TILE = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1cAAAAASUVORK5CYII=')
 CONFIG = f"""window.ALERTA_CHIRA_SUPABASE={{
@@ -60,8 +59,8 @@ class Backend:
                 return
             actor = 'reporter' if path.endswith('signup') else (
                 'admin' if payload['email'] == 'admin@example.invalid' else 'school')
-            token = base64.urlsafe_b64encode(json.dumps({'sub':actor,'exp':4102444800}).encode()).decode().rstrip('=')
-            reply({'user':user(actor),'access_token':f'eyJhbGciOiJIUzI1NiJ9.{token}.x',
+            token = base64.urlsafe_b64encode(json.dumps({'sub':actor,'exp':4102444800,'aal':'aal2' if actor=='admin' else 'aal1'}).encode()).decode().rstrip('=')
+            reply({'user':user(actor),'access_token':f'eyJhbGciOiJIUzI1NiJ9.{token}.eA',
                    'refresh_token':'mock-refresh','token_type':'bearer','expires_in':3600})
         elif path == '/auth/v1/user':
             reply(user(actor) if actor else {'message':'No session'},200 if actor else 401)
@@ -100,8 +99,6 @@ def open_page(browser,backend,path,width=390,enabled=True):
     config=CONFIG if enabled else CONFIG.replace('zonesEnabled:true','zonesEnabled:false')
     page.route(BASE+'/cloud-config.js',lambda route:route.fulfill(
         body=config,content_type='application/javascript'))
-    page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8',lambda route:route.fulfill(
-        path=str(SDK),content_type='application/javascript'))
     page.route(TURNSTILE,lambda route:route.fulfill(content_type='application/javascript',body="""
         window.turnstile={render(target,options){
           const button=document.createElement('button');

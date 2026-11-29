@@ -16,7 +16,7 @@
   const zonesConfigured = cfg.zonesEnabled === true && projectConfigured;
   const zoneSubmissionsEnabled = zonesConfigured && captchaConfigured;
   let client = null, sdkPromise = null, identityPromise = null, errorReason = '';
-  const SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8';
+  const SDK = './vendor/supabase/supabase.js?v=2.119.2';
 
   function inject(src, keyName, check) {
     return new Promise((resolve,reject)=>{

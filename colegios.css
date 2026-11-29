@@ -116,3 +116,7 @@ dialog img, dialog video { display: block; width: 100%; max-height: 70dvh; objec
 .portal-notices [role="status"]:empty { display: none; }
 .notice-admin-preview { margin-top: 1rem; }
 .notice-admin-preview h4 { margin: 0 0 .35rem; color: #345b4c; }
+
+#admin-mfa-setup code { overflow-wrap:anywhere; }
+#admin-mfa-qr { display:block; max-width:100%; height:auto; margin:1rem 0; background:#fff; }
+#admin-mfa-qr:not([src]) { display:none; }

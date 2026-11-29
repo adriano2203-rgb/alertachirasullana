@@ -1,5 +1,6 @@
 """Prueba el plan y el SDK de Auth en Chromium con Supabase y Turnstile simulados."""
 import base64
+import hashlib
 import json
 import sys
 from urllib.parse import parse_qs, urlparse
@@ -62,8 +63,14 @@ class Cloud:
         body = request.post_data_json
         path = url.path
         if path == '/functions/v1/cuenta-personal':
-            assert body == {'usuario':USERNAME,'password':PASSWORD,'accepted':True}
             assert request.headers['authorization'] == 'Bearer eyJprueba.token.firma'
+            salt='reto-prueba&'
+            challenge=hashlib.sha256(f'{salt}1'.encode()).hexdigest()
+            if body == {'action':'challenge'}:
+                send({'algorithm':'SHA-256','challenge':challenge,'maxnumber':10,'salt':salt,'signature':'a'*64})
+                return
+            assert body.pop('proof')['number']==1
+            assert body == {'usuario':USERNAME,'password':PASSWORD,'accepted':True}
             self.events.append(path)
             if USERNAME in self.accounts.values():
                 send({'code':'taken'},409)

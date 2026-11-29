@@ -17,7 +17,8 @@ def launch(browser,w=1440,storage=None,fail_keys=None,cloud_override=None):
  p.on('pageerror',lambda e:ERRORS.append(str(e)))
  p.set_content(HTML,wait_until='domcontentloaded');p.add_style_tag(content=CSS)
  p.evaluate('''(input)=>{
-  const db={...(input.data||{})};const fail=input.fail||[];const box={};
+  function storageMock(values){
+  const db={...values};const fail=input.fail||[];const box={};
   Object.defineProperties(box,{
    getItem:{value:k=>Object.prototype.hasOwnProperty.call(db,k)?db[k]:null},
    setItem:{value:(k,v)=>{if(fail.some(x=>k.endsWith(x)))throw new DOMException('Quota exceeded','QuotaExceededError');db[k]=String(v);Object.defineProperty(box,k,{value:String(v),writable:true,configurable:true,enumerable:true});}},
@@ -26,7 +27,10 @@ def launch(browser,w=1440,storage=None,fail_keys=None,cloud_override=None):
    _snapshot:{value:()=>({...db})}
   });
   for(const [k,v] of Object.entries(db))Object.defineProperty(box,k,{value:v,writable:true,configurable:true,enumerable:true});
-  Object.defineProperty(window,'localStorage',{value:box,configurable:true});
+  return box;
+  }
+  Object.defineProperty(window,'localStorage',{value:storageMock(input.data||{}),configurable:true});
+  Object.defineProperty(window,'sessionStorage',{value:storageMock({}),configurable:true});
  }''',{'data':storage or {},'fail':fail_keys or []})
  for js in JS[:-1]:p.add_script_tag(content=js)
  if cloud_override:p.add_script_tag(content=cloud_override)
@@ -97,8 +101,10 @@ def run():
   clean=launch(browser,w=390);clean.on('dialog',lambda dlg:dlg.accept())
   route(clean,'territorio');clean.locator('#open-report').click();clean.locator('#report-description').fill('borrar')
   clean.locator('#report-form button[type=submit]').click();route(clean,'proyecto')
+  clean.evaluate("localStorage.setItem('chira-plan-prevencion','{}'); sessionStorage.setItem('alerta-chira-v2:tracker','[]')")
   clean.locator('#delete-all').click();clean.wait_for_timeout(55)
   result('Borrar datos locales sin remoto',not clean.evaluate('Object.keys(localStorage).some(k=>k.startsWith("alerta-chira-v2:"))'))
+  result('Borrado incluye plan invitado y seguimiento temporal',clean.evaluate("localStorage.getItem('chira-plan-prevencion')===null && sessionStorage.length===0"))
   result('Sin errores JS en pruebas',not ERRORS, ';'.join(ERRORS[:4]))
   browser.close()
 
