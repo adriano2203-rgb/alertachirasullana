@@ -147,10 +147,6 @@ const motionReduced = () => reducedMotion.matches || document.documentElement.ha
 
 function animateRoute(incoming, previous) {
   const name = incoming.dataset.view;
-  if (name === 'inicio') {
-    $('.home-hero').dataset.entrance = 'return';
-    return;
-  }
   const views = Object.keys(ROUTES);
   const direction = views.indexOf(name) < views.indexOf(previous) ? -1 : 1;
   // Keep the evaluation form and its urgent actions outside the animation.
@@ -215,7 +211,6 @@ function linkNavigation(){
   pointerRoute = null;
   routeAnimation?.cancel();
   routeAnimation = null;
-  delete $('.home-hero').dataset.entrance;
   $$('.view').forEach(element => element.classList.toggle('active', element.dataset.view === view));
   $$('[data-nav]').forEach(link => {
     const active = link.dataset.nav === view;
@@ -234,11 +229,12 @@ function linkNavigation(){
     heading.focus({preventScroll:true});
   }
   window.scrollTo({top:0,behavior:'instant'});
-  if (!motionReduced()) {
-    if (pointer) animateRoute(incoming, previous);
-    else if (!navigationHasMounted && view === 'inicio') $('.home-hero').dataset.entrance = 'initial';
-  }
+  const firstVisit = !navigationHasMounted;
+  if (!motionReduced() && pointer && view !== 'inicio') animateRoute(incoming, previous);
   navigationHasMounted = true;
+  window.dispatchEvent(new CustomEvent('chira-view-change',{
+    detail:{view,firstVisit,animate:!motionReduced() && (firstVisit || pointer)},
+  }));
   if(view==='territorio'){
     initMap();
     window.AlertaChiraZones?.focusFromLink();
@@ -268,7 +264,7 @@ function setDistrict(name){
   showWeather();
   getWeather();
 }
-function handleConnection(){const online=navigator.onLine;$('#connection-label').textContent=online?'Con conexión (datos comunitarios solo si están habilitados)':'Sin conexión';$('.status-dot').classList.toggle('offline',!online);}
+function handleConnection(){const online=navigator.onLine;$('#connection-label').textContent=online?'Con conexión':'Sin conexión';$('.status-dot').classList.toggle('offline',!online);}
 
 function renderChecks(items,id,kind){$(id).innerHTML=items.map(item=>`<label class="choice"><input type="checkbox" data-kind="${kind}" value="${esc(item.id)}"><span>${esc(item.name)}</span></label>`).join('');}
 function evalChoices(){const selected=new Set($$('input[data-kind]:checked').map(el=>el.value));return selected;}
@@ -1084,7 +1080,6 @@ function bind(){bindHealth();window.addEventListener('hashchange',linkNavigation
  }));
  const stopMotion = () => {
    if (!motionReduced()) return;
-   delete $('.home-hero').dataset.entrance;
    routeAnimation?.cancel();
    $$('.bar-fill').forEach(fill => fill.getAnimations().forEach(animation => animation.cancel()));
  };

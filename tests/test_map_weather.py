@@ -73,7 +73,7 @@ with sync_playwright() as playwright:
     expect(page.locator('#report-coords')).to_contain_text('-4.913, -80.667')
     page.locator('#close-report').tap()
     page.set_viewport_size({'width': 768, 'height': 900})
-    page.wait_for_function("map.getSize().x===document.querySelector('#territory-map').clientWidth")
+    page.wait_for_function("() => map.getSize().x===document.querySelector('#territory-map').clientWidth")
     page.evaluate("location.hash='clima'")
     expect(page.locator('#weather-condition')).to_have_text('Lluvia')
     expect(page.locator('#weather-temp')).to_have_text('28,4')

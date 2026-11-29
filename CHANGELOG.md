@@ -1,3 +1,9 @@
+## 4.17.0 · Portada de Alerta Chira
+
+- Nueva composición de la portada, navegación y jerarquía de recursos de salud.
+- GSAP organiza la entrada de la portada. Lenis anima el salto explícito a recursos.
+- Las tarjetas de recursos incorporan un foco luminoso para el puntero. El ajuste de movimiento reducido desactiva estos efectos.
+
 ## 4.16.1 · Ficha de consulta
 
 - La ficha de consulta se limpia al cambiar de modo de seguimiento o restaurar la pestaña.

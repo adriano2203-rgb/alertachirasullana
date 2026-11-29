@@ -11,17 +11,19 @@ Esta guía registra decisiones de diseño propias del proyecto. Se apoya en buen
 
 ## Portada y movimiento
 
-La portada usa una fotografía del río Chira cerca de El Cucho, Sullana. Se conserva la atribución en la imagen. La foto se redimensionó, se convirtió a WebP y se recorta con CSS según el tamaño de la pantalla. [Fotografía de LensOfTime en Wikimedia Commons](https://commons.wikimedia.org/wiki/File:R%C3%ADo_Chira.jpg) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+La portada usa una composición de dos columnas con fondo marfil, texto verde oscuro y títulos en Instrument Serif. Los accesos de atención y evaluación ocupan la primera fila. El plan y la cuenta aparecen debajo. Los recursos preceden a los datos del distrito.
 
-| Elemento | Inicio | Duración | Movimiento y relación |
-| --- | --- | --- | --- |
-| Título y descripción de Inicio | 0 ms | 390 ms | Entrada de 16 px y aumento de opacidad. Guían la lectura. |
-| Fotografía de Inicio | 0 ms | 520 ms | Asienta la escala desde 1.08 en paralelo al título. |
-| Accesos de Inicio | 55 ms | 340 ms | Entran desde 8 px junto al título, con solapamiento. |
-| Cambio de sección por puntero | 0 ms | 220 ms | La sección entra desde 16 px del lado correspondiente. En Evaluación se mueve el encabezado. |
-| Ficha de consulta y reporte por puntero | 0 ms | Entrada de 240 ms y salida de 160 ms | El diálogo y el fondo se mueven a la vez. |
+La fotografía del río Chira conserva el lugar y el crédito en el pie de foto. [Fotografía de LensOfTime en Wikimedia Commons](https://commons.wikimedia.org/wiki/File:R%C3%ADo_Chira.jpg) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
-En el regreso a Inicio, el texto entra en 220 ms y la foto se asienta en 360 ms. Una nueva navegación cancela la transición anterior. El encabezado recibe el foco de inmediato. La navegación por teclado y la preferencia de movimiento reducido muestran el estado final.
+| Elemento | Duración | Comportamiento |
+| --- | --- | --- |
+| Portada | 420 ms para el título y 560 ms para la foto | GSAP solapa la entrada del texto con una reducción de escala de la imagen. Al volver por puntero, se mueve solo la foto durante 290 ms. |
+| Explorar recursos | 480 ms | Lenis desplaza la página ante un clic explícito y enfoca el título de recursos. El teclado y la preferencia de movimiento reducido saltan al recurso inmediatamente. |
+| Tarjetas de recursos | 150 ms | Un brillo sigue al puntero fino, inspirado en Spotlight Card de React Bits. |
+| Cambio de sección por puntero | 220 ms | Se mueve la vista entrante. En Evaluación se mueve el encabezado. |
+| Ficha de consulta y reporte por puntero | Entrada de 240 ms y salida de 160 ms | El diálogo y su fondo se mueven a la vez. |
+
+La navegación cancela la animación anterior y enfoca el encabezado inmediatamente. La portada se mantiene visible durante la carga de scripts. La preferencia de movimiento reducido del sistema o de Alerta Chira desactiva los efectos de portada.
 
 El clima muestra espacios reservados cuando no hay una lectura disponible y la petición sigue activa. Una actualización conserva la última lectura mientras consulta datos nuevos. El mapa muestra «Cargando mapa base» mientras espera las teselas. Las señales de alarma, los textos urgentes y los accesos de atención aparecen de inmediato.
 

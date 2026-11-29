@@ -31,6 +31,14 @@ def open_page(browser, *, width=1440, reduced='no-preference', mobile=False):
     page.add_init_script("""
       window.motionStarts = [];
       window.motionTransitions = [];
+      window.coverStarts = [];
+      new MutationObserver(records => {
+        for (const {target} of records) {
+          if (target.matches('.home-photo img') && target.style.transform) {
+            coverStarts.push(target.style.transform);
+          }
+        }
+      }).observe(document,{subtree:true,attributes:true,attributeFilter:['style']});
       addEventListener('animationstart', event => motionStarts.push(event.animationName));
       addEventListener('transitionrun', event => {
         if (event.propertyName === 'transform') motionTransitions.push(event.target.className);
@@ -46,7 +54,7 @@ with sync_playwright() as playwright:
     desktop = open_page(browser)
     photo = desktop.locator('.home-photo img')
     assert photo.evaluate('img => img.decode().then(() => img.naturalWidth > 0)')
-    desktop.wait_for_function("() => ['chira-photo-settle','chira-title-enter','chira-actions-enter'].every(name => motionStarts.includes(name))")
+    desktop.wait_for_function("() => window.gsap?.version && coverStarts.some(transform => transform !== 'none')")
     expect(desktop.locator('.home-photo figcaption')).to_contain_text('LensOfTime')
     desktop.get_by_role('button', name='Evaluar mis síntomas').click()
     expect(desktop.locator('#eval-heading')).to_be_focused()
@@ -56,12 +64,30 @@ with sync_playwright() as playwright:
     desktop.wait_for_function("() => motionTransitions.includes('nav-marker')")
     desktop.locator('[data-nav="inicio"]').click()
     expect(desktop.locator('#home-heading')).to_be_focused()
-    desktop.wait_for_function("() => motionStarts.filter(name => name === 'chira-photo-settle').length === 2")
+    desktop.wait_for_function("() => window.gsap.isTweening(document.querySelector('.home-photo img'))")
+    assert not desktop.evaluate("window.gsap.isTweening(document.querySelector('.home-hero-heading'))")
+
     desktop.locator('[data-nav="evaluacion"]').press('Enter')
     expect(desktop.locator('#eval-heading')).to_be_focused()
     assert animation_properties(marker) == []
     assert desktop.evaluate('routeAnimation === null')
-    print('PASS foto, título y accesos en secuencia, animación por clic y foco inmediato por teclado')
+    assert not desktop.evaluate("window.gsap.isTweening(document.querySelector('.home-photo img'))")
+    print('PASS GSAP en la portada, cancelación al salir, retorno por puntero y foco inmediato por teclado')
+
+    resources = open_page(browser)
+    discovery = resources.locator('[data-home-jump]')
+    discovery.click()
+    resources.wait_for_function("document.documentElement.classList.contains('lenis')")
+    expect(resources.locator('#home-resources-title')).to_be_focused()
+    resources.wait_for_function("!document.documentElement.classList.contains('lenis')")
+    assert resources.locator('#home-resources-title').evaluate("node => node.getBoundingClientRect().top < 140")
+    resources.locator('.home-resource').first.hover()
+    expect(resources.locator('.home-resource').first).to_have_attribute('data-spotlight','')
+    assert resources.locator('.home-resource-glow').first.evaluate("node => node.style.transform.startsWith('translate3d')")
+    resources.mouse.move(4,4)
+    assert not resources.locator('.home-resource').first.evaluate("node => node.hasAttribute('data-spotlight')")
+    resources.close()
+    print('PASS Lenis desplaza al título y se detiene al terminar. Foco de puntero en las tarjetas.')
 
     fever = desktop.locator('input[value="fiebre"]')
     eyes = desktop.locator('input[value="ocular"]')
@@ -134,6 +160,11 @@ with sync_playwright() as playwright:
 
     reduced = open_page(browser, width=390, reduced='reduce', mobile=True)
     assert animation_properties(reduced.locator('.home-photo img')) == []
+    assert reduced.evaluate('coverStarts.length===0 && window.gsap === undefined')
+    reduced.locator('[data-home-jump]').click()
+    expect(reduced.locator('#home-resources-title')).to_be_focused()
+    assert reduced.locator('html').evaluate("node => !node.classList.contains('lenis')")
+    assert reduced.locator('#home-resources-title').evaluate("node => node.getBoundingClientRect().top < 140")
     assert reduced.evaluate('document.documentElement.scrollWidth === visualViewport.width')
     reduced.locator('#mobile-menu').tap()
     expect(reduced.locator('#close-menu')).to_be_focused()
