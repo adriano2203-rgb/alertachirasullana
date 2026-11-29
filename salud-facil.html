@@ -12,10 +12,13 @@
   <link rel="icon" href="./icon-192.png">
   <link rel="stylesheet" href="./salud-facil.css?v=4.12.0">
   <link rel="stylesheet" href="./lectura.css?v=4.12.0">
+  <link rel="stylesheet" href="./avisos-salud.css?v=4.13.0">
+  <script defer src="./cloud-config.js"></script>
+  <script defer src="./avisos-salud.js?v=4.13.0"></script>
   <script defer src="./lectura.js?v=4.12.0"></script>
   <script defer src="./barrio-datos.js?v=4.4.0"></script>
   <script defer src="./salud-datos.js?v=4.12.0"></script>
-  <script defer src="./salud-facil.js?v=4.12.0"></script>
+  <script defer src="./salud-facil.js?v=4.13.0"></script>
 </head>
 <body class="easy">
   <script type="application/json" id="easy-messages">{"province": "Provincia de Sullana", "all": "Toda la provincia", "one": "establecimiento", "many": "establecimientos", "date": "Horarios del registro de {date}.", "empty": "No hay establecimientos en esta selección. Puedes pedir orientación al 113.", "call": "Llamar al", "advice": "Pedir orientación al 113", "directions": "Cómo llegar en Google Maps", "hours": "Horario publicado", "ask_center": "Consulta al establecimiento", "open_all_day": "24 horas", "quick_confirm": "Antes de acudir, confirma la disponibilidad con el establecimiento si puedes hacerlo.", "quick_other": "La ficha de atención rápida de {district} está pendiente. Usa el directorio para ver sus centros.", "quick_services": {"emergency": "Hospital con servicio de emergencias", "inpatient": "Centro de salud con internamiento"}, "quick_access": "Entrada sin escalones y atención por escrito: por confirmar con el establecimiento.", "quick_review": "Revisión de fuentes: {review}. Corte del registro: {registry}.", "quick_service_source": "Fuente del servicio", "quick_pilot": "Fichas de Sullana y Bellavista. Confirma la disponibilidad con el establecimiento si puedes hacerlo."}</script>
@@ -62,7 +65,8 @@
         <ul id="quick-places" class="easy-centers easy-care-list"></ul>
         <div class="easy-care-links">
           <a id="quick-directory-link" href="./salud.html#lugares">Ver los centros del distrito</a>
-          <a href="#orientacion">Orientación por teléfono o WhatsApp · MINSA</a>
+          <a href="#avisos-vigentes">Avisos de salud</a>
+      <a href="#orientacion">Orientación por teléfono o WhatsApp · MINSA</a>
         </div>
       </div>
     </section>
@@ -73,6 +77,13 @@
       <a href="#alarmas">Ver señales de alarma</a>
       <a href="#prevencion">Aprender a prevenir</a>
     </nav>
+
+    <section id="avisos-vigentes" class="notice-live-section" aria-labelledby="live-notice-title" hidden>
+      <h2 id="live-notice-title">Avisos de salud</h2>
+      <p class="easy-note" role="status"></p>
+      <button class="easy-button easy-outline" type="button" data-avisos-retry hidden>Volver a consultar</button>
+      <div class="notice-live-cards" data-avisos-list></div>
+    </section>
 
     <section class="easy-access" aria-labelledby="easy-access-title">
       <h2 id="easy-access-title">Apoyos de accesibilidad</h2>

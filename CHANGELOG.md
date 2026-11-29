@@ -1,3 +1,9 @@
+## 4.13.0 · Avisos de salud por distrito
+
+- Panel de administración con borradores, vista previa de las dos versiones, publicación y retiro.
+- Lista pública de avisos vigentes en Salud hoy en mi distrito y Salud fácil. El piloto cubre Sullana y Bellavista.
+- Fichas con fuente oficial, fecha de la fuente, vigencia del listado y una acción en lenguaje claro.
+
 ## 4.12.0 · Privacidad y términos
 
 - Aviso inicial y preferencias editables para permitir o retirar el acceso al clima y al mapa base por separado.

@@ -98,3 +98,21 @@ dialog img, dialog video { display: block; width: 100%; max-height: 70dvh; objec
 .zone-review-row p { overflow-wrap: anywhere; }
 .zone-review-row .actions { margin-top: 6px; }
 .zone-review-row a { min-height: 44px; display: inline-flex; align-items: center; }
+
+.portal-notices { margin-block: 1rem; }
+.portal-notices .actions { align-items: center; flex-wrap: wrap; }
+.portal-notices fieldset { padding: 0; margin: 0; min-inline-size: 0; border: 0; }
+.portal-notices .notice-fields-grid {
+  display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap: .5rem .75rem;
+}
+.portal-notices label { min-width: 0; }
+.portal-notices textarea { min-height: 84px; resize: vertical; width: 100%; font: inherit; }
+.portal-notices :is(input,select,textarea,button) { min-height: 44px; font-size: 1rem; }
+.portal-notices :is(h2,h3,h4,p,li,strong,button) { overflow-wrap: anywhere; }
+.portal-notices .notice-admin-list { list-style: none; padding: 0; }
+.portal-notices .notice-admin-list li { padding: .8rem 0; border-top: 1px solid #bccfc4; }
+.portal-notices .notice-admin-list p { margin: .25rem 0; }
+.portal-notices [data-error="true"] { color: #822b22; font-weight: 700; }
+.portal-notices [role="status"]:empty { display: none; }
+.notice-admin-preview { margin-top: 1rem; }
+.notice-admin-preview h4 { margin: 0 0 .35rem; color: #345b4c; }

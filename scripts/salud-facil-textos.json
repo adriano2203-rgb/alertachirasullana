@@ -109,7 +109,9 @@
     "quick_more_centers": "Ver los centros del distrito",
     "quick_orientation": "Orientación por teléfono o WhatsApp · MINSA",
     "legal": "Información legal",
-    "terms": "Términos"
+    "terms": "Términos",
+    "notices_title": "Avisos de salud",
+    "notices_retry": "Volver a consultar"
   },
   "en": {
     "description": "Plain-language health information and audio to get help, find care, and prevent dengue and leptospirosis in Sullana.",
@@ -221,7 +223,9 @@
     "quick_more_centers": "See the district’s health centers",
     "quick_orientation": "Health advice by phone or WhatsApp · MINSA",
     "legal": "Legal information",
-    "terms": "Terms (Spanish)"
+    "terms": "Terms (Spanish)",
+    "notices_title": "Health notices in Spanish",
+    "notices_retry": "Try again"
   },
   "pt-BR": {
     "description": "Informações de saúde em linguagem simples e em áudio para pedir ajuda, encontrar atendimento e prevenir a dengue e a leptospirose em Sullana.",
@@ -333,6 +337,8 @@
     "quick_more_centers": "Ver as unidades de saúde do distrito",
     "quick_orientation": "Orientação por telefone ou WhatsApp · MINSA",
     "legal": "Informações legais",
-    "terms": "Termos (espanhol)"
+    "terms": "Termos (espanhol)",
+    "notices_title": "Avisos de saúde em espanhol",
+    "notices_retry": "Tentar novamente"
   }
 }

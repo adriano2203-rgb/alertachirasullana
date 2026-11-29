@@ -13,6 +13,7 @@
   const quickDirectoryLink=document.getElementById('quick-directory-link');
   const completeLink=document.getElementById('easy-full-health');
   const languageLinks=document.querySelectorAll('[data-easy-language]');
+  const liveNotices=window.AlertaChiraAvisos?.mount(document.getElementById('avisos-vigentes'),() => select.value,{plain:true});
   const messages=JSON.parse(document.getElementById('easy-messages').textContent);
 
   const locale=document.documentElement.lang;
@@ -144,6 +145,7 @@
       list.append(item);
     }
     renderQuickCare(centers,code);
+    liveNotices?.render();
   }
 
   if (health?.places && names.size) {

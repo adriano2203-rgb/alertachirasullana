@@ -51,6 +51,7 @@ function resetPreview() {
 
 function clearSession() {
   sessionGeneration++;
+  window.AlertaChiraAvisosAdmin?.close();
   fileRequest++;
   authSubscription?.unsubscribe();
   authSubscription = null;
@@ -139,6 +140,7 @@ async function signIn(event) {
     byId('sign-out').hidden = false;
     const admin = membership.rol === 'admin';
     byId('admin-area').hidden = !admin;
+    if (admin) window.AlertaChiraAvisosAdmin?.open(database);
     byId('zones-admin').hidden = !admin || configuration.zonesEnabled !== true;
     byId('portal-title').textContent = admin ? 'Administración de colegios' : membership.nombre;
     byId('portal-intro').textContent = admin

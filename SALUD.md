@@ -1,5 +1,15 @@
 # Atención y seguimiento de salud
 
+## Avisos vigentes por distrito
+
+Entra al [portal](colegios.html#avisos-admin) con tu cuenta administradora. En **Avisos de salud**, elige Sullana o Bellavista e incluye la entidad, el enlace oficial, la fecha de la fuente, un resumen y una acción concreta. Escribe también un resumen en lenguaje claro para Salud fácil.
+
+1. Pulsa **Guardar borrador** y revisa ambas versiones. Puedes volver a abrirlo desde la lista.
+2. Pulsa **Publicar aviso** para que aparezca en **Salud hoy en mi distrito** y **Salud fácil**. La fecha «Visible hasta» define hasta qué día se muestra en Alerta Chira, según la hora del Perú.
+3. Pulsa **Retirar del listado** para ocultarlo antes de esa fecha. Si necesitas corregir un aviso publicado, retíralo, devuélvelo a borrador y publícalo después de revisarlo.
+
+Los avisos vigentes se consultan con conexión y sin iniciar sesión. El texto de los avisos del piloto está en español. El panel publica directamente en la web. Los canales RSS se siguen actualizando desde los archivos del sitio.
+
 ## Salud fácil
 
 `salud-facil.html` reúne acciones de emergencia, orientación por teléfono o WhatsApp del MINSA, un directorio básico de Sullana por distrito y guías breves de dengue y leptospirosis. Se puede abrir desde el inicio y desde la página completa de salud.

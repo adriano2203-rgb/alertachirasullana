@@ -5,6 +5,7 @@ const series = window.ALERTA_CHIRA_SEMANAS;
 const districtNames = new Map(window.ALERTA_CHIRA_BARRIO.districts);
 const byId = id => document.getElementById(id);
 const districtSelect = byId('health-district');
+const liveNotices = window.AlertaChiraAvisos?.mount(byId('avisos-vigentes'),() => districtSelect.value);
 const districtSelects = [...document.querySelectorAll('.health-field select[id$="-district"]')];
 const search = byId('place-search');
 const serviceSelect = byId('place-service');
@@ -291,6 +292,7 @@ function renderDistrict(code) {
   for (const select of districtSelects) select.value = code;
   directory();
   showNotices();
+  liveNotices?.render();
   showWeekly();
   showSnapshot();
   byId('health-card-content').innerHTML = cardMarkup(code);

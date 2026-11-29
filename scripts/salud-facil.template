@@ -12,10 +12,13 @@
   <link rel="icon" href="./icon-192.png">
   <link rel="stylesheet" href="./salud-facil.css?v=4.12.0">
   <link rel="stylesheet" href="./lectura.css?v=4.12.0">
+  <link rel="stylesheet" href="./avisos-salud.css?v=4.13.0">
+  <script defer src="./cloud-config.js"></script>
+  <script defer src="./avisos-salud.js?v=4.13.0"></script>
   <script defer src="./lectura.js?v=4.12.0"></script>
   <script defer src="./barrio-datos.js?v=4.4.0"></script>
   <script defer src="./salud-datos.js?v=4.12.0"></script>
-  <script defer src="./salud-facil.js?v=4.12.0"></script>
+  <script defer src="./salud-facil.js?v=4.13.0"></script>
 </head>
 <body class="easy">
   <script type="application/json" id="easy-messages">${messages}</script>
@@ -60,7 +63,8 @@
         <ul id="quick-places" class="easy-centers easy-care-list"></ul>
         <div class="easy-care-links">
           <a id="quick-directory-link" href="./salud.html#lugares">${quick_more_centers}</a>
-          <a href="#orientacion">${quick_orientation}</a>
+          <a href="#avisos-vigentes">${notices_title}</a>
+      <a href="#orientacion">${quick_orientation}</a>
         </div>
       </div>
     </section>
@@ -71,6 +75,13 @@
       <a href="#alarmas">${see_signs}</a>
       <a href="#prevencion">${see_prevention}</a>
     </nav>
+
+    <section id="avisos-vigentes" class="notice-live-section" aria-labelledby="live-notice-title" hidden>
+      <h2 id="live-notice-title">${notices_title}</h2>
+      <p class="easy-note" role="status"></p>
+      <button class="easy-button easy-outline" type="button" data-avisos-retry hidden>${notices_retry}</button>
+      <div class="notice-live-cards" data-avisos-list></div>
+    </section>
 
     <section class="easy-access" aria-labelledby="easy-access-title">
       <h2 id="easy-access-title">${access}</h2>

@@ -10,11 +10,14 @@
   <link rel="stylesheet" href="./barrio.css?v=4.6.0">
   <link rel="stylesheet" href="./salud.css?v=4.6.0">
   <link rel="stylesheet" href="./lectura.css?v=4.12.0">
+  <link rel="stylesheet" href="./avisos-salud.css?v=4.13.0">
+  <script defer src="./cloud-config.js"></script>
+  <script defer src="./avisos-salud.js?v=4.13.0"></script>
   <script defer src="./lectura.js?v=4.12.0"></script>
   <script defer src="./barrio-datos.js?v=4.4.0"></script>
   <script defer src="./salud-datos.js?v=4.12.0"></script>
   <script defer src="./salud-semanas.js?v=4.6.0"></script>
-  <script defer src="./salud.js?v=4.12.0"></script>
+  <script defer src="./salud.js?v=4.13.0"></script>
 </head>
 <body class="public-health">
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -123,6 +126,13 @@
           <p id="feed-status" class="note" role="status"></p>
         </div>
       </div>
+      <section id="avisos-vigentes" class="notice-live-section" aria-labelledby="live-notice-title" hidden>
+        <h3 id="live-notice-title">Avisos vigentes por distrito</h3>
+        <p class="note" role="status"></p>
+        <button class="button secondary" type="button" data-avisos-retry hidden>Volver a consultar</button>
+        <div class="notice-live-cards" data-avisos-list></div>
+      </section>
+      <h3>Publicaciones y boletines del archivo</h3>
       <ul id="notice-list" class="notice-list"></ul>
     </section>
     <section class="block" id="situacion" aria-labelledby="situation-title">

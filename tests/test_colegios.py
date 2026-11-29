@@ -3,8 +3,9 @@ import base64
 import json
 import re
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 from playwright.sync_api import expect, sync_playwright
 
 BASE = (sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8768').rstrip('/')
@@ -44,12 +45,13 @@ class SupabaseMock:
         self.prefixes = []
         self.login_tokens = []
         self.require_captcha = False
+        self.notices = []
 
     def api(self, route):
         request = route.request
         path = urlparse(request.url).path
         headers = {'access-control-allow-origin':'*','access-control-allow-headers':'*',
-                   'access-control-allow-methods':'GET, POST, DELETE, OPTIONS'}
+                   'access-control-allow-methods':'GET, POST, PATCH, DELETE, OPTIONS'}
         if request.method == 'OPTIONS':
             route.fulfill(status=204,headers=headers)
             return
@@ -78,6 +80,9 @@ class SupabaseMock:
             token = request.headers['authorization'].split()[1].split('.')[1]
             email = json.loads(base64.urlsafe_b64decode(token+'='*((-len(token))%4)))['sub']
         except (KeyError, ValueError, IndexError):
+            if path == '/rest/v1/avisos_salud' and request.method == 'GET':
+                reply([row for row in self.notices if row['estado'] == 'publicado'])
+                return
             reply({'message':'Sin sesión'},401)
             return
 
@@ -85,6 +90,21 @@ class SupabaseMock:
         member = next((school for school in self.schools if school['correo']==email and school['activo']),None)
         if path == '/auth/v1/logout':
             route.fulfill(status=204,headers=headers)
+        elif path == '/rest/v1/avisos_salud' and admin:
+            if request.method == 'GET':
+                reply(self.notices)
+            elif request.method == 'POST':
+                row = {**request.post_data_json,'id':str(len(self.notices)+1),'estado':'borrador',
+                       'actualizado_en':datetime.now(timezone.utc).isoformat()}
+                self.notices.append(row)
+                reply([row],201)
+            elif request.method == 'PATCH':
+                query = parse_qs(urlparse(request.url).query)
+                matches = [row for row in self.notices if all(query[key]==['eq.'+row[key]]
+                           for key in ('id','estado','actualizado_en'))]
+                for row in matches:
+                    row.update(request.post_data_json,actualizado_en=datetime.now(timezone.utc).isoformat())
+                reply(matches)
         elif path == '/rest/v1/rpc/colegio_contexto':
             reply([{'rol':'admin','colegio_id':None,'nombre':None}] if admin else
                   [{'rol':'colegio','colegio_id':member['id'],'nombre':member['nombre']}] if member else [])
@@ -156,6 +176,7 @@ with sync_playwright() as pw:
     login(school,'a@ejemplo.invalid')
     expect(school.locator('#portal-title')).to_have_text('Colegio A')
     expect(school.locator('#admin-area')).to_be_hidden()
+    expect(school.locator('#avisos-admin')).to_be_hidden()
     expect(school.locator('#file-list')).to_contain_text('Todavía no hay')
     school.locator('#upload-files').set_input_files([
         {'name':'Foto de campaña.png','mimeType':'image/png','buffer':PHOTO},
@@ -203,6 +224,60 @@ with sync_playwright() as pw:
     expect(suspended.locator('#evidence-area')).to_be_hidden()
     assert ('a@ejemplo.invalid',SCHOOL_B) not in mock.prefixes
     print('PASS portal desactivado, inicio y cierre de sesión, cargas, vista previa, descarga y administración por colegio')
+
+    notices = admin.locator('#avisos-admin')
+    expect(notices).to_be_visible()
+    expires = (datetime.now(timezone.utc) + timedelta(days=7)).date().isoformat()
+    title = 'Prevención de prueba en Sullana'
+    plain = 'Lava y tapa los baldes de agua que uses en casa.'
+    notices.locator('[name="distrito"]').select_option('200601')
+    for field,value in {
+        'titulo':title,
+        'organismo':'MINSA',
+        'fuente_url':'https://www.gob.pe/minsa',
+        'vigente_hasta':expires,
+        'resumen':'Revisa los recipientes con agua para prevenir criaderos.',
+        'texto_claro':plain,
+        'accion':'Vacía los recipientes que no uses.',
+    }.items():
+        notices.locator(f'[name="{field}"]').fill(value)
+    notices.get_by_role('button',name='Guardar borrador').click()
+    expect(notices.locator('#notice-review')).to_contain_text(plain)
+
+    reader = browser.new_page(viewport={'width':320,'height':770},service_workers='block')
+    reader.route(BASE+'/cloud-config.js',lambda route:route.fulfill(body=CONFIG,content_type='application/javascript'))
+    reader.route(API+'/**',mock.api)
+    def read_notices(page, district):
+        url = f'{BASE}/{page}?distrito={district}#avisos-vigentes'
+        if reader.url == url:
+            reader.reload(wait_until='domcontentloaded')
+        else:
+            reader.goto(url,wait_until='domcontentloaded')
+        return reader.locator('#avisos-vigentes')
+
+    live = read_notices('salud.html','200601')
+    expect(live).to_contain_text('no hay avisos vigentes')
+    notices.get_by_role('button',name='Publicar aviso').click()
+    expect(notices.locator('#notice-admin-status')).to_have_text('Aviso publicado.')
+    live = read_notices('salud.html','200601')
+    expect(live.get_by_role('heading',name=title)).to_be_visible()
+    expect(live).to_contain_text('Revisa los recipientes')
+    expect(live.get_by_role('link',name='Fuente oficial · MINSA')).to_have_attribute('href','https://www.gob.pe/minsa')
+    live = read_notices('salud-facil.html','200602')
+    expect(live).to_contain_text('no hay avisos vigentes')
+    live = read_notices('salud-facil.html','200603')
+    expect(live).to_contain_text('cubre Sullana y Bellavista')
+    live = read_notices('salud-facil.html','200601')
+    expect(live).to_contain_text(plain)
+    assert live.evaluate('node => node.scrollWidth === node.clientWidth')
+    notices.get_by_role('button',name='Retirar del listado').click()
+    expect(notices.locator('#notice-admin-status')).to_have_text('Aviso retirado.')
+    expect(read_notices('salud.html','200601')).to_contain_text('no hay avisos vigentes')
+    notices.get_by_role('button',name='Volver a borrador').click()
+    expect(notices.get_by_role('heading',name='Editar borrador')).to_be_visible()
+    expect(notices.locator('[name="titulo"]')).to_have_value(title)
+    reader.close()
+    print('PASS avisos: borrador privado, publicación, filtro y lectura fácil, retiro y reapertura')
 
     protected = SupabaseMock()
     protected.require_captcha = True
