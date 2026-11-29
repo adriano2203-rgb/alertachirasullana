@@ -1,6 +1,6 @@
-# Alerta Chira 4.11 · Necesito atención ahora
+# Alerta Chira 4.12 · Privacidad y términos
 
-[Salud fácil](SALUD.md#salud-fácil) · [Mapa y moderación de zonas](ZONAS.md) · [Atención y seguimiento de salud](SALUD.md) · [Configurar el portal privado de colegios](PORTAL_COLEGIOS.md) · [Mantener la Guía del barrio](GUIA_DEL_BARRIO.md)
+[Administrar privacidad y términos](PRIVACIDAD.md) · [Salud fácil](SALUD.md#salud-fácil) · [Mapa y moderación de zonas](ZONAS.md) · [Atención y seguimiento de salud](SALUD.md) · [Configurar el portal privado de colegios](PORTAL_COLEGIOS.md) · [Mantener la Guía del barrio](GUIA_DEL_BARRIO.md)
 
 Esta entrega conserva el diseño y la calculadora de la V2/V3 y corrige los fallos de la auditoría de la V4. La publicación gratuita educativa no requiere comprar un dominio. Su módulo comunitario está **DESACTIVADO** hasta completar una configuración auténtica, pruebas RLS y políticas de privacidad.
 

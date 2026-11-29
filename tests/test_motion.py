@@ -147,6 +147,7 @@ with sync_playwright() as playwright:
 
     # Hold actual requests so the test observes the loading state before delivering data.
     pending = browser.new_page(reduced_motion='no-preference',service_workers='block')
+    pending.add_init_script("localStorage.setItem('alerta-chira-v2:privacidad', JSON.stringify({version:1,weather:true,map:true}));")
     forecasts = []
     pending.route('https://api.open-meteo.com/**',lambda route: forecasts.append(route))
     pending.goto(BASE+'/#clima',wait_until='domcontentloaded')

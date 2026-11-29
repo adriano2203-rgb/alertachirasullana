@@ -222,6 +222,8 @@ html[data-reading-targets] .easy .reading-check input { width: 1.2rem; height: 1
 .easy-player { border-top: 1px solid var(--line); margin-top: .8rem; padding-top: .45rem; }
 .easy audio { display: block; width: 100%; max-width: min(100%,460px); min-width: 0; margin: .4rem 0; }
 .easy-footer { border-top: 1px solid var(--line); margin-top: clamp(30px,6vw,65px); color: var(--muted); font-size: .88rem; }
+.easy-legal-links { display: flex; flex-wrap: wrap; gap: 0 .75rem; }
+.easy-legal-links a { display: inline-flex; align-items: center; min-height: 44px; }
 
 @media (hover: hover) and (pointer: fine) {
   .easy-button:hover { text-decoration: underline; }

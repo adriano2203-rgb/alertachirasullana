@@ -122,6 +122,7 @@ def open_page(browser,backend,path,width=390,enabled=True):
 def sign_in(page,email):
     page.locator('#login-email').fill(email)
     page.locator('#login-password').fill('fixture-only')
+    page.locator('#accept-portal-terms').check()
     page.get_by_role('button',name='Entrar al portal').click()
     page.get_by_role('button',name='Verificar prueba').click()
 

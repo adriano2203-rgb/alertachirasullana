@@ -1,1 +1,81 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#122e35"><title>Privacidad y tratamiento de datos · Alerta Chira</title><link rel="stylesheet" href="./styles.css?v=4.6.0"><style>body{background:#f6faf8;color:#183d39}.privacy-doc{max-width:860px;margin:24px auto;padding:24px;background:white;border-radius:16px;line-height:1.75}.privacy-doc h1,.privacy-doc h2{color:#11574e}.privacy-doc a{color:#116c67}.privacy-doc table{width:100%;border-collapse:collapse}.privacy-doc td,.privacy-doc th{border-bottom:1px solid #dce8e4;padding:10px;text-align:left}@media(max-width:600px){.privacy-doc{margin:0;border-radius:0;padding:20px}}</style></head><body><main class="privacy-doc"><p><a href="./index.html#proyecto">Volver a Alerta Chira</a></p><h1>Privacidad y límites del servicio</h1><p><strong>Versión 4.2 · 22 de noviembre de 2026.</strong> Proyecto educativo independiente; no representa al MINSA, SENAMHI ni autoridad sanitaria.</p><h2>Qué información manejamos</h2><table><tr><th>Función</th><th>Tratamiento</th></tr><tr><td>Evaluación de síntomas</td><td>Calculada en el navegador; respuestas y resultados no se guardan ni envían.</td></tr><tr><td>Seguimiento personal</td><td>Temperaturas y notas permanecen en localStorage del navegador. Evita incluir información identificable.</td></tr><tr><td>Reportes ambientales locales</td><td>Tipo, distrito, descripción breve y ubicación opcional guardados en el dispositivo.</td></tr><tr><td>Reportes comunitarios</td><td>Solo si el servicio está habilitado y tú lo autorizas: se transmiten a Supabase, quedan pendientes de moderación y pueden publicarse solo como observaciones generales.</td></tr><tr><td>Ficha para la consulta e indicaciones</td><td>La ficha se prepara en el dispositivo hasta que la imprimes, descargas o compartes. Las indicaciones y la fecha del próximo control se guardan en el navegador si eliges guardarlas. Las copias de respaldo pueden incluir ese seguimiento.</td></tr><tr><td>Portal de colegios</td><td>Si el portal está habilitado, Supabase almacena cuentas y archivos en la nube. Cada colegio accede a sus evidencias y la administración puede revisarlas. La app no conserva la contraseña ni copias de las evidencias en el almacenamiento local.</td></tr><tr><td>Clima y mapa</td><td>Consultas a Open-Meteo y OpenStreetMap; estos proveedores pueden recibir datos técnicos como tu dirección IP. Si eliges «Abrir en Google Maps», Google recibe el punto aproximado indicado en el enlace. Nunca se envía el resultado del triaje.</td></tr></table><h2>Modo de lanzamiento actual</h2><p>El servicio comunitario está <strong>desactivado por defecto</strong>. No hay sincronización entre dispositivos. Cuando se active, solo las observaciones moderadas se mostrarán públicamente, con distrito, categoría, fecha y, si corresponde, coordenadas generalizadas. No equivalen a casos confirmados.</p><h2>Control de tus datos</h2><p>La sección «Acerca del proyecto» permite exportar y eliminar datos locales. Borrar el almacenamiento del navegador no borra automáticamente registros que se hubieran enviado a servidores en versiones anteriores. El borrado remoto requiere la sesión original y conexión; si falla, la aplicación debe informarlo sin afirmar éxito.</p><h2>Plazo de conservación y contacto</h2><p>Antes de habilitar el servicio comunitario, su responsable deberá identificar públicamente la entidad o persona responsable, un canal de privacidad y los plazos oficiales de conservación, así como establecer un procedimiento verificable de acceso, rectificación y eliminación. <strong>Hasta completar esos requisitos, la recepción comunitaria debe permanecer desactivada.</strong></p><h2>Limitaciones sanitarias</h2><p>Los porcentajes son índices educativos de coincidencia de síntomas, no probabilidades clínicas, pruebas ni diagnósticos. Un índice bajo no descarta dengue, leptospirosis ni otras enfermedades. Ante signos de alarma acude a un establecimiento de salud. En Perú puedes consultar la Línea 113.</p><p><small>Este texto es una explicación técnica básica, no una política de privacidad jurídicamente validada. La versión con recogida remota requerirá validación jurídica y responsable designado.</small></p><h2>Preferencia de avisos sanitarios</h2><p>Al seguir un distrito, se guarda su selección en este navegador. El canal RSS es público. Si descargas un control para tu calendario, el archivo contiene la fecha y un título genérico.</p><h2>Propuestas de zonas</h2><p>Si envías una propuesta, el servicio guarda una cuadrícula aproximada, la categoría, el indicio ambiental elegido y su vínculo a la sesión verificada. Al aprobarse, el mapa muestra la zona, la categoría, el distrito y la fecha de revisión. Para eliminar las propuestas que enviaste, usa «Borrar mis datos» desde la sesión original.</p><h2>Ajustes de Salud fácil</h2><p>El idioma, el tamaño de texto, el contraste, el tamaño de los controles y la preferencia de movimiento se guardan en este navegador. Los videos y audios oficiales enlazados se abren en las páginas de sus proveedores. Si eliges escribir por WhatsApp, se abre el canal externo del MINSA. Los mensajes se envían desde WhatsApp.</p></main></body></html>
+<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173e34">
+  <meta name="robots" content="noindex">
+  <title>Privacidad y cookies · Alerta Chira</title>
+  <link rel="icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./privacidad.css?v=4.12.0">
+  <script defer src="./privacidad.js?v=4.12.0"></script>
+</head>
+<body class="privacy-doc">
+  <header class="privacy-header"><div class="privacy-wrap"><a href="./index.html#inicio">Alerta Chira · Inicio</a></div></header>
+  <main class="privacy-wrap">
+    <h1>Privacidad y cookies</h1>
+    <p><strong>Borrador para revisión · 28 de noviembre de 2026</strong></p>
+
+    <section aria-labelledby="preferencias">
+      <h2 id="preferencias" tabindex="-1">Tus preferencias</h2>
+      <p>La página usa el almacenamiento del navegador para recordar tus elecciones y preparar las guías sin conexión. El clima y el mapa base son opcionales. Puedes cambiar o retirar tu elección aquí en cualquier momento.</p>
+      <form class="privacy-box" data-privacy-form hidden>
+        <label class="privacy-setting"><input type="checkbox" name="weather" aria-describedby="weather-details"> Permitir el clima de Open-Meteo</label>
+        <p id="weather-details">El servicio recibe tu dirección IP y las coordenadas de referencia del distrito para mostrar el pronóstico.</p>
+        <label class="privacy-setting"><input type="checkbox" name="map" aria-describedby="map-details"> Permitir el mapa base de OpenStreetMap</label>
+        <p id="map-details">El servicio recibe tu dirección IP y el área del mapa que estás viendo para mostrar las calles y lugares.</p>
+        <div class="privacy-actions">
+          <button class="privacy-button privacy-button--save" type="submit">Guardar preferencias</button>
+          <button class="privacy-button" type="button" data-privacy-choice="necessary">Solo lo necesario</button>
+          <button class="privacy-button" type="button" data-privacy-choice="external">Permitir clima y mapa</button>
+        </div>
+        <p role="status" data-privacy-feedback></p>
+      </form>
+      <noscript><p>Los servicios opcionales permanecen en pausa. Activa JavaScript para cambiar tus preferencias.</p></noscript>
+    </section>
+
+    <section aria-labelledby="responsable">
+      <h2 id="responsable">Responsable y contacto</h2>
+      <dl>
+        <dt>Persona u organización responsable</dt><dd id="responsable-nombre">Pendiente de identificar.</dd>
+        <dt>Domicilio para comunicaciones</dt><dd id="responsable-domicilio">Pendiente.</dd>
+        <dt>Canal para consultas y derechos sobre tus datos</dt><dd id="responsable-canal">Pendiente de publicar.</dd>
+      </dl>
+    </section>
+
+    <section aria-labelledby="datos-locales">
+      <h2 id="datos-locales">Datos en tu navegador</h2>
+      <ul>
+        <li><strong>Preferencias.</strong> Tu elección de privacidad, distrito, idioma, texto, contraste, movimiento y avisos seguidos se guardan en este navegador. Puedes cambiarlas cuando quieras.</li>
+        <li><strong>Evaluación y seguimiento.</strong> Las respuestas de la evaluación se calculan en la página y se descartan al cerrarla. Si decides guardar temperaturas, notas, indicaciones o la fecha de un control, permanecen en este navegador. Una copia de respaldo que descargues puede incluir esa información.</li>
+        <li><strong>Reportes locales.</strong> Conservan la categoría, el distrito, la descripción y una ubicación aproximada si la eliges. La geolocalización requiere permiso del navegador.</li>
+        <li><strong>Caché.</strong> Guarda archivos del sitio, guías, imágenes y audios públicos para poder consultarlos después. El navegador puede liberar este espacio. Las páginas de esta versión usan almacenamiento local y caché. El sitio carece de scripts propios de analítica o publicidad.</li>
+      </ul>
+      <p>Para exportar o eliminar los registros locales, usa <a href="./index.html#proyecto">Acerca del proyecto → Privacidad y control de datos</a>. También puedes borrar los datos del sitio desde tu navegador. Si enviaste un reporte a la nube, usa primero «Borrar mis datos» desde la sesión original para solicitar el borrado remoto.</p>
+    </section>
+
+    <section aria-labelledby="colegios">
+      <h2 id="colegios">Portal privado de colegios</h2>
+      <p>Al entrar, Supabase comprueba el correo y la contraseña institucional. El portal guarda el vínculo entre el colegio y la cuenta. Si subes una evidencia, Supabase guarda el archivo y sus datos de registro. El colegio puede ver y gestionar sus archivos. La administración autorizada del proyecto puede revisarlos y gestionar el acceso.</p>
+      <p>La evidencia sale del dispositivo al pulsar «Subir a la nube». Los archivos se guardan en un espacio privado. El portal vuelve a pedir el inicio de sesión al recargar. Si está activada la verificación antibots, Cloudflare Turnstile procesa los datos técnicos necesarios cuando se inicia sesión.</p>
+      <p><strong>Conservación y solicitudes de eliminación.</strong> El plazo y el procedimiento quedan pendientes de definición por el responsable. Para pruebas utiliza archivos ficticios. Quita nombres, rostros y otros datos que identifiquen a estudiantes antes de compartir trabajos.</p>
+    </section>
+
+    <section aria-labelledby="comunidad">
+      <h2 id="comunidad">Propuestas y reportes comunitarios</h2>
+      <p>Cuando el módulo se habilita y autorizas el envío, Supabase recibe los datos ambientales indicados en el formulario. El caso pasa a revisión antes de publicar una versión generalizada. El mapa identifica observaciones ambientales, categorías y zonas aproximadas. Las cifras oficiales de salud se consultan en sus propios boletines.</p>
+    </section>
+
+    <section aria-labelledby="proveedores">
+      <h2 id="proveedores">Servicios y enlaces externos</h2>
+      <p>Netlify aloja la página y recibe datos técnicos cuando la visitas. Los módulos en la nube usan Supabase y, cuando se activa la verificación, Cloudflare Turnstile. El responsable debe confirmar los destinos, proveedores y plazos aplicables antes de recopilar datos personales reales. Los enlaces a WhatsApp, Google Maps, Facebook y YouTube abren esos servicios cuando eliges usarlos. Cada servicio aplica su propia política.</p>
+    </section>
+
+    <section aria-labelledby="derechos">
+      <h2 id="derechos">Tus derechos</h2>
+      <p>Puedes solicitar acceso, rectificación, cancelación u oposición respecto a tus datos personales. Puedes retirar un consentimiento cuando corresponda. El canal del responsable se indicará en esta página. La Autoridad Nacional de Protección de Datos Personales ofrece información y canales de atención. <a href="https://www.gob.pe/anpd">Consultar a la ANPD</a></p>
+    </section>
+  </main>
+  <footer class="privacy-wrap privacy-links"><a href="./terminos.html">Términos y condiciones</a><a href="./index.html#inicio">Volver al inicio</a></footer>
+</body>
+</html>

@@ -134,6 +134,7 @@ def setup(browser, mock, width=390, config=CONFIG, turnstile=None):
 def login(page,email,password='solo-credencial-de-pruebas'):
     page.locator('#login-email').fill(email)
     page.locator('#login-password').fill(password)
+    page.locator('#accept-portal-terms').check()
     page.get_by_role('button',name='Entrar al portal').click()
 
 

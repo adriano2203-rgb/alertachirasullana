@@ -192,8 +192,17 @@ function renderMap(selectedPoint){
       notice.textContent='No se cargó parte del mapa base. La lista sigue disponible.';
     });
     tiles.on('load',()=>{if(!failed)notice.textContent='';});
-    window.addEventListener('online',()=>{if(failed)tiles.redraw();});
-    tiles.addTo(activeMap);
+    const updateTiles=()=>{
+      if(window.AlertaChiraPrivacy?.allows('map')){
+        if(!activeMap.hasLayer(tiles))tiles.addTo(activeMap);
+      } else {
+        tiles.remove();
+        failed=false;
+      }
+    };
+    window.addEventListener('online',()=>{if(failed && activeMap.hasLayer(tiles))tiles.redraw();});
+    window.addEventListener('chira-privacy-change',updateTiles);
+    updateTiles();
     activeLayers=window.L.featureGroup().addTo(activeMap);
   }
   activeMap.invalidateSize({debounceMoveend:true});

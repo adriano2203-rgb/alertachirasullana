@@ -10,12 +10,12 @@
   <meta name="description" content="${description}">
   <title>${title} · Alerta Chira</title>
   <link rel="icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./salud-facil.css?v=4.11.0">
-  <link rel="stylesheet" href="./lectura.css?v=4.11.0">
-  <script defer src="./lectura.js?v=4.11.0"></script>
+  <link rel="stylesheet" href="./salud-facil.css?v=4.12.0">
+  <link rel="stylesheet" href="./lectura.css?v=4.12.0">
+  <script defer src="./lectura.js?v=4.12.0"></script>
   <script defer src="./barrio-datos.js?v=4.4.0"></script>
-  <script defer src="./salud-datos.js?v=4.11.0"></script>
-  <script defer src="./salud-facil.js?v=4.11.0"></script>
+  <script defer src="./salud-datos.js?v=4.12.0"></script>
+  <script defer src="./salud-facil.js?v=4.12.0"></script>
 </head>
 <body class="easy">
   <script type="application/json" id="easy-messages">${messages}</script>
@@ -226,7 +226,7 @@
     </section>
   </main>
   <footer class="easy-footer">
-    <div class="easy-wrap easy-bar"><span>Alerta Chira · Sullana, Piura</span><a href="./privacidad.html">${privacy}</a></div>
+    <div class="easy-wrap easy-bar"><span>Alerta Chira · Sullana, Piura</span><nav class="easy-legal-links" aria-label="${legal}"><a href="./terminos.html">${terms}</a><a href="./privacidad.html#preferencias">${privacy}</a></nav></div>
   </footer>
 </body>
 </html>

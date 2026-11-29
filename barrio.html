@@ -9,9 +9,11 @@
   <link rel="icon" href="./icon-192.png">
   <link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="./barrio.css?v=4.6.0">
+  <link rel="stylesheet" href="./privacidad.css?v=4.12.0">
+  <script defer src="./privacidad.js?v=4.12.0"></script>
   <script defer src="./vendor/leaflet/leaflet.js"></script>
   <script defer src="./barrio-datos.js?v=4.4.0"></script>
-  <script defer src="./barrio.js?v=4.4.0"></script>
+  <script defer src="./barrio.js?v=4.12.0"></script>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -85,8 +87,12 @@
       <p class="note" id="service-availability"></p>
       <div id="service-list" class="service-list" aria-live="polite"></div>
       <div id="services-map-view" class="panel map-panel" hidden>
-        <div id="service-map" role="region" aria-label="Mapa de servicios en Sullana"></div>
+        <div id="service-map" tabindex="-1" role="region" aria-label="Mapa de servicios en Sullana"></div>
         <p class="note" id="map-notice" role="status"></p>
+        <div class="privacy-inline" data-privacy-enable="map" data-privacy-focus="service-map" hidden>
+          <p>Al cargar el mapa base, OpenStreetMap recibe tu IP y el área visible del mapa.</p>
+          <button class="privacy-button" type="button" data-enable="Permitir mapa base" data-enabled="Mapa base permitido">Permitir mapa base</button>
+        </div>
         <p class="note" id="unmapped-services"></p>
       </div>
     </section>
@@ -117,6 +123,7 @@
       <span id="barrio-reviewed"></span>
       <a href="./privacidad.html">Privacidad</a>
     </div>
+    <div class="wrap privacy-links"><a href="./terminos.html">Términos</a><a href="./privacidad.html#preferencias">Privacidad y cookies</a></div>
   </footer>
   <article id="print-sheet" aria-hidden="true"></article>
 </body>

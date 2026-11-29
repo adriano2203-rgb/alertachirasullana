@@ -3,7 +3,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
   Permissions-Policy: geolocation=(self), camera=(), microphone=()
-  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://cdn.jsdelivr.net https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://api.open-meteo.com https://*.supabase.co wss://*.supabase.co https://challenges.cloudflare.com; media-src 'self' blob:; frame-src https://challenges.cloudflare.com;
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://cdn.jsdelivr.net https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://api.open-meteo.com https://*.supabase.co wss://*.supabase.co https://challenges.cloudflare.com; media-src 'self' blob:; frame-src https://challenges.cloudflare.com;
 
 /sw.js
   Cache-Control: no-cache
@@ -37,4 +37,7 @@
   Cache-Control: no-cache
 
 /salud-facil-pt.html
+  Cache-Control: no-cache
+
+/terminos.html
   Cache-Control: no-cache

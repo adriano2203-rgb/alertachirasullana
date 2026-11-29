@@ -97,6 +97,8 @@ function createClient() {
 
 async function signIn(event) {
   event.preventDefault();
+  const terms = byId('accept-portal-terms');
+  if (!terms.reportValidity()) return;
   const submit = byId('login-submit');
   if (submit.disabled) return;
   const email = byId('login-email');

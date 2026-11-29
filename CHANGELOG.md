@@ -1,3 +1,9 @@
+## 4.12.0 · Privacidad y términos
+
+- Aviso inicial y preferencias editables para permitir o retirar el acceso al clima y al mapa base por separado.
+- Términos de uso, aviso de privacidad y aceptación separada al entrar al portal de colegios.
+- Fuentes tipográficas locales, páginas legales disponibles en caché e instrucciones para identificar al responsable y definir los plazos efectivos.
+
 ## 4.11.0 · Necesito atención ahora
 
 - Acceso desde Inicio y la página de salud a contactos de emergencia y fichas de atención rápida por distrito en Salud fácil.

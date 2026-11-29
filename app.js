@@ -539,8 +539,19 @@ function initMap(){
     showMapLoading(false);
     if(!tileFailed)status.textContent='';
   });
-  window.addEventListener('online', () => { if(tileFailed)tiles.redraw(); });
-  tiles.addTo(map);
+  const updateTiles = () => {
+    if(window.AlertaChiraPrivacy?.allows('map')){
+      if(!map.hasLayer(tiles))tiles.addTo(map);
+    } else {
+      tiles.remove();
+      tileFailed=false;
+      showMapLoading(false);
+      status.textContent='Mapa base en pausa. Puedes buscar, marcar puntos y consultar zonas.';
+    }
+  };
+  window.addEventListener('online', () => { if(tileFailed && map.hasLayer(tiles))tiles.redraw(); });
+  window.addEventListener('chira-privacy-change',updateTiles);
+  updateTiles();
   const resize = new ResizeObserver(() => {
     if(el.clientWidth)map.invalidateSize({debounceMoveend:true});
   });
@@ -773,7 +784,8 @@ function forecastRows(daily,today){
   })).filter(day=>typeof day.date==='string' && /^\d{4}-\d{2}-\d{2}$/.test(day.date) && day.date>=today).slice(0,7);
 }
 function showWeather(){
-  const entry = weatherCache[district];
+  const allowed = window.AlertaChiraPrivacy?.allows('weather');
+  const entry = allowed ? weatherCache[district] : null;
   const age = weatherAge(entry);
   const current = age < 24*3600*1000 ? entry?.current : null;
   const today = localISODate();
@@ -791,7 +803,8 @@ function showWeather(){
   const sampleLabel = sample ? `${dateLabel(sample[1])} · ${sample[2]} (Perú)` : 'Hora del modelo no disponible';
   const status = updating ? 'Actualizando…' : current
     ? `${cached?'Datos guardados · ':''}${sampleLabel}`
-    : navigator.onLine ? 'Sin datos disponibles' : 'Sin conexión';
+    : !allowed ? 'Clima externo desactivado' : navigator.onLine ? 'Sin datos disponibles' : 'Sin conexión';
+  $('#refresh-weather').disabled=!allowed;
   $('#weather-district').textContent=district;
   $('#home-temp').textContent=weatherValue(current?.temperature_2m,' °C',1);
   $('#home-rain').textContent=weatherValue(rainToday,' mm',1);
@@ -823,9 +836,10 @@ function showWeather(){
       <small>Prob. máx. ${weatherValue(day.chance,'%')}</small>
     </div>`;
   }).join(''):updating?'<div class="forecast-day forecast-placeholder" aria-hidden="true"><span class="loading-shape"></span><span class="loading-shape"></span><span class="loading-shape"></span></div>'.repeat(7)
-    :'<p class="empty-text">No hay pronóstico vigente. Actualiza con conexión.</p>';
+    :`<p class="empty-text">${allowed?'No hay pronóstico vigente. Actualiza con conexión.':'Puedes permitir el clima para consultar el pronóstico.'}</p>`;
 }
 async function getWeather(force=false){
+  if(!window.AlertaChiraPrivacy?.allows('weather')){showWeather();return;}
   const name = district;
   if(weatherInFlight?.name===name)return;
   weatherInFlight?.controller.abort();
@@ -871,6 +885,18 @@ async function getWeather(force=false){
       showWeather();
     }
   }
+}
+
+function updateWeatherPrivacy(){
+  if(window.AlertaChiraPrivacy?.allows('weather')){
+    getWeather();
+    return;
+  }
+  weatherInFlight?.controller.abort();
+  weatherInFlight=null;
+  weatherCache={};
+  weatherFailures.clear();
+  showWeather();
 }
 
 function renderHealthTimeline(){
@@ -982,6 +1008,7 @@ async function deleteAll(){
   if(Object.keys(localStorage).some(k=>k.startsWith(STORE)))throw new Error('Persisten claves locales');
  }catch{toast('No se pudo comprobar la eliminación local; revisa los ajustes del navegador.');return;}
  window.AlertaChiraReading?.sync();
+ window.AlertaChiraPrivacy?.sync();
  reports=[];tracker=[];carePlan=null;brigades=[];prevention=[];weatherInFlight?.controller.abort();weatherInFlight=null;weatherCache={};district='Sullana';communityReports=[];communityUpdated='';
  $('#district-select').value=district;$('#report-district').value=district;$('#home-district').textContent=district;$('#territory-district').textContent=district;
  setMapPoint(null);
@@ -1006,6 +1033,7 @@ function bind(){bindHealth();window.addEventListener('hashchange',linkNavigation
  reducedMotion.addEventListener('change',stopMotion);
  window.addEventListener('chira-reading-change',stopMotion);
  window.addEventListener('chira-language-change',updateCareLinks);
+ window.addEventListener('chira-privacy-change',updateWeatherPrivacy);
  window.addEventListener('pageshow',updateCareLinks);
  window.addEventListener('online',()=>{handleConnection();getWeather(true);syncPendingReports();loadCommunityReports();});window.addEventListener('offline',()=>{handleConnection();showWeather();});$$('[data-goto]').forEach(control => control.addEventListener('click', event => {
    const route = control.dataset.goto;

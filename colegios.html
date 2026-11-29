@@ -6,12 +6,13 @@
   <meta name="theme-color" content="#12362f">
   <title>Portal de colegios · Alerta Chira</title>
   <link rel="icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./privacidad.css?v=4.12.0">
   <link rel="stylesheet" href="./colegios.css?v=4.8.0">
   <script defer src="./cloud-config.js"></script>
   <script defer src="./vendor/supabase/supabase.js"></script>
   <script defer src="./turnstile.js?v=4.6.1"></script>
   <script defer src="./zonas-datos.js?v=4.8.0"></script>
-  <script defer src="./colegios.js?v=4.8.0"></script>
+  <script defer src="./colegios.js?v=4.12.0"></script>
 </head>
 <body>
   <header class="portal-bar">
@@ -26,6 +27,10 @@
       <h2>Iniciar sesión</h2>
       <label>Correo de la cuenta<input type="email" id="login-email" autocomplete="username" required></label>
       <label>Contraseña<input type="password" id="login-password" autocomplete="current-password" required></label>
+      <label class="portal-terms" for="accept-portal-terms">
+        <input type="checkbox" id="accept-portal-terms" required>
+        <span>He leído y acepto los <a href="./terminos.html#portal" target="_blank" rel="noopener">términos del portal</a>. <a href="./privacidad.html#colegios" target="_blank" rel="noopener">Cómo se usan mis datos</a>.</span>
+      </label>
       <div id="login-captcha" class="login-captcha" role="region" aria-label="Verificación antibots" tabindex="-1" hidden></div>
       <button type="submit" id="login-submit">Entrar al portal</button>
     </form>
@@ -79,6 +84,7 @@
       <div id="file-list" class="panel" aria-live="polite"></div>
       <button type="button" class="secondary" id="load-more" hidden>Ver más archivos</button>
     </section>
+    <footer class="privacy-links"><a href="./terminos.html">Términos</a><a href="./privacidad.html#preferencias">Privacidad y cookies</a></footer>
   </main>
 
   <dialog id="preview" aria-labelledby="preview-title">

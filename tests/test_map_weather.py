@@ -35,6 +35,7 @@ def init(browser, *, gps=True, tiles=True):
         options.update(permissions=['geolocation'], geolocation=POINT)
     context = browser.new_context(**options)
     page = context.new_page()
+    page.add_init_script("localStorage.setItem('alerta-chira-v2:privacidad', JSON.stringify({version:1,weather:true,map:true}));")
     # Run with the same Content Security Policy as the static deployment.
     page.route(BASE+'/', lambda route: route.fulfill(
         response=route.fetch(), headers={'content-type':'text/html', 'content-security-policy':CSP}))

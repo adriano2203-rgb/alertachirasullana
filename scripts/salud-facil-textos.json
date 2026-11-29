@@ -56,7 +56,7 @@
     "lepto_fever": "Si tienes fiebre después de estar en agua de una inundación, acude a un centro de salud y cuenta lo que pasó.",
     "hear_lepto": "Escuchar cómo prevenir la leptospirosis",
     "source_lepto": "Prevención de la leptospirosis · MINSA",
-    "privacy": "Privacidad",
+    "privacy": "Privacidad y cookies",
     "languages": "Idioma",
     "origin_link": "Quechua y otras lenguas",
     "show_message": "Mostrar un mensaje para pedir ayuda",
@@ -107,7 +107,9 @@
     "quick_title": "Necesito atención ahora",
     "quick_find": "Encuentra atención en tu distrito",
     "quick_more_centers": "Ver los centros del distrito",
-    "quick_orientation": "Orientación por teléfono o WhatsApp · MINSA"
+    "quick_orientation": "Orientación por teléfono o WhatsApp · MINSA",
+    "legal": "Información legal",
+    "terms": "Términos"
   },
   "en": {
     "description": "Plain-language health information and audio to get help, find care, and prevent dengue and leptospirosis in Sullana.",
@@ -166,7 +168,7 @@
     "lepto_fever": "If you develop a fever after being in floodwater, go to a health center and tell them what happened.",
     "hear_lepto": "Listen to how to prevent leptospirosis",
     "source_lepto": "Leptospirosis prevention · MINSA (Spanish)",
-    "privacy": "Privacy (Spanish)",
+    "privacy": "Privacy and cookies (Spanish)",
     "languages": "Language",
     "origin_link": "Quechua and other languages",
     "show_message": "Show someone a message asking for help",
@@ -217,7 +219,9 @@
     "quick_title": "I need care now",
     "quick_find": "Find care in your district",
     "quick_more_centers": "See the district’s health centers",
-    "quick_orientation": "Health advice by phone or WhatsApp · MINSA"
+    "quick_orientation": "Health advice by phone or WhatsApp · MINSA",
+    "legal": "Legal information",
+    "terms": "Terms (Spanish)"
   },
   "pt-BR": {
     "description": "Informações de saúde em linguagem simples e em áudio para pedir ajuda, encontrar atendimento e prevenir a dengue e a leptospirose em Sullana.",
@@ -276,7 +280,7 @@
     "lepto_fever": "Se tiver febre depois de entrar em contato com água de enchente, vá a um centro de saúde e conte o que aconteceu.",
     "hear_lepto": "Ouvir como prevenir a leptospirose",
     "source_lepto": "Prevenção da leptospirose · MINSA (espanhol)",
-    "privacy": "Privacidade (espanhol)",
+    "privacy": "Privacidade e cookies (espanhol)",
     "languages": "Idioma",
     "origin_link": "Quéchua e outras línguas",
     "show_message": "Mostrar uma mensagem para pedir ajuda",
@@ -327,6 +331,8 @@
     "quick_title": "Preciso de atendimento agora",
     "quick_find": "Encontre atendimento no seu distrito",
     "quick_more_centers": "Ver as unidades de saúde do distrito",
-    "quick_orientation": "Orientação por telefone ou WhatsApp · MINSA"
+    "quick_orientation": "Orientação por telefone ou WhatsApp · MINSA",
+    "legal": "Informações legais",
+    "terms": "Termos (espanhol)"
   }
 }
