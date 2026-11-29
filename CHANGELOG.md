@@ -1,3 +1,9 @@
+## 4.14.0 · Mi plan de salud
+
+- Lista semanal de tareas para prevenir el dengue y la leptospirosis, con avance guardado en el navegador.
+- Descarga de un recordatorio semanal para el calendario.
+- Cuenta personal y sincronización privada preparadas en Supabase para habilitar cuando se verifique el correo.
+
 ## 4.13.0 · Avisos de salud por distrito
 
 - Panel de administración con borradores, vista previa de las dos versiones, publicación y retiro.

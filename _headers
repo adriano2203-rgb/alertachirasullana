@@ -41,3 +41,7 @@
 
 /terminos.html
   Cache-Control: no-cache
+
+/mi-plan.html
+  Cache-Control: no-cache
+  Referrer-Policy: no-referrer

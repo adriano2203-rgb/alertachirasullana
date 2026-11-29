@@ -1,5 +1,13 @@
 # Atención y seguimiento de salud
 
+## Mi plan de salud
+
+El [plan semanal](mi-plan.html) funciona sin cuenta. Marca las tareas de la semana, borra el avance del navegador o descarga el archivo de calendario. El archivo propone revisar las tareas los sábados a las 9 a. m., hora del Perú.
+
+La integración de cuentas usa el correo como usuario y requiere confirmación y recuperación por correo. Antes de habilitarla, completa los datos del responsable en Privacidad, configura el [envío de correo de Supabase](https://supabase.com/docs/guides/auth/auth-smtp) y registra `https://alertachirasullana.netlify.app/mi-plan.html` en [las URL permitidas de Supabase Auth](https://supabase.com/dashboard/project/olhujehseblbxfkpuyze/auth/url-configuration). Verifica que un correo externo pueda confirmar y recuperar su cuenta. El mismo Turnstile del sitio protege los formularios. Una vez verificado el envío y la configuración, pon `personalAccountEnabled: true` en `cloud-config.js`.
+
+La migración `supabase/07-mi-plan.sql` limita cada cuenta a sus propias tareas. Las marcas del navegador se mantienen aparte y el usuario decide si las añade a la cuenta. El historial de síntomas y las notas de seguimiento quedan en el dispositivo.
+
 ## Avisos vigentes por distrito
 
 Entra al [portal](colegios.html#avisos-admin) con tu cuenta administradora. En **Avisos de salud**, elige Sullana o Bellavista e incluye la entidad, el enlace oficial, la fecha de la fuente, un resumen y una acción concreta. Escribe también un resumen en lenguaje claro para Salud fácil.

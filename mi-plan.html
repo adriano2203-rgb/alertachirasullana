@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es-PE" class="reading-page">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#153a32">
+  <meta name="description" content="Marca las tareas de prevención de tu hogar y guarda tu avance semanal.">
+  <title>Mi plan de salud · Alerta Chira</title>
+  <link rel="icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./assets/fonts/fonts.css">
+  <link rel="stylesheet" href="./lectura.css?v=4.12.0">
+  <link rel="stylesheet" href="./mi-plan.css?v=4.14.0">
+  <script defer src="./cloud-config.js"></script>
+  <script defer src="./lectura.js?v=4.12.0"></script>
+  <script defer src="./mi-plan.js?v=4.14.0"></script>
+  <script defer src="./mi-cuenta.js?v=4.14.0"></script>
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="site-head">
+    <div class="frame top">
+      <a class="home-link" href="./index.html#inicio">Alerta Chira</a>
+      <nav aria-label="Atajos">
+        <a href="./salud-facil.html#atencion-ahora">Buscar atención</a>
+        <a href="#mi-cuenta" id="account-link" hidden>Mi cuenta</a>
+      </nav>
+    </div>
+  </header>
+  <main class="frame" id="contenido">
+    <div class="plan-intro">
+      <h1>Mi plan de salud</h1>
+      <p>Haz estas tareas en casa para ayudar a prevenir el dengue y la leptospirosis.</p>
+      <details class="reading-settings" data-reading-options hidden>
+        <summary>Ajustes de lectura</summary>
+        <div class="reading-controls">
+          <label>Tamaño de texto
+            <select data-reading-size><option value="normal">Normal</option><option value="large">Grande</option><option value="largest">Muy grande</option></select>
+          </label>
+          <label class="reading-check"><input type="checkbox" data-reading-contrast> Alto contraste</label>
+        </div>
+        <p role="status" data-reading-status></p>
+      </details>
+    </div>
+    <div class="plan-layout">
+      <section class="plan-panel" aria-labelledby="week-heading">
+        <div class="week-head">
+          <div><h2 id="week-heading">Tareas de esta semana</h2><p id="plan-week"></p></div>
+          <strong id="plan-count" hidden></strong>
+        </div>
+        <progress id="plan-progress" max="4" value="0" aria-label="Tareas completadas esta semana" hidden></progress>
+        <fieldset id="plan-tasks" disabled>
+          <legend class="visually-hidden">Lista de tareas</legend>
+          <label class="plan-task">
+            <input type="checkbox" value="agua-tapada">
+            <span><strong>Lava y tapa los depósitos de agua</strong><small>Revisa los baldes y bidones que usas para guardar agua.</small></span>
+          </label>
+          <label class="plan-task">
+            <input type="checkbox" value="criaderos">
+            <span><strong>Vacía lo que acumule agua</strong><small>Voltea botellas, macetas y otros recipientes que no uses.</small></span>
+          </label>
+          <label class="plan-task">
+            <input type="checkbox" value="basura">
+            <span><strong>Cierra bien la basura</strong><small>Tapa los tachos y recoge restos de comida que puedan atraer roedores.</small></span>
+          </label>
+          <label class="plan-task">
+            <input type="checkbox" value="botas">
+            <span><strong>Deja listas las botas impermeables</strong><small>Evita pisar agua estancada. Si debes hacerlo, usa las botas.</small></span>
+          </label>
+        </fieldset>
+        <noscript><p>Activa JavaScript para marcar y guardar tus tareas.</p></noscript>
+        <p id="plan-status" class="feedback" role="status"></p>
+        <div class="plan-actions">
+          <a id="plan-calendar" class="control secondary" download="prevencion-semanal.ics" hidden>Agregar recordatorio al calendario</a>
+          <button id="plan-clear-local" class="link-button" type="button" hidden>Borrar avance del navegador</button>
+          <button id="plan-import" class="control secondary" type="button" hidden>Sumar las tareas de este dispositivo</button>
+          <button id="plan-retry" class="control secondary" type="button" hidden>Consultar avance de nuevo</button>
+        </div>
+        <p class="sources"><a href="https://www.gob.pe/41804-que-es-el-dengue-sintomas-y-signos">MINSA · Dengue</a><a href="https://www.cdc.gov/leptospirosis/es/about/index.html">CDC · Leptospirosis</a></p>
+      </section>
+      <section class="plan-panel account-panel" id="mi-cuenta" aria-labelledby="account-title" hidden>
+        <h2 id="account-title" tabindex="-1">Mi cuenta personal</h2>
+        <div id="account-guest">
+          <p>Usa tu correo y una contraseña para continuar tu plan en otro dispositivo.</p>
+          <div class="plan-actions account-switch">
+            <button type="button" class="control secondary" data-auth-mode="signin" aria-pressed="true">Entrar</button>
+            <button type="button" class="control secondary" data-auth-mode="signup" aria-pressed="false">Crear cuenta</button>
+          </div>
+          <form id="account-form">
+            <fieldset id="account-fields">
+              <legend id="account-form-title" class="visually-hidden">Entrar con correo</legend>
+              <label id="account-email-label">Correo electrónico
+                <input id="account-email" name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="254" required>
+              </label>
+              <label id="account-password-label">Contraseña
+                <input id="account-password" name="password" type="password" autocomplete="current-password" required>
+              </label>
+              <p id="account-password-hint" hidden>Usa al menos 10 caracteres.</p>
+              <label class="consent" id="account-consent" hidden>
+                <input type="checkbox" name="terms">
+                <span>Acepto los <a href="./terminos.html#cuenta-personal">términos</a> y he leído el <a href="./privacidad.html#cuenta-personal">aviso de privacidad</a>.</span>
+              </label>
+              <button id="account-submit" class="control" type="submit">Iniciar sesión</button>
+              <button id="account-reset-link" class="link-button" type="button" data-auth-mode="recovery">Olvidé mi contraseña</button>
+            </fieldset>
+            <div id="account-captcha" tabindex="-1" aria-label="Verificación antibots" hidden></div>
+          </form>
+        </div>
+        <div id="account-member" hidden>
+          <p id="account-owner"></p>
+          <div class="plan-actions">
+            <button class="control secondary" id="account-logout" type="button">Cerrar sesión</button>
+            <button class="link-button" id="account-clear" type="button" hidden>Borrar el avance sincronizado</button>
+          </div>
+        </div>
+        <p id="account-status" class="feedback" role="status"></p>
+      </section>
+    </div>
+  </main>
+  <footer class="frame site-foot"><a href="./salud-facil.html">Salud fácil</a><a href="./privacidad.html">Privacidad</a></footer>
+</body>
+</html>

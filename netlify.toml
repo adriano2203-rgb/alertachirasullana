@@ -71,3 +71,9 @@
   for = "/terminos.html"
   [headers.values]
     Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/mi-plan.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+    Referrer-Policy = "no-referrer"
