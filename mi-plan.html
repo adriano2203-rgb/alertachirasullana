@@ -11,9 +11,10 @@
   <link rel="stylesheet" href="./lectura.css?v=4.12.0">
   <link rel="stylesheet" href="./mi-plan.css?v=4.15.0">
   <script defer src="./cloud-config.js"></script>
+  <script defer src="./cuenta-sesion.js?v=4.15.1"></script>
   <script defer src="./lectura.js?v=4.12.0"></script>
   <script defer src="./mi-plan.js?v=4.14.0"></script>
-  <script defer src="./mi-cuenta.js?v=4.15.0"></script>
+  <script defer src="./mi-cuenta.js?v=4.15.1"></script>
 </head>
 <body>
   <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -22,7 +23,7 @@
       <a class="home-link" href="./index.html#inicio">Alerta Chira</a>
       <nav aria-label="Atajos">
         <a href="./salud-facil.html#atencion-ahora">Buscar atención</a>
-        <a href="#mi-cuenta" id="account-link" hidden>Mi cuenta</a>
+        <a href="#mi-cuenta" id="account-link" hidden>Iniciar sesión</a>
       </nav>
     </div>
   </header>
@@ -81,7 +82,7 @@
       </section>
       <section class="plan-panel account-panel" id="mi-cuenta" aria-labelledby="account-title" hidden>
         <h2 id="account-title" tabindex="-1">Mi cuenta personal</h2>
-        <div id="account-guest">
+        <div id="account-guest" hidden>
           <p>Crea un usuario y una contraseña para continuar tu plan en otro dispositivo.</p>
           <div class="plan-actions account-switch">
             <button type="button" class="control secondary" data-auth-mode="signin" aria-pressed="true">Entrar</button>

@@ -1,3 +1,7 @@
+## 4.15.1 · Accesos de cuenta
+
+- Inicio muestra «Iniciar sesión» y «Crear cuenta» a visitantes. Con sesión activa ofrece «Mi cuenta».
+
 ## 4.15.0 · Cuentas personales
 
 - Registro público con nombre de usuario y contraseña desde Inicio.

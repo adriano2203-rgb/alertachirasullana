@@ -1,11 +1,11 @@
 {
   "name": "alerta-chira",
   "private": true,
-  "version": "4.15.0",
+  "version": "4.15.1",
   "description": "Alerta Chira: interfaz estática con módulo comunitario opcional",
   "scripts": {
     "skills:install": "npx skills@latest add emilkowalski/skills",
     "salud:avisos": "node scripts/generar-avisos.mjs",
-    "test:syntax": "node --check mi-plan.js && node --check mi-cuenta.js && node --check avisos-salud.js && node --check avisos-admin.js && node --check privacidad.js && node --check app.js && node --check cloud.js && node --check zonas.js && node --check zonas-datos.js && node --check turnstile.js && node --check sw.js && node --check colegios.js && node --check barrio.js && node --check barrio-datos.js && node --check lectura.js && node --check salud-facil.js && node --check salud.js && node --check salud-datos.js && node --check salud-semanas.js && node --check scripts/generar-avisos.mjs"
+    "test:syntax": "node --check cuenta-sesion.js && node --check mi-plan.js && node --check mi-cuenta.js && node --check avisos-salud.js && node --check avisos-admin.js && node --check privacidad.js && node --check app.js && node --check cloud.js && node --check zonas.js && node --check zonas-datos.js && node --check turnstile.js && node --check sw.js && node --check colegios.js && node --check barrio.js && node --check barrio-datos.js && node --check lectura.js && node --check salud-facil.js && node --check salud.js && node --check salud-datos.js && node --check salud-semanas.js && node --check scripts/generar-avisos.mjs"
   }
 }

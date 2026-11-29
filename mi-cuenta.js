@@ -1,11 +1,10 @@
 (() => {
   'use strict';
 
-  const config = window.ALERTA_CHIRA_SUPABASE || {};
-  if (config.personalAccountEnabled !== true ||
-      !/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(config.url || '') ||
-      !/^sb_publishable_[a-z0-9_-]+$/i.test(config.publishableKey || '') ||
-      !/^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(config.personalAccountAnonKey || '')) return;
+  const cuenta = window.AlertaChiraCuenta;
+  if (!cuenta) return;
+  const config = window.ALERTA_CHIRA_SUPABASE;
+  const {accountDomain,personal,loadScript,getClient} = cuenta;
 
   const byId = id => document.getElementById(id);
   const panel = byId('mi-cuenta');
@@ -18,8 +17,6 @@
   const status = byId('account-status');
   const logout = byId('account-logout');
   const clear = byId('account-clear');
-  const accountDomain = '@cuentas.alertachira.invalid';
-  const sessionKey = 'chira-mi-cuenta-v2';
   const table = 'plan_prevencion';
   const route = new URL(location.href);
   const direct = route.hash === '#mi-cuenta';
@@ -76,14 +73,11 @@
     };
   }
 
-  function personal(session) {
-    return session?.user?.app_metadata?.chira_account === 'personal' &&
-      String(session.user.email || '').endsWith(accountDomain);
-  }
-
   function showSession(next) {
     session = personal(next) ? next : null;
     byId('account-guest').hidden = Boolean(session);
+    byId('account-link').textContent = session ? 'Mi cuenta' : 'Iniciar sesión';
+    byId('account-link').hidden = false;
     byId('account-member').hidden = clear.hidden = !session;
     byId('account-owner').textContent = session ? session.user.email.slice(0,-accountDomain.length) : '';
     window.AlertaChiraPlan.setAccount(session ? accountStore(session.user.id) : null);
@@ -104,15 +98,9 @@
       'No se pudo completar la solicitud. Revisa la conexión y vuelve a intentarlo.';
   }
 
-  async function start() {
+  async function start(client) {
     try { sessionStorage.removeItem('chira-mi-cuenta-v1'); } catch {}
-    db = window.supabase.createClient(config.url,config.publishableKey,{
-      auth:{storage:sessionStorage,storageKey:sessionKey,detectSessionInUrl:false,
-        persistSession:true,autoRefreshToken:true},
-      global:{fetch:(input,init={})=>fetch(input,{
-        ...init,signal:init.signal || AbortSignal.timeout(15000),
-      })},
-    });
+    db = client;
 
     db.auth.onAuthStateChange(event => {
       if (event !== 'SIGNED_OUT') return;
@@ -128,6 +116,13 @@
     if (error) throw error;
     showSession(data.session);
   }
+
+  addEventListener('pageshow',async event => {
+    if (!event.persisted || !db) return;
+    const {data} = await db.auth.getSession();
+    const next = personal(data.session) ? data.session : null;
+    if (next?.user.id !== session?.user.id) showSession(next);
+  });
 
   for (const button of switches) button.addEventListener('click',() => {
     if (busy) return;
@@ -230,22 +225,12 @@
     }
   });
 
-  function include(path) {
-    return new Promise((resolve,reject) => {
-      const script = document.createElement('script');
-      script.src = path;
-      script.addEventListener('load',resolve,{once:true});
-      script.addEventListener('error',reject,{once:true});
-      document.head.append(script);
-    });
-  }
-
-  panel.hidden = byId('account-link').hidden = false;
+  panel.hidden = false;
   showMode(startMode);
   if (direct) requestAnimationFrame(() => panel.scrollIntoView());
   toggleBusy(true);
-  Promise.all([include('./vendor/supabase/supabase.js'),include('./turnstile.js?v=4.6.1')])
-    .then(start)
-    .catch(error => { tell(explain(error),true); })
+  Promise.all([getClient(),loadScript('./turnstile.js?v=4.6.1')])
+    .then(([client]) => start(client))
+    .catch(error => { showSession(null); tell(explain(error),true); })
     .finally(() => toggleBusy(false));
 })();
