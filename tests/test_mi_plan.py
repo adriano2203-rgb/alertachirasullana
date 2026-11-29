@@ -143,6 +143,12 @@ with sync_playwright() as pw:
     for width in (320,390,768,1440):
         guest.set_viewport_size({'width':width,'height':850})
         assert guest.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    guest.set_viewport_size({'width':320,'height':850})
+    guest.locator('.reading-settings summary').click()
+    guest.locator('select[data-reading-size]').select_option('largest')
+    guest.locator('input[data-reading-contrast]').check()
+    assert guest.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    guest.locator('[data-reading-reset]').click()
     expect(guest.locator('#plan-clear-local')).to_be_visible()
     guest.once('dialog',lambda dialog:dialog.accept())
     guest.locator('#plan-clear-local').click()
