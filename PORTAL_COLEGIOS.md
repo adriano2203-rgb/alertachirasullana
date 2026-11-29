@@ -22,12 +22,12 @@ Alerta Chira 4.3.0 añade **Portal de colegios** en el menú y en **Acción comu
 
 ## Activar el CAPTCHA para colegios y administración
 
-1. En **Cloudflare → Turnstile**, elige **Add widget**, selecciona el modo **Managed** y agrega el dominio donde publicas Alerta Chira. Usa el nombre del dominio tal como aparece en el navegador, por ejemplo `mi-sitio.netlify.app`. [Guía de Cloudflare](https://developers.cloudflare.com/turnstile/get-started/widget-management/dashboard/)
-2. Coloca únicamente la **Site Key** pública del widget en el valor `turnstileSiteKey` de `cloud-config.js`. Publica la carpeta en Netlify y abre `/colegios.html` para comprobar que el CAPTCHA carga al intentar iniciar sesión.
-3. En el proyecto de **Supabase → Settings → Authentication → Bot and Abuse Protection**, activa **Enable CAPTCHA protection**, elige **Cloudflare Turnstile** y guarda ahí la **Secret Key** del mismo widget. Esta clave privada va solo en Supabase. [Guía de Supabase](https://supabase.com/docs/guides/auth/auth-captcha)
-4. Prueba el acceso del administrador y de un colegio en ventanas privadas. Si usas el mismo proyecto de Auth en otro sitio, su inicio de sesión también necesita enviar el token.
+1. En **Cloudflare → Turnstile → Add widget**, elige **Managed** y agrega el hostname `alertachirasullana.netlify.app`. Si usas otro dominio para abrir el portal, agrega también ese hostname. [Guía de Cloudflare](https://developers.cloudflare.com/turnstile/get-started/widget-management/dashboard/)
+2. Copia la **Site Key** pública del widget a `turnstileSiteKey` en `cloud-config.js`. Publica el cambio en `main` de GitHub, espera el despliegue en Netlify y comprueba que el CAPTCHA cargue al pulsar **Entrar al portal** en el [portal publicado](https://alertachirasullana.netlify.app/colegios.html).
+3. Cuando el sitio publicado ya pueda generar el token, abre **Supabase → Settings → Authentication → Bot and Abuse Protection**. Activa **Enable CAPTCHA protection**, elige **Cloudflare Turnstile** y guarda ahí la **Secret Key** del mismo widget. Si el mismo proyecto de Auth sirve a otro sitio, comprueba que ese sitio también envíe el token antes de activar esta protección. [Guía de Supabase](https://supabase.com/docs/guides/auth/auth-captcha)
+4. Verifica el acceso del administrador y de un colegio de prueba en sesiones separadas. Confirma que una solicitud de inicio de sesión de tu cuenta de prueba sin token sea rechazada y que el acceso con Turnstile funcione.
 
-El módulo comunitario usa la misma Site Key cuando está habilitado. Las páginas de salud y las funciones locales se abren directamente.
+El módulo comunitario puede usar la misma Site Key cuando se habilite. Las páginas de salud y las funciones locales se abren directamente.
 
 ## Incorporar un colegio
 

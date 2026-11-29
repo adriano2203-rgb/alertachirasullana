@@ -8,10 +8,16 @@ La selección usa los límites censales de referencia de los ocho distritos. La 
 
 ## Activar en el proyecto de Supabase y Netlify
 
-1. En **Supabase → SQL Editor**, ejecuta todo el archivo [05-zonas-comunitarias.sql](supabase/05-zonas-comunitarias.sql). Requiere el módulo del portal que ya crea `colegio_es_admin()`. La migración puede volver a ejecutarse en el mismo proyecto.
-2. Crea un widget de **Cloudflare Turnstile** para el dominio de Netlify o reutiliza el del portal. En `cloud-config.js` coloca su **Site Key** pública en `turnstileSiteKey`, ajusta `zonesEnabled` a `true` y publica la carpeta. Conserva tu conexión a Supabase y la configuración de reportes que ya usas. [Configuración de Turnstile](PORTAL_COLEGIOS.md#activar-el-captcha-para-colegios-y-administración)
-3. En **Supabase → Authentication**, activa la protección CAPTCHA con **Cloudflare Turnstile** y guarda ahí la **Secret Key** del mismo widget. Luego habilita **Allow anonymous sign-ins** para aceptar propuestas del público.
-4. Desde un navegador, envía una propuesta de prueba. Entra con tu cuenta administradora al **Portal de colegios → Moderación de zonas**, pulsa **Consultar zonas** y revisa la ubicación aproximada y el indicio. **Aprobar y publicar** incorpora la zona al mapa de visitantes. **Rechazar** conserva la propuesta fuera del mapa. En el filtro **Aprobadas**, **Retirar del mapa** permite corregir una publicación.
+1. Instala [05-zonas-comunitarias.sql](supabase/05-zonas-comunitarias.sql) si las tablas de zonas todavía no existen. Requiere el módulo del portal que crea `colegio_es_admin()`. La instalación prepara el esquema con los envíos cerrados en la base de datos. Si vuelves a ejecutar esta migración, los envíos quedan cerrados.
+2. Completa el CAPTCHA del portal, incluida la comprobación del inicio de sesión en el sitio publicado. [Configuración de Turnstile](PORTAL_COLEGIOS.md#activar-el-captcha-para-colegios-y-administración)
+3. Con la protección CAPTCHA activa en **Supabase → Authentication**, habilita **Allow anonymous sign-ins**. Para permitir los envíos, ejecuta esta instrucción desde **SQL Editor**.
+
+   ```sql
+   grant execute on function public.zonas_enviar(uuid,smallint,smallint,text,text) to authenticated;
+   ```
+
+4. Cambia `zonesEnabled` a `true` en `cloud-config.js` y publica el cambio en la rama de producción. `communityEnabled` controla el módulo independiente de reportes ambientales.
+5. Desde un navegador, envía una propuesta de prueba y comprueba que queda pendiente. Entra con tu cuenta administradora al **Portal de colegios → Moderación de zonas**, pulsa **Consultar zonas** y revisa la ubicación aproximada y el indicio. **Aprobar y publicar** incorpora la zona al mapa de visitantes. Compruébalo en otra sesión. **Rechazar** conserva la propuesta fuera del mapa. En el filtro **Aprobadas**, **Retirar del mapa** permite corregir una publicación.
 
 Los envíos requieren una sesión verificada. El servidor valida la zona y aplica un límite de cinco propuestas por sesión en 24 horas. Una propuesta repetida para la misma zona y categoría no crea un duplicado mientras la anterior esté pendiente o aprobada. **Borrar mis datos** también elimina las propuestas vinculadas a la sesión actual.
 

@@ -1,4 +1,4 @@
--- Instalar después de 04-portal-colegios.sql. Ejecutar todo en Supabase SQL Editor.
+-- Instalar después de 04-portal-colegios.sql. Los envíos se habilitan por separado.
 begin;
 
 create table if not exists public.zonas_celdas (
@@ -468,8 +468,7 @@ revoke all on function public.zonas_enviar(uuid,smallint,smallint,text,text),
   public.zonas_publicadas(), public.zonas_mis_propuestas(), public.zonas_cola(text),
   public.zonas_moderar(uuid,text), public.zonas_borrar_mis_propuestas() from public, anon, authenticated;
 grant execute on function public.zonas_publicadas() to anon, authenticated;
-grant execute on function public.zonas_enviar(uuid,smallint,smallint,text,text),
-  public.zonas_mis_propuestas(), public.zonas_cola(text), public.zonas_moderar(uuid,text),
+grant execute on function public.zonas_mis_propuestas(), public.zonas_cola(text), public.zonas_moderar(uuid,text),
   public.zonas_borrar_mis_propuestas() to authenticated;
 
 commit;

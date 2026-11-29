@@ -19,6 +19,18 @@ end $$;
 reset role;
 set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000005',false);
+do $$
+begin
+  begin
+    perform public.zonas_enviar(gen_random_uuid(),-491::smallint,-8069::smallint,'dengue','recipientes');
+    raise exception 'La instalación de zonas habilitó envíos antes de la activación';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
+reset role;
+grant execute on function public.zonas_enviar(uuid,smallint,smallint,text,text) to authenticated;
+set role authenticated;
 select set_config('test.zone_id',public.zonas_enviar(
  '00000000-0000-4000-8000-000000000401',-491::smallint,-8069::smallint,'dengue','recipientes')::text,false);
 select set_config('test.rejected_id',public.zonas_enviar(
