@@ -45,3 +45,7 @@
 /mi-plan.html
   Cache-Control: no-cache
   Referrer-Policy: no-referrer
+
+/mi-plan
+  Cache-Control: no-cache
+  Referrer-Policy: no-referrer

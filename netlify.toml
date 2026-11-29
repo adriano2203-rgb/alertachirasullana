@@ -77,3 +77,9 @@
   [headers.values]
     Cache-Control = "no-cache"
     Referrer-Policy = "no-referrer"
+
+[[headers]]
+  for = "/mi-plan"
+  [headers.values]
+    Cache-Control = "no-cache"
+    Referrer-Policy = "no-referrer"
