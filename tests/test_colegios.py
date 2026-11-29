@@ -47,7 +47,7 @@ class SupabaseMock:
         self.login_tokens = []
         self.require_captcha = False
         self.notices = []
-        self.verified_factor = False
+        self.factors = []
         self.upload_error = None
 
     def api(self, route):
@@ -65,7 +65,7 @@ class SupabaseMock:
         def account(email):
             return {'id':email,'email':email,'aud':'authenticated','role':'authenticated',
                     'created_at':'2026-11-24T12:00:00Z',
-                    'factors':[{'id':'fixture-factor','factor_type':'totp','status':'verified'}] if self.verified_factor else []}
+                    'factors':self.factors if email == 'admin@ejemplo.invalid' else []}
 
         def session(email,aal):
             token = base64.urlsafe_b64encode(json.dumps({'sub':email,'exp':4102444800,'aal':aal}).encode()).decode().rstrip('=')
@@ -105,15 +105,27 @@ class SupabaseMock:
         elif path == '/auth/v1/user':
             reply(account(email))
         elif path == '/auth/v1/factors' and rostered:
-            reply({'id':'fixture-factor','type':'totp','totp':{'secret':'SOLOPRUEBA',
-                   'qr_code':'<svg xmlns="http://www.w3.org/2000/svg"/>','uri':'otpauth://totp/fixture'}})
-        elif path == '/auth/v1/factors/fixture-factor/challenge' and rostered:
-            reply({'id':'fixture-challenge','type':'totp'})
-        elif path == '/auth/v1/factors/fixture-factor/verify' and rostered:
-            if request.post_data_json['code']!='123456':
-                reply({'code':'mfa_verification_failed','msg':'Código inválido'},422)
+            assert request.post_data_json['issuer'] == 'Alerta Chira'
+            assert request.post_data_json['friendly_name'].startswith('Alerta Chira ')
+            factor_id=f'fixture-factor-{len(self.factors)+1}'
+            self.factors.append({'id':factor_id,'factor_type':'totp','status':'unverified',
+                                 'created_at':datetime.now(timezone.utc).isoformat()})
+            reply({'id':factor_id,'type':'totp','totp':{'secret':'SOLOPRUEBA',
+                   'qr_code':'<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#000000"/></svg>',
+                   'uri':'otpauth://totp/fixture'}})
+        elif path.startswith('/auth/v1/factors/') and rostered:
+            factor_id=path.split('/')[-2]
+            factor=next((item for item in self.factors if item['id']==factor_id),None)
+            if not factor:
+                reply({'error_code':'mfa_factor_not_found','msg':'Factor inexistente'},404)
+            elif path.endswith('/challenge'):
+                reply({'id':'fixture-challenge','type':'totp'})
+            elif request.post_data_json['code']!='123456':
+                reply({'error_code':'mfa_verification_failed','msg':'Código inválido'},422)
             else:
-                self.verified_factor = True
+                assert factor is self.factors[-1]
+                factor['status']='verified'
+                self.factors=[factor]
                 reply(session(email,'aal2'))
         elif path == '/rest/v1/rpc/colegio_mfa_pendiente':
             reply(rostered and not admin)
@@ -247,12 +259,28 @@ with sync_playwright() as pw:
     expect(admin.locator('#admin-area')).to_be_hidden()
     admin.locator('#admin-mfa-enroll').click()
     expect(admin.locator('#admin-mfa-key')).to_have_text('SOLOPRUEBA')
-    expect(admin.locator('#admin-mfa-qr')).to_have_attribute('src',re.compile('^data:image/svg'))
+    assert admin.locator('#admin-mfa-qr').evaluate("img => img.decode().then(() => img.naturalWidth === 200)")
+    admin.context.grant_permissions(['clipboard-read','clipboard-write'])
+    admin.locator('#admin-mfa-copy').click()
+    expect(admin.locator('#admin-mfa-status')).to_contain_text('Clave copiada')
+    assert admin.evaluate('navigator.clipboard.readText()') == 'SOLOPRUEBA'
+    admin.reload(wait_until='domcontentloaded')
+    login(admin,'admin@ejemplo.invalid')
+    expect(admin.locator('#admin-mfa-enroll')).to_have_text('Generar un QR nuevo')
+    expect(admin.locator('#admin-mfa-submit')).to_be_visible()
+    expect(admin.locator('#admin-mfa-key')).to_be_empty()
+    assert len(mock.factors) == 1
+    admin.locator('#admin-mfa-submit').click()
+    expect(admin.locator('#admin-mfa-status')).to_contain_text('Introduce los seis dígitos')
     admin.locator('#admin-mfa-code').fill('000000')
-    admin.locator('#admin-mfa-verify button').click()
-    expect(admin.locator('#portal-status')).to_contain_text('Revisa el código')
-    admin.locator('#admin-mfa-code').fill('123456')
-    admin.locator('#admin-mfa-verify button').click()
+    admin.locator('#admin-mfa-submit').click()
+    expect(admin.locator('#admin-mfa-status')).to_contain_text('Revisa el código')
+    admin.locator('#admin-mfa-enroll').click()
+    expect(admin.locator('#admin-mfa-key')).to_have_text('SOLOPRUEBA')
+    assert len(mock.factors) == 2
+    admin.locator('#admin-mfa-code').fill('123 456')
+    expect(admin.locator('#admin-mfa-code')).to_have_value('123456')
+    admin.locator('#admin-mfa-submit').click()
     expect(admin.locator('#admin-mfa-key')).to_be_empty()
     expect(admin.locator('#portal-title')).to_have_text('Administración de colegios')
     admin.locator('#school-select').select_option(SCHOOL_B)
@@ -274,6 +302,7 @@ with sync_playwright() as pw:
     expect(suspended.locator('#evidence-area')).to_be_hidden()
     assert ('a@ejemplo.invalid',SCHOOL_B) not in mock.prefixes
     print('PASS portal desactivado, inicio y cierre de sesión, cargas, vista previa, descarga y administración por colegio')
+    print('PASS QR decodificable con CSP, clave copiable, retomado al recargar, nuevo QR y código pegado con espacio')
 
     notices = admin.locator('#avisos-admin')
     expect(notices).to_be_visible()

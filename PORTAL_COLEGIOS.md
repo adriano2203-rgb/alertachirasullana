@@ -31,7 +31,7 @@ El módulo comunitario puede usar la misma Site Key cuando se habilite. Las pág
 
 ## Proteger el acceso de administración
 
-Ejecuta [09-colegios-mfa.sql](supabase/09-colegios-mfa.sql) después de publicar el portal con verificación en dos pasos. En el portal, entra con tu correo y contraseña, elige **Configurar aplicación autenticadora**, escanea el QR e introduce el código que aparece en el teléfono. Si pierdes el teléfono, la persona propietaria del proyecto debe verificar la identidad de la cuenta antes de retirar el factor anterior con la API de administración de Supabase. Después, la persona puede configurar otro factor en el portal. [Eliminar un factor de MFA](https://supabase.com/docs/reference/javascript/auth-admin-mfa-deletefactor)
+Ejecuta [09-colegios-mfa.sql](supabase/09-colegios-mfa.sql) después de publicar el portal con verificación en dos pasos. En el portal, entra con tu correo y contraseña, elige **Configurar aplicación autenticadora**, escanea el QR e introduce el código de seis dígitos. Si haces todo en el mismo teléfono, pulsa **Copiar clave** y agrégala en la aplicación como una cuenta basada en el tiempo. Cuando este paso queda a medias, puedes introducir el código del autenticador que ya agregaste o elegir **Generar un QR nuevo**. Si pierdes el teléfono, la persona propietaria del proyecto debe verificar la identidad de la cuenta antes de retirar el factor anterior con la API de administración de Supabase. Después, la persona puede configurar otro factor en el portal. [Eliminar un factor de MFA](https://supabase.com/docs/reference/javascript/auth-admin-mfa-deletefactor)
 
 ## Incorporar un colegio
 

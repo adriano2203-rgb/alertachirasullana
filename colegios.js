@@ -18,6 +18,7 @@ let client = null;
 let authSubscription = null;
 let access = null;
 let mfaFactor = null;
+let mfaBusy = false;
 let schools = [];
 let schoolId = null;
 let editing = null;
@@ -159,52 +160,130 @@ async function signIn(event) {
   }
 }
 
+function mfaMessage(text, error = false) {
+  const status = byId('admin-mfa-status');
+  status.textContent = text;
+  status.classList.toggle('error', error);
+}
+
 function hideMfa() {
   mfaFactor = null;
   byId('admin-mfa-key').textContent = '';
   byId('admin-mfa-qr').removeAttribute('src');
   byId('admin-mfa-code').value = '';
+  mfaMessage('');
   for (const id of ['admin-mfa','admin-mfa-setup','admin-mfa-enroll','admin-mfa-verify']) byId(id).hidden = true;
 }
 
 async function beginMfa(database) {
-  const factors = result(await database.auth.mfa.listFactors()).totp;
+  const {totp, all} = result(await database.auth.mfa.listFactors());
   if (database !== client) return;
-  mfaFactor = factors[0]?.id || null;
+  const verified = totp[0];
+  const pending = all.filter(factor => factor.factor_type === 'totp' && factor.status === 'unverified')
+    .sort((a,b) => Date.parse(b.created_at) - Date.parse(a.created_at))[0];
+  const factor = verified || pending;
+  mfaFactor = factor?.id || null;
   byId('sign-in').hidden = true;
   byId('sign-out').hidden = false;
   byId('admin-mfa').hidden = false;
-  byId('admin-mfa-instructions').textContent = mfaFactor
-    ? 'Introduce el código de tu aplicación autenticadora.'
-    : 'Configura una aplicación autenticadora en tu teléfono para proteger la cuenta de administración.';
-  byId('admin-mfa-enroll').hidden = Boolean(mfaFactor);
-  byId('admin-mfa-verify').hidden = !mfaFactor;
+  byId('admin-mfa-instructions').textContent = verified
+    ? 'Introduce el código de Alerta Chira que ves en tu aplicación autenticadora.'
+    : pending
+      ? 'Si ya agregaste la cuenta a tu aplicación autenticadora, introduce su código. También puedes generar un QR nuevo.'
+      : 'Configura una aplicación autenticadora en tu teléfono y usa su código para entrar a la administración.';
+  const enroll = byId('admin-mfa-enroll');
+  enroll.textContent = pending ? 'Generar un QR nuevo' : 'Configurar aplicación autenticadora';
+  enroll.hidden = Boolean(verified);
+  byId('admin-mfa-verify').hidden = !factor;
   message('');
   byId('admin-mfa-title').focus();
 }
 
 async function enrollMfa() {
   const database = client;
-  if (!database || mfaFactor) return;
-  const factor = result(await database.auth.mfa.enroll({factorType:'totp'}));
+  if (!database) return;
+  const {data:factor,error} = await database.auth.mfa.enroll({
+    factorType:'totp', issuer:'Alerta Chira', friendlyName:`Alerta Chira ${crypto.randomUUID().slice(0,8)}`,
+  });
+  if (error) throw error;
   if (database !== client) return;
   mfaFactor = factor.id;
+  byId('admin-mfa-code').value = '';
   byId('admin-mfa-key').textContent = factor.totp.secret;
-  if (/^data:image\/svg\+xml[;,]/i.test(factor.totp.qr_code)) byId('admin-mfa-qr').src = factor.totp.qr_code;
-  byId('admin-mfa-setup').hidden = false;
-  byId('admin-mfa-enroll').hidden = true;
+
+  const qr = byId('admin-mfa-qr');
+  const svg = factor.totp.qr_code?.replace(/^data:image\/svg\+xml;utf-8,/i,'').trim();
+  qr.removeAttribute('src');
+  if (/^(?:<\?xml[^>]*>\s*)?<svg[\s>]/i.test(svg || '')) {
+    // Supabase's SDK may prefix the SVG without escaping its URL characters.
+    qr.src = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+  }
+  const setup = byId('admin-mfa-setup');
+  setup.hidden = false;
+  byId('admin-mfa-enroll').textContent = 'Generar un QR nuevo';
   byId('admin-mfa-verify').hidden = false;
-  byId('admin-mfa-instructions').textContent = 'Escanea el QR e introduce el código de seis dígitos que aparezca.';
-  byId('admin-mfa-code').focus();
+  byId('admin-mfa-instructions').textContent = 'Agrega esta cuenta con el QR o la clave y escribe el código de seis dígitos que genere la app.';
+  if (!qr.hasAttribute('src')) mfaMessage('El QR no se pudo mostrar. Usa la clave para configurar tu aplicación.');
+  setup.focus();
+}
+
+function mfaError(error) {
+  switch (error.code) {
+    case 'mfa_verification_failed':
+      return 'Revisa el código de Alerta Chira. Si caducó, espera al siguiente y comprueba que la hora de tu teléfono sea automática.';
+    case 'mfa_challenge_expired':
+      return 'El intento caducó. Escribe el código que aparece ahora en tu aplicación.';
+    case 'mfa_factor_not_found':
+      return 'Esta configuración caducó. Genera un QR nuevo o vuelve a iniciar sesión.';
+    case 'mfa_totp_enroll_disabled':
+    case 'mfa_totp_verify_disabled':
+      return 'La verificación con una aplicación autenticadora está deshabilitada en Supabase.';
+    case 'too_many_enrolled_mfa_factors':
+      return 'La cuenta alcanzó su límite de configuraciones. Usa el último código de tu app o consulta al responsable del portal.';
+    default:
+      return error.status === 429 ? 'Hubo demasiados intentos. Espera un momento antes de volver a verificar.' : null;
+  }
+}
+
+async function operateMfa(action) {
+  if (mfaBusy) return;
+  const database = client;
+  const controls = ['admin-mfa-enroll','admin-mfa-submit'].map(byId);
+  mfaBusy = true;
+  for (const control of controls) control.disabled = true;
+  mfaMessage('');
+  try {
+    await action();
+  } catch (error) {
+    if (database === client) mfaMessage(mfaError(error) || error.message || 'No se pudo completar la verificación. Intenta nuevamente.', true);
+  } finally {
+    mfaBusy = false;
+    for (const control of controls) control.disabled = false;
+  }
+}
+
+async function copyMfaKey() {
+  const key = byId('admin-mfa-key');
+  if (!key.textContent) return;
+  try {
+    await navigator.clipboard.writeText(key.textContent);
+    if (!byId('admin-mfa-setup').hidden) mfaMessage('Clave copiada. Pégala en la aplicación autenticadora.');
+  } catch {
+    if (byId('admin-mfa-setup').hidden) return;
+    const selection = window.getSelection();
+    selection?.selectAllChildren(key);
+    mfaMessage('Copia la clave seleccionada y pégala en la aplicación autenticadora.');
+  }
 }
 
 async function verifyMfa() {
   const database = client;
   const input = byId('admin-mfa-code');
   if (!database || !mfaFactor) return;
+  mfaMessage('Verificando código…');
   try {
-    const response = await database.auth.mfa.challengeAndVerify({factorId:mfaFactor,code:input.value});
-    if (response.error) throw new Error('Revisa el código de tu aplicación y vuelve a intentarlo.');
+    const {error} = await database.auth.mfa.challengeAndVerify({factorId:mfaFactor,code:input.value});
+    if (error) throw error;
     if (database !== client) return;
     const [membership] = result(await database.rpc('colegio_contexto'));
     if (membership?.rol !== 'admin') throw new Error('La cuenta ya no tiene acceso de administración.');
@@ -212,6 +291,7 @@ async function verifyMfa() {
     byId('portal-title').focus();
   } finally {
     input.value = '';
+    if (database === client && !byId('admin-mfa-verify').hidden) input.focus();
   }
 }
 
@@ -593,8 +673,21 @@ if (!window.isSecureContext) {
   byId('sign-in').hidden = false;
   byId('sign-in').addEventListener('submit',signIn);
   byId('sign-out').addEventListener('click',signOut);
-  byId('admin-mfa-enroll').addEventListener('click',event => operate(event.currentTarget,enrollMfa));
-  bindForm('admin-mfa-verify',verifyMfa);
+  byId('admin-mfa-enroll').addEventListener('click',() => operateMfa(enrollMfa));
+  byId('admin-mfa-copy').addEventListener('click',copyMfaKey);
+  byId('admin-mfa-qr').addEventListener('error',() => {
+    byId('admin-mfa-qr').removeAttribute('src');
+    if (!byId('admin-mfa-setup').hidden) mfaMessage('El QR no se pudo mostrar. Usa la clave para configurar tu aplicación.');
+  });
+  byId('admin-mfa-code').addEventListener('input',event => {
+    const input = event.currentTarget;
+    input.value = input.value.replace(/[^0-9]/g,'').slice(0,6);
+  });
+  byId('admin-mfa-code').addEventListener('invalid',() => mfaMessage('Introduce los seis dígitos que ves en tu aplicación autenticadora.', true));
+  byId('admin-mfa-verify').addEventListener('submit',event => {
+    event.preventDefault();
+    void operateMfa(verifyMfa);
+  });
   byId('school-select').addEventListener('change',event => {
     resetSchoolForm();
     void showSchool(event.currentTarget.value || null);

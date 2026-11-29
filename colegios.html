@@ -7,7 +7,7 @@
   <title>Portal de colegios · Alerta Chira</title>
   <link rel="icon" href="./icon-192.png">
   <link rel="stylesheet" href="./privacidad.css?v=4.12.0">
-  <link rel="stylesheet" href="./colegios.css?v=4.16.0">
+  <link rel="stylesheet" href="./colegios.css?v=4.17.1">
   <link rel="stylesheet" href="./avisos-salud.css?v=4.13.0">
   <script defer src="./cloud-config.js"></script>
   <script defer src="./vendor/supabase/supabase.js?v=2.119.2"></script>
@@ -15,7 +15,7 @@
   <script defer src="./zonas-datos.js?v=4.8.0"></script>
   <script defer src="./avisos-salud.js?v=4.13.0"></script>
   <script defer src="./avisos-admin.js?v=4.13.0"></script>
-  <script defer src="./colegios.js?v=4.16.0"></script>
+  <script defer src="./colegios.js?v=4.17.1"></script>
 </head>
 <body>
   <header class="portal-bar">
@@ -41,15 +41,18 @@
     <section id="admin-mfa" class="panel login" aria-labelledby="admin-mfa-title" hidden>
       <h2 id="admin-mfa-title" tabindex="-1">Verificación en dos pasos</h2>
       <p id="admin-mfa-instructions"></p>
-      <button type="button" id="admin-mfa-enroll" hidden>Configurar aplicación autenticadora</button>
-      <div id="admin-mfa-setup" hidden>
+      <div id="admin-mfa-setup" tabindex="-1" hidden>
         <img id="admin-mfa-qr" alt="Código QR para la aplicación autenticadora" width="200" height="200">
-        <p>También puedes introducir esta clave en la aplicación <code id="admin-mfa-key"></code></p>
+        <p>Si estás en el mismo teléfono, elige <strong>Introducir clave de configuración</strong> en tu app. Usa el nombre <strong>Alerta Chira</strong> y el tipo <strong>Basada en el tiempo</strong>.</p>
+        <p><code id="admin-mfa-key"></code></p>
+        <button class="secondary" type="button" id="admin-mfa-copy">Copiar clave</button>
       </div>
       <form id="admin-mfa-verify" hidden>
-        <label>Código de seis dígitos<input id="admin-mfa-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
-        <button type="submit">Verificar código</button>
+        <label>Código de seis dígitos<input id="admin-mfa-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="12" required></label>
+        <button type="submit" id="admin-mfa-submit">Verificar código</button>
       </form>
+      <button class="secondary" type="button" id="admin-mfa-enroll" hidden>Configurar aplicación autenticadora</button>
+      <p id="admin-mfa-status" class="message" role="status"></p>
     </section>
 
     <section class="panel portal-notices" id="avisos-admin" aria-labelledby="notice-admin-title" hidden>

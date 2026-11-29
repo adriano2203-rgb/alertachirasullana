@@ -1,3 +1,8 @@
+## 4.17.1 · Verificación en dos pasos
+
+- El portal retoma una configuración de autenticador pendiente y ofrece una clave copiable para configurarlo desde un mismo teléfono.
+- El QR se codifica para el navegador y el campo admite códigos de seis dígitos pegados con espacios.
+
 ## 4.17.0 · Portada de Alerta Chira
 
 - Nueva composición de la portada, navegación y jerarquía de recursos de salud.
