@@ -1002,6 +1002,11 @@ function syncHealthStorage() {
  tracker=readTracker();
  carePlan=normalizeCarePlan(load('care-plan',null));
  consultation=null;
+ const sheet=$('#consult-dialog');
+ if(sheet.open)sheet.close();
+ $('#consult-preview').textContent='';
+ $('#consult-note').value='';
+ clearConsultPrint();
  $('#tracker-notes').value='';
  $('#tracker-temp').value='';
  renderTracker();

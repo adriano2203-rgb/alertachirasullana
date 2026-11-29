@@ -1,3 +1,7 @@
+## 4.16.1 · Ficha de consulta
+
+- La ficha de consulta se limpia al cambiar de modo de seguimiento o restaurar la pestaña.
+
 ## 4.16.0 · Seguridad y privacidad
 
 - El acceso a la administración requiere un código de una app autenticadora.

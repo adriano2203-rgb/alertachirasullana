@@ -148,7 +148,11 @@ with sync_playwright() as p:
     expect(page.locator('#consult-preview')).to_contain_text('37,2')
     page.locator('#consult-temperatures').uncheck()
     expect(page.locator('#consult-preview')).not_to_contain_text('37,2')
-    page.locator('#consult-dialog').get_by_role('button',name='Cerrar').click()
+    page.locator('#consult-note').fill('apunte temporal para consulta')
+    page.evaluate("window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted:true}))")
+    expect(page.locator('#consult-dialog')).to_be_hidden()
+    expect(page.locator('#consult-preview')).to_be_empty()
+    expect(page.locator('#consult-note')).to_have_value('')
 
     page.locator('#care-instructions').fill('Indicaciones de prueba del establecimiento')
     today=page.evaluate('localISODate()')
