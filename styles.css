@@ -453,11 +453,13 @@ button,.button,.round-icon,.icon-button,.nav-list a,.quiz-choices button,.source
 }
 @media (max-width: 375px) {
   .topbar { padding-inline:8px; gap:8px; }
-  .topbar .mobile-menu { margin-right:0; }
+  .topbar .mobile-menu { flex:none; margin-right:0; }
+  .topbar .topbar-actions { min-width:0; }
+  .topbar .header-care { min-width:0; white-space:normal; text-align:center; }
   .header-care .ico { display:none; }
-  .topbar .district-control { padding-inline:6px; }
+  .topbar .district-control { min-width:0; padding-inline:6px; }
   .topbar .district-control .ico { display:none; }
-  .topbar .district-control select { max-width:106px; appearance:auto; }
+  .topbar .district-control select { min-width:0; max-width:106px; width:100%; appearance:auto; }
 }
 @media (pointer:coarse) {
   .consult-fields .field input, .consult-fields textarea,

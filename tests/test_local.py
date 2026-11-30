@@ -55,6 +55,10 @@ def run():
    for r in ('inicio','evaluacion','territorio','clima','seguimiento','comunidad','aprender','proyecto'):
     route(p,r)
     result(f'Layout {w}px {r}',not p.evaluate('document.documentElement.scrollWidth > innerWidth+2'))
+  p.set_viewport_size({'width':320,'height':900})
+  larger_text=p.add_style_tag(content='.topbar .header-care { font-size:17px; }')
+  result('Cabecera a 320 px con texto ampliado',p.evaluate('document.documentElement.scrollWidth === innerWidth'))
+  larger_text.evaluate('style => style.remove()')
   p.set_viewport_size({'width':1440,'height':900});route(p,'evaluacion')
   p.locator('input[data-kind="symptom"][value="fiebre"]').check()
   p.locator('input[data-kind="symptom"][value="ocular"]').check()
