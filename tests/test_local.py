@@ -5,10 +5,11 @@ This is NOT a live HTTPS, Supabase RLS, or native-storage integration test.
 from pathlib import Path
 import json,re
 from playwright.sync_api import sync_playwright
+from browser import CHROMIUM
 ROOT=Path(__file__).resolve().parents[1]
 HTML=re.sub(r'<script\b[^>]*src="[^"]+"[^>]*></script>','',(ROOT/'index.html').read_text(encoding='utf8'))
 CSS=(ROOT/'styles.css').read_text(encoding='utf8')
-JS=[(ROOT/n).read_text(encoding='utf8') for n in ('cloud-config.js','turnstile.js','cloud.js','app.js')]
+JS=[(ROOT/n).read_text(encoding='utf8') for n in ('cloud-config.js','turnstile.js','cloud.js','datos-locales.js','respaldo-privado.js','ecosistemas.js','app.js')]
 RESULTS=[];ERRORS=[]
 def result(name,ok,detail=''):
  RESULTS.append({'name':name,'pass':bool(ok),'detail':detail});print(('PASS' if ok else 'FAIL'),name,detail,flush=True)
@@ -43,9 +44,9 @@ def route(page,r):page.evaluate('(r)=>location.hash="#"+r',r);page.wait_for_time
 
 def run():
  with sync_playwright() as pl:
-  browser=pl.chromium.launch(headless=True,executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage'])
+  browser=pl.chromium.launch(headless=True,executable_path=CHROMIUM,args=['--no-sandbox','--disable-dev-shm-usage'])
   p=launch(browser)
-  result('8 módulos disponibles',len(p.locator('[data-nav]').all())==8)
+  result('Cinco espacios y las ocho vistas originales',p.locator('[data-nav]').count()==6 and p.locator('.view').count()==13)
   result('Comunidad apagada de fábrica',p.evaluate('window.AlertaChiraCloud.configured===false'))
   result('Casilla envío deshabilitada',p.locator('#report-send').is_disabled())
   result('Botón sincronizar oculto',not p.locator('#sync-reports').is_visible())
@@ -96,7 +97,7 @@ def run():
   result('Error de persistencia notificado', 'No se guardaron' in bad.locator('#toast').inner_text())
   bad.locator('#close-report').click();route(bad,'seguimiento')
   bad.locator('#tracker-temp').fill('37.1');bad.locator('#tracker-form button[type=submit]').click()
-  result('Fallo seguimiento no crea fila',bad.locator('#tracker-entries .entry-row').count()==0)
+  result('Seguimiento usa memoria aunque el almacenamiento esté lleno',bad.locator('#tracker-entries .entry-row').count()==1 and bad.evaluate('sessionStorage.length===0'))
   # Local deletion when nothing transmitted.
   clean=launch(browser,w=390);clean.on('dialog',lambda dlg:dlg.accept())
   route(clean,'territorio');clean.locator('#open-report').click();clean.locator('#report-description').fill('borrar')

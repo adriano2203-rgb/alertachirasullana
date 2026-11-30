@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#153a32">
+  <script src="./tema.js"></script>
+  <title>Chira Report · Alerta Chira</title>
+  <meta name="description" content="Registro y seguimiento privado de incidencias ambientales en la provincia de Sullana.">
+  <link rel="icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./barrio.css">
+  <link rel="stylesheet" href="./tema.css">
+  <link rel="stylesheet" href="./reporte.css">
+  <script defer src="./cloud-config.js"></script>
+  <script defer src="./turnstile.js"></script>
+  <script type="module" src="./reporte.mjs"></script>
+  <script defer src="./offline.js"></script>
+</head>
+<body class="report-page">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="masthead">
+    <div class="wrap header-inner">
+      <a class="brand" href="./index.html#inicio">Alerta Chira</a>
+      <a class="back-link" href="./index.html#participacion-comunitaria">Participación comunitaria</a>
+    </div>
+  </header>
+  <main class="wrap" id="contenido" tabindex="-1">
+    <header class="report-intro">
+      <h1>Chira Report</h1>
+      <p>Registra un problema ambiental y consulta su avance con un código privado.</p>
+    </header>
+    <p id="report-availability" class="report-note" role="status">El registro centralizado está desactivado. Puedes guardar observaciones en este dispositivo.</p>
+    <p id="report-local"><a href="./index.html#territorio?accion=reporte">Guardar una observación local</a></p>
+    <div id="report-active" hidden>
+      <nav class="report-links" aria-label="Acciones de Chira Report"><a href="#registrar">Registrar incidencia</a><a href="#seguir">Consultar código</a></nav>
+
+      <section id="registrar" class="report-section" aria-labelledby="report-submit-title">
+        <h2 id="report-submit-title">Registrar una incidencia</h2>
+        <p>Describe el problema ambiental. Mantén fuera nombres, teléfonos, domicilios y datos de salud.</p>
+        <form id="report-submit" class="report-form">
+          <div class="report-row">
+            <label for="report-district">Distrito<select id="report-district" name="district" required></select></label>
+            <label for="report-category">Tipo de problema<select id="report-category" name="category" required></select></label>
+          </div>
+          <label for="report-description">Descripción<textarea id="report-description" name="description" minlength="20" maxlength="1000" rows="5" required aria-describedby="report-description-help"></textarea></label>
+          <small id="report-description-help">Entre 20 y 1000 caracteres.</small>
+          <fieldset>
+            <legend>Ubicación aproximada (opcional)</legend>
+            <p>Si das permiso, se enviará una cuadrícula de unos 2 km. También puedes enviar solo el distrito.</p>
+            <button id="report-location" type="button" class="button secondary">Usar mi ubicación</button>
+            <button id="report-location-remove" type="button" class="button secondary" hidden>Quitar ubicación</button>
+            <p id="report-location-status" role="status"></p>
+          </fieldset>
+          <fieldset>
+            <legend>Fotografía (opcional)</legend>
+            <p>Adjunta una foto del problema sin rostros, placas ni números de casa. El sistema vuelve a codificar la imagen y retira metadatos.</p>
+            <label for="report-photo">Elegir una foto<input id="report-photo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="report-photo-status"></label>
+            <p id="report-photo-status" role="status"></p>
+            <img id="report-preview" alt="Vista previa de la fotografía elegida" hidden>
+          </fieldset>
+          <div id="report-submit-captcha" class="report-captcha" role="region" aria-label="Verificación del registro" tabindex="-1" hidden></div>
+          <div><button id="report-submit-button" type="submit" class="button">Enviar incidencia</button></div>
+          <p id="report-submit-status" role="status"></p>
+        </form>
+        <section id="report-receipt" class="report-note" aria-labelledby="receipt-title" hidden>
+          <h3 id="receipt-title" tabindex="-1">Incidencia registrada</h3>
+          <p>Guarda este código en un lugar seguro. Permite consultar el historial.</p>
+          <p><code id="report-code"></code></p>
+          <button type="button" class="button secondary" id="report-copy">Copiar código</button>
+          <a href="#seguir" id="report-to-track">Ir al seguimiento</a>
+          <p id="report-copy-status" role="status"></p>
+        </section>
+      </section>
+
+      <section id="seguir" class="report-section" aria-labelledby="report-track-title">
+        <h2 id="report-track-title">Consultar una incidencia</h2>
+        <form id="report-track" class="report-form">
+          <label for="report-track-code">Código privado<input id="report-track-code" name="code" required maxlength="50" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+          <div id="report-track-captcha" class="report-captcha" role="region" aria-label="Verificación del seguimiento" tabindex="-1" hidden></div>
+          <div><button id="report-track-button" class="button" type="submit">Consultar estado</button></div>
+          <p id="report-track-status" role="status"></p>
+        </form>
+        <div id="report-timeline"></div>
+      </section>
+    </div>
+
+    <section id="report-statistics" class="report-section" aria-labelledby="report-statistics-title" hidden>
+      <h2 id="report-statistics-title">Estadísticas ambientales</h2>
+      <p>Meses cerrados. Solo se muestran grupos de cinco o más incidencias validadas, por distrito y tipo.</p>
+      <p id="report-statistics-status" role="status"></p>
+      <div id="report-statistics-data"></div>
+    </section>
+    <details class="report-section">
+      <summary>Qué significa cada estado</summary>
+      <dl class="report-definitions">
+        <dt>Recibido</dt><dd>Se generó el registro y su código.</dd>
+        <dt>Pendiente de revisión</dt><dd>El equipo de moderación está comprobando el reporte.</dd>
+        <dt>Validado</dt><dd>El equipo comprobó que el reporte es apto para gestión.</dd>
+        <dt>Derivado</dt><dd>Una entidad autorizada para ese distrito confirmó la recepción.</dd>
+        <dt>En atención</dt><dd>La misma entidad confirmó que empezó a atenderlo.</dd>
+        <dt>Solucionado</dt><dd>La entidad confirmó la solución y registró una referencia.</dd>
+        <dt>Archivado o rechazado</dt><dd>El equipo cerró la incidencia y dejó el motivo en la auditoría privada.</dd>
+      </dl>
+    </details>
+  </main>
+  <footer class="wrap report-links report-footer"><a href="./reporte-admin.html">Panel de moderación</a><a href="./privacidad.html">Privacidad</a></footer>
+</body>
+</html>

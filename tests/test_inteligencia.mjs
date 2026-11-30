@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { runInNewContext } from 'node:vm';
+import { defaultEpidemiology, summarize, validateEditorial, epidemiologyCSV, districts, floodCSV } from '../inteligencia-modelo.mjs';
+import { createForecastCache, forecastRequest, normalizeForecast, weatherTTL } from '../inteligencia-fuentes.mjs';
+
+const data={window:{}};
+for(const file of ['salud-datos.js','salud-semanas.js'])runInNewContext(await readFile(file,'utf8'),data);
+const series=defaultEpidemiology(data.window.ALERTA_CHIRA_SALUD,data.window.ALERTA_CHIRA_SEMANAS);
+const weekly=summarize(series[0],1,2);
+assert.equal(weekly.comparison[0].count,4);
+assert.equal(weekly.comparison[1].count,0);
+assert.equal(weekly.comparison[1].coverage,2);
+const lepto=summarize(series[1],26,29);
+assert.equal(lepto.cutoff,29);
+assert.equal(lepto.comparison[0].count,505);
+assert.equal(summarize(series[1],30,31).comparison[0].count,null);
+const archived=summarize(series[2],1,1);
+assert.equal(archived.comparison.find(row=>row.district==='200602').count,null);
+assert.match(epidemiologyCSV(series[0],weekly.range),/"200602","Bellavista","1","Recuento por semana","0","Publicado"/);
+assert.match(epidemiologyCSV(series[2],archived.range),/"200602","Bellavista","1","Recuento por semana","","Sin dato"/);
+assert.match(epidemiologyCSV({...series[0],source:{...series[0].source,name:'=2+3'}},weekly.range),/"'=2\+3"/);
+
+const editorial=validateEditorial(JSON.parse(await readFile('inteligencia-publica.json','utf8')));
+assert.equal(editorial.flood.rows.reduce((sum,row)=>sum+row.people,0),311454);
+assert.equal(editorial.flood.rows.reduce((sum,row)=>sum+row.homes,0),78704);
+assert.equal(new Set(editorial.flood.rows.map(row=>row.district)).size,8);
+assert.match(floodCSV(editorial.flood),/"200607","Querecotillo","Muy alta","15801","4083"/);
+const invalid=structuredClone(editorial);
+invalid.documents[0].source.url='https://www.gob.pe.example.test';
+assert.throws(()=>validateEditorial(invalid),/fuente/);
+const privateRow=structuredClone(editorial);
+privateRow.documents[0].patient='No permitido';
+assert.throws(()=>validateEditorial(privateRow),/Documento/);
+const duplicate=structuredClone(editorial);
+const entry={district:'200601',week:1,count:1};
+duplicate.epidemiology=[{...series[0],id:'serie-revisada',rows:[entry,entry]}];
+assert.throws(()=>validateEditorial(duplicate),/duplicada/);
+
+const urls=districts.map(([id])=>forecastRequest(id));
+assert.equal(new Set(urls.map(url=>String(url))).size,8);
+assert.ok(urls.every(url=>url.hostname==='api.open-meteo.com'&&url.searchParams.get('timezone')==='America/Lima'));
+assert.throws(()=>forecastRequest('Piura'));
+assert.throws(()=>normalizeForecast({current:{time:'2026-02-29T10:00'},daily:{time:['2026-03-01']}}));
+const forecast=normalizeForecast({current:{time:'2026-11-26T10:00',temperature_2m:20,relative_humidity_2m:105},
+  daily:{time:['2026-11-26','2026-11-27'],precipitation_sum:[0,-10]}});
+assert.equal(forecast.humidity,null);
+assert.equal(forecast.days[0].rain,0);
+assert.equal(forecast.days[1].rain,null);
+
+const map=new Map();
+const storage={getItem:key=>map.get(key),setItem:(key,value)=>map.set(key,value),removeItem:key=>map.delete(key)};
+let clock=Date.now();
+const cache=createForecastCache(storage,()=>clock);
+cache.set('200601',forecast);
+assert.equal(createForecastCache(storage,()=>clock).get('200601').data.temperature,20);
+clock+=weatherTTL;
+assert.equal(cache.get('200601').fresh,false);
+assert.equal(cache.get('200602'),null);
+clock+=6*60*60*1000;
+assert.equal(cache.get('200601'),null);
+cache.clear();
+assert.equal(map.size,0);
+console.log('PASS series, exportación segura, importación estricta y vigencia meteorológica');

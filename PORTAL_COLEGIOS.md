@@ -18,12 +18,12 @@ Alerta Chira 4.3.0 añade **Portal de colegios** en el menú y en **Acción comu
    ```
 
 3. Edita [cloud-config.js](cloud-config.js). Cambia `schoolPortalEnabled` a `true` y coloca la URL del proyecto y la clave **publicable** `sb_publishable_…`. Conserva los valores de comunidad que ya uses. Las contraseñas y las claves secretas de Supabase se administran en Supabase.
-4. Publica los archivos del sitio en tu alojamiento HTTPS, por ejemplo en el proyecto Netlify que ya usas para Alerta Chira. Los usuarios de los colegios pueden usar directamente `/colegios.html`.
+4. Integra los cambios mediante un pull request a `main` para que Cloudflare Pages publique el sitio. Los usuarios de los colegios pueden usar directamente `/colegios.html`.
 
 ## Activar el CAPTCHA para colegios y administración
 
-1. En **Cloudflare → Turnstile → Add widget**, elige **Managed** y agrega el hostname `alertachirasullana.netlify.app`. Si usas otro dominio para abrir el portal, agrega también ese hostname. [Guía de Cloudflare](https://developers.cloudflare.com/turnstile/get-started/widget-management/dashboard/)
-2. Copia la **Site Key** pública del widget a `turnstileSiteKey` en `cloud-config.js`. Publica el cambio en `main` de GitHub, espera el despliegue en Netlify y comprueba que el CAPTCHA cargue al pulsar **Entrar al portal** en el [portal publicado](https://alertachirasullana.netlify.app/colegios.html).
+1. En **Cloudflare → Turnstile → Add widget**, elige **Managed** y agrega el hostname `alertachirasullana.pages.dev`. Si usas otro dominio para abrir el portal, agrega también ese hostname. [Guía de Cloudflare](https://developers.cloudflare.com/turnstile/get-started/widget-management/dashboard/)
+2. Copia la **Site Key** pública del widget a `turnstileSiteKey` en `cloud-config.js`. Integra el cambio mediante un pull request y espera el despliegue de Cloudflare Pages y comprueba que el CAPTCHA cargue al pulsar **Entrar al portal** en el [portal publicado](https://alertachirasullana.pages.dev/colegios.html).
 3. Cuando el sitio publicado ya pueda generar el token, abre **Supabase → Settings → Authentication → Bot and Abuse Protection**. Activa **Enable CAPTCHA protection**, elige **Cloudflare Turnstile** y guarda ahí la **Secret Key** del mismo widget. Si el mismo proyecto de Auth sirve a otro sitio, comprueba que ese sitio también envíe el token antes de activar esta protección. [Guía de Supabase](https://supabase.com/docs/guides/auth/auth-captcha)
 4. Verifica el acceso del administrador y de un colegio de prueba en sesiones separadas. Confirma que una solicitud de inicio de sesión de tu cuenta de prueba sin token sea rechazada y que el acceso con Turnstile funcione.
 

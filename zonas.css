@@ -5,7 +5,7 @@
 .map-search label {
   display: block;
   margin-bottom: 5px;
-  color: #235249;
+  color: light-dark(#235249,#c3dccd);
   font-size: .875rem;
   font-weight: 750;
 }
@@ -21,7 +21,7 @@
   border: 1px solid #94b2a8;
   border-radius: 8px;
   padding: 8px 10px;
-  color: #153c33;
+  color: light-dark(#153c33,#c3dccd);
   font-size: 1rem;
 }
 .zone-tools,.zone-actions,.zone-legend {
@@ -41,7 +41,7 @@
   color: #fff;
 }
 .zone-note {
-  color: #48645b;
+  color: light-dark(#48645b,#c3dccd);
   margin: 6px 0;
   font-size: .875rem;
   overflow-wrap: anywhere;
@@ -63,16 +63,16 @@
   min-height: 44px;
   padding: 6px 10px;
   border-radius: 8px;
-  border: 1px solid #cedfd6;
-  background: #f5faf7;
-  color: #17473a;
+  border: 1px solid light-dark(#cedfd6,#43574c);
+  background: light-dark(#f5faf7,#202e26);
+  color: light-dark(#17473a,#c3dccd);
 }
-.map-search-results small,.zones-public-list small { color: #45685a; }
+.map-search-results small,.zones-public-list small { color: light-dark(#45685a,#c3dccd); }
 .zone-proposal {
   margin-block: 12px;
-  border: 1px solid #bdd8c9;
+  border: 1px solid light-dark(#bdd8c9,#43574c);
   border-radius: 12px;
-  background: #f0f7f3;
+  background: light-dark(#f0f7f3,#202e26);
   padding: clamp(12px,2vw,18px);
 }
 .zone-proposal h3 { margin: 0 0 4px; font-size: 1rem; }

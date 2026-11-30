@@ -1,10 +1,8 @@
 const intro = document.querySelector('.home-hero');
 const title = intro.querySelector('.home-hero-heading');
 const photo = intro.querySelector('.home-photo img');
-const resources = document.querySelector('.home-resource-grid');
 const resourcesTitle = document.querySelector('#home-resources-title');
 const systemMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const precisePointer = matchMedia('(hover: hover) and (pointer: fine)');
 const reduced = () => systemMotion.matches || document.documentElement.hasAttribute('data-reading-motion');
 
 let introContext;
@@ -25,7 +23,6 @@ function stopMotion() {
   introContext?.revert();
   introContext = null;
   stopScroll();
-  delete resources.querySelector('[data-spotlight]')?.dataset.spotlight;
 }
 
 function loadGsap() {
@@ -47,9 +44,9 @@ async function enterHome(firstVisit) {
 
     introContext = gsap.context(() => {
       const timeline = gsap.timeline({defaults:{ease:'power4.out',clearProps:'transform,opacity'}});
-      timeline.fromTo(photo,{scale:firstVisit ? 1.075 : 1.035},{scale:1,duration:firstVisit ? .56 : .29},0);
+      timeline.fromTo(photo,{scale:firstVisit ? 1.04 : 1.02},{scale:1,duration:firstVisit ? .4 : .22},0);
       if (firstVisit) {
-        timeline.fromTo(title,{y:18,opacity:.68},{y:0,opacity:1,duration:.42},.035);
+        timeline.fromTo(title,{y:10,opacity:.82},{y:0,opacity:1,duration:.28},.035);
       }
     },intro);
   } catch {
@@ -73,7 +70,7 @@ async function jumpToResources(event) {
 
     scroll = new Lenis({autoRaf:true,smoothWheel:false,anchors:false,respectReducedMotion:true});
     scroll.scrollTo(resourcesTitle,{
-      duration:.48,
+      duration:.32,
       easing:phase => 1 - (1-phase)**4,
       onComplete:() => {
         // Let Lenis finish its current frame before removing its scroll listeners.
@@ -97,18 +94,3 @@ for (const name of ['wheel','pointerdown','keydown']) {
 }
 
 document.querySelector('[data-home-jump]').addEventListener('click',jumpToResources);
-
-resources.addEventListener('pointermove',event => {
-  if (event.pointerType !== 'mouse' || !precisePointer.matches || reduced()) return;
-  const card = event.target.closest('.home-resource');
-  if (!card) return;
-  const bounds = card.getBoundingClientRect();
-  const glow = card.querySelector('.home-resource-glow');
-  glow.style.transform = `translate3d(${event.clientX-bounds.left}px,${event.clientY-bounds.top}px,0)`;
-  card.dataset.spotlight = '';
-});
-
-resources.addEventListener('pointerout',event => {
-  const card = event.target.closest('.home-resource');
-  if (card && !card.contains(event.relatedTarget)) delete card.dataset.spotlight;
-});

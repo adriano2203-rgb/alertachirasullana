@@ -334,4 +334,3 @@ window.addEventListener('hashchange',openLinkedGuide);
 window.addEventListener('online',updateNetwork);
 window.addEventListener('offline',updateNetwork);
 if(location.hash)openLinkedGuide();
-if('serviceWorker' in navigator && location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});

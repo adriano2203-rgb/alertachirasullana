@@ -49,7 +49,7 @@ Para editar las versiones locales, actualiza `scripts/salud-facil.template` o `s
 - Leptospirosis de 2026. Acumulados de probables y confirmados en los cortes 26, 27, 28, 29 y 32 de la Subregión. Cada fila enlaza a su PDF. Los cortes faltantes aparecen con un guion. [Salas situacionales de la Subregión](https://www.gob.pe/institucion/regionpiura-dsrslcc/colecciones/4765-salas-situacionales-dsrslcc)
 - Corte de DIRESA Piura. Tabla histórica de la SE 18 de 2026, actualizada el 13 de mayo. Se mantiene con su metodología y su fuente. [Boletín de DIRESA](https://cdn.www.gob.pe/uploads/document/file/9981004/8139681-sala_situacional_se_18.pdf)
 
-**Línea de tiempo de salud** junta las temperaturas, notas, indicaciones y la fecha del control que la persona guarda en su navegador. El respaldo puede incluir estos datos. La exportación al calendario crea un evento de día completo con la fecha y el título genérico «Control de salud». La ficha de consulta conserva su vista previa y exportación.
+**Línea de tiempo de salud** junta las temperaturas, notas, indicaciones y la fecha del control que la persona guarda en su navegador. El seguimiento se mantiene en memoria. Puedes descargar una copia cifrada y restaurarla desde Acerca del proyecto. Conserva la contraseña por separado. La exportación al calendario crea un evento de día completo con la fecha y el título genérico «Control de salud». La ficha de consulta conserva su vista previa y exportación.
 
 **Tarjeta de salud sin internet** descarga un HTML autónomo con los teléfonos 106 y 113, las señales de alarma y los centros del distrito. El sitio también puede mostrar la tarjeta sin internet tras cargar el servicio de caché. Los enlaces de ruta y boletines requieren internet.
 

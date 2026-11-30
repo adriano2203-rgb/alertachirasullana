@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#153a32">
+  <script src="./tema.js"></script>
+  <meta name="description" content="Consulta vigilancia epidemiológica, clima y documentación ambiental de los ocho distritos de Sullana.">
+  <title>Chira Intelligence · Alerta Chira</title>
+  <link rel="icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./assets/fonts/fonts.css">
+  <link rel="stylesheet" href="./barrio.css?v=4.19.0">
+  <link rel="stylesheet" href="./privacidad.css?v=4.19.0">
+  <link rel="stylesheet" href="./inteligencia.css">
+  <link rel="stylesheet" href="./tema.css?v=4.19.0">
+  <script defer src="./privacidad.js?v=4.20.0"></script>
+  <script defer src="./salud-datos.js"></script>
+  <script defer src="./salud-semanas.js"></script>
+  <script type="module" src="./inteligencia.mjs"></script>
+  <script defer src="./offline.js"></script>
+</head>
+<body class="intel">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="masthead">
+    <div class="wrap header-inner">
+      <a class="brand" href="./index.html#inicio"><img src="./icon-192.png" width="36" height="36" alt=""><span>Alerta Chira</span></a>
+      <a class="back-link" href="./salud.html#lugares">Buscar atención</a>
+    </div>
+  </header>
+  <main class="wrap" id="contenido" tabindex="-1">
+    <header class="intel-intro">
+      <h1>Chira Intelligence</h1>
+      <p>Clima, vigilancia epidemiológica y entorno de los ocho distritos de la provincia de Sullana.</p>
+    </header>
+
+    <noscript><p>Activa JavaScript para usar los filtros y gráficos. Las <a href="./salud.html#situacion">fuentes de vigilancia</a> también están en el directorio sanitario.</p></noscript>
+    <div id="intel-controls" class="intel-controls" hidden>
+      <label for="intel-district">Distrito<select id="intel-district"></select></label>
+      <nav aria-label="Secciones de Chira Intelligence">
+        <a href="#vigilancia">Vigilancia</a><a href="#meteorologia">Clima</a><a href="#entorno">Entorno</a>
+      </nav>
+    </div>
+
+    <section id="vigilancia" class="intel-section" aria-labelledby="epi-heading">
+      <header class="intel-section-head">
+        <div><p class="intel-kind">Vigilancia oficial</p><h2 id="epi-heading">Evolución epidemiológica</h2></div>
+        <button type="button" class="button secondary" id="epi-export" disabled>Descargar CSV · 8 distritos</button>
+      </header>
+      <div class="intel-filters">
+        <label for="epi-series">Serie y año<select id="epi-series"></select></label>
+        <label for="epi-from">Desde la SE<select id="epi-from"></select></label>
+        <label for="epi-to">Hasta la SE<select id="epi-to"></select></label>
+      </div>
+      <p id="epi-definition" class="intel-muted"></p>
+      <p id="epi-source" class="intel-source"></p>
+      <p id="epi-summary" class="intel-callout" role="status">Preparando las series oficiales…</p>
+      <div id="epi-plot"></div>
+      <details id="epi-details" class="intel-disclosure">
+        <summary>Ver semanas en tabla</summary>
+        <div id="epi-table"></div>
+      </details>
+
+      <h3>Comparación entre distritos</h3>
+      <p id="epi-compare-note" class="intel-muted"></p>
+      <div id="epi-comparison"></div>
+      <p class="intel-muted">Los recuentos dependen del tamaño de la población y de la notificación. Consulta la cobertura antes de comparar.</p>
+    </section>
+
+    <section id="meteorologia" class="intel-section" aria-labelledby="weather-heading">
+      <header class="intel-section-head">
+        <div><p class="intel-kind">Estimaciones ambientales</p><h2 id="weather-heading">Clima del distrito</h2></div>
+        <button id="wx-refresh" type="button" class="button secondary" hidden>Actualizar clima</button>
+      </header>
+      <p class="intel-muted">Open-Meteo estima las condiciones en un punto de referencia del distrito. Son valores de un modelo meteorológico.</p>
+      <div class="privacy-inline" data-privacy-enable="weather" data-privacy-focus="wx-status">
+        <button class="privacy-button" type="button" data-enable="Cargar clima de Open-Meteo" data-enabled="Clima externo permitido">Cargar clima de Open-Meteo</button>
+        <p><a href="./privacidad.html#preferencias">Preferencias de servicios externos</a></p>
+      </div>
+      <p id="wx-status" class="intel-callout" role="status" tabindex="-1">Esperando la preferencia de clima…</p>
+      <div id="wx-content" aria-busy="false"></div>
+      <p class="intel-source">Fuente del modelo <a href="https://open-meteo.com/en/docs">Open-Meteo</a></p>
+    </section>
+
+    <section id="entorno" class="intel-section" aria-labelledby="environment-heading">
+      <header class="intel-section-head">
+        <div><p class="intel-kind">Fuentes ambientales oficiales</p><h2 id="environment-heading">Documentos y estaciones</h2></div>
+      </header>
+      <p class="intel-muted">Consulta el ámbito y la fecha de cada documento. Las mediciones de estación corresponden al lugar de observación.</p>
+      <p id="env-status" class="intel-callout" role="status">Preparando el catálogo ambiental…</p>
+      <div id="env-flood"></div>
+      <ul id="env-documents" class="intel-documents"></ul>
+      <div id="env-stations"></div>
+      <p class="intel-source"><a href="https://www.senamhi.gob.pe/?p=descarga-datos-hidrometeorologicos">Descargas de SENAMHI</a> · <a href="https://sigrid.cenepred.gob.pe/sigridv3/">Visor de SIGRID</a></p>
+    </section>
+
+    <aside class="intel-community" aria-labelledby="community-heading">
+      <h2 id="community-heading">Observaciones ciudadanas</h2>
+      <p>Son reportes sobre el entorno. Se consultan por separado y quedan fuera de las estadísticas epidemiológicas oficiales.</p>
+      <a href="./index.html#territorio">Abrir el mapa de observaciones</a>
+    </aside>
+
+    <details class="intel-disclosure intel-sources">
+      <summary>Fuentes, cobertura y actualización</summary>
+      <ul>
+        <li>Los boletines de la Subregión Luciano Castillo Colonna aportan cortes distritales. Cada serie indica el período cubierto. <a href="https://www.gob.pe/institucion/regionpiura-dsrslcc/colecciones/4765-salas-situacionales-dsrslcc">Salas situacionales de la Subregión</a></li>
+        <li>El archivo histórico de dengue contiene notificaciones del CDC Perú. Su método y alcance pueden diferir de los cortes subregionales. <a href="https://www.datosabiertos.gob.pe/dataset/vigilancia-epidemiol%C3%B3gica-de-dengue">Plataforma Nacional de Datos Abiertos</a></li>
+        <li>La sala de zoonosis permite consultar el contexto oficial de leptospirosis. El archivo utilizado en este tablero contiene cortes subregionales incorporados por revisión documental. <a href="https://app7.dge.gob.pe/maps/sala_zoonosis/">Sala de zoonosis del CDC Perú</a></li>
+      </ul>
+      <p>Las semanas sin información se conservan como «Sin dato». Este tablero no calcula probabilidades de infección ni predicciones clínicas.</p>
+    </details>
+  </main>
+  <footer class="wrap intel-footer"><a href="./index.html#inteligencia-territorial">Inteligencia territorial</a><a href="./privacidad.html">Privacidad y cookies</a></footer>
+</body>
+</html>

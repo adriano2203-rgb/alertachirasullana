@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 from zoneinfo import ZoneInfo
 from playwright.sync_api import expect, sync_playwright
+from browser import CHROMIUM
 
 BASE = (sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8766').rstrip('/')
 POINT = {'latitude': -4.91282, 'longitude': -80.66717, 'accuracy': 70}
@@ -52,7 +53,7 @@ def init(browser, *, gps=True, tiles=True):
 
 
 with sync_playwright() as playwright:
-    browser = playwright.chromium.launch(executable_path='/usr/bin/chromium')
+    browser = playwright.chromium.launch(executable_path=CHROMIUM)
     context,page = init(browser)
     page.goto(BASE+'/#territorio')
     canvas = page.locator('#territory-map')

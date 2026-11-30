@@ -1,6 +1,6 @@
 import {createChallenge,extractParams,verifySolution} from "npm:altcha-lib@2.10.0/v1";
 
-const SITE_ORIGIN = "https://alertachirasullana.netlify.app";
+const SITE_ORIGIN = Deno.env.get('CHIRA_SITE_ORIGIN') || 'https://alertachirasullana.pages.dev';
 const ACCOUNT_DOMAIN = "cuentas.alertachira.invalid";
 const USERNAME = /^[a-z0-9][a-z0-9_-]{2,23}$/;
 const encoder = new TextEncoder();
@@ -74,6 +74,9 @@ Deno.serve(async request => {
   if (request.method !== "POST") return reply(405, "method");
   if (!base || !serviceKey) return reply(503, "unavailable");
 
+  if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
+    return reply(415,"invalid");
+  }
   const data = await smallJson(request);
   try {
     const network = await fingerprint(request.headers.get("cf-connecting-ip") || "shared");
@@ -94,7 +97,8 @@ Deno.serve(async request => {
       return reply(400,"invalid");
     }
     const proof = data.proof;
-    if (proof?.algorithm !== "SHA-256" || !HASH.test(proof.challenge) || !HASH.test(proof.signature) ||
+    if (proof?.algorithm !== "SHA-256" || typeof proof.challenge !== "string" ||
+        typeof proof.signature !== "string" || !HASH.test(proof.challenge) || !HASH.test(proof.signature) ||
         !Number.isInteger(proof.number) || proof.number < 0 || proof.number > MAX_PROOF ||
         typeof proof.salt !== "string" || proof.salt.length > 260) return reply(400,"proof");
     const params = extractParams(proof);

@@ -1,0 +1,52 @@
+/* El tema sigue al sistema hasta que la persona elige otro en el selector. */
+:root { color-scheme:light dark; }
+:root[data-theme="light"] { color-scheme:light; }
+:root[data-theme="dark"] { color-scheme:dark; }
+
+.theme-switch { display:flex; align-items:center; flex-wrap:wrap; gap:5px 10px; font-size:.86rem; font-weight:700; }
+.theme-switch select { min-height:44px; padding:5px 8px; border:1px solid currentColor; border-radius:7px; color:inherit; background:transparent; font:inherit; font-size:1rem; }
+.theme-switch option { color:CanvasText; background:Canvas; }
+.theme-status:not(:empty) { display:block; margin-top:6px; font-size:.8rem; }
+.page-utility {
+  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;
+  gap:4px 16px; padding:4px clamp(16px,4vw,32px); border-bottom:1px solid light-dark(#dcded1,#43574c);
+  background:light-dark(#f5f3ea,#15211c); color:light-dark(#214b3d,#bedfcc);
+}
+.page-utility > a { display:inline-flex; align-items:center; min-height:44px; font-size:.88rem; font-weight:750; text-decoration:underline; text-underline-offset:.22em; }
+.theme-switch select:focus-visible,.page-utility > a:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+.sidebar .theme-switch { justify-content:space-between; }
+.sidebar .theme-switch select { background:#18362f; }
+:root.chira-shell[data-theme="dark"] {
+  --ink:#eff4eb;
+  --muted:#bed0c4;
+  --bg:#15211c;
+  --line:#43574c;
+  --white:#202e26;
+  --nav:#132c24;
+  --teal:#a6dcbf;
+  --teal-dark:#c3e9d3;
+  --mint:#263d2f;
+  --chira-deep:#a9dcc0;
+  --chira-paper:#202e26;
+}
+[data-theme="dark"] ::selection { color:#182821; background:#dce898; }
+[data-theme="dark"] .home-hero-actions .primary { background:#dce898; color:#25351c; border-color:#dce898; }
+[data-theme="dark"] .home-hero-actions .primary:active { background:#cdd987; }
+[data-theme="dark"] .topbar .header-care { background:#275545; border-color:#7da490; color:#f0f9f1; }
+[data-theme="dark"] .map-stage .leaflet-container { background:#253831; }
+[data-theme="dark"] .leaflet-popup-content-wrapper,
+[data-theme="dark"] .leaflet-popup-tip { background:#20342a; color:#edf6ee; }
+@media (hover:hover) and (pointer:fine) {
+  [data-theme="dark"] .home-hero-actions .primary:hover { background:#eef3ba; }
+}
+@media (forced-colors:active) {
+  .theme-switch select { border-color:ButtonText; }
+}
+
+/* La opción de contraste de lectura usa una paleta de alto contraste propia. */
+html.reading-page[data-reading-contrast] { color-scheme:light; }
+
+@media print {
+  :root:is([data-theme],[data-reading-contrast]) { color-scheme:light; }
+  .page-utility,[data-theme-control] { display:none; }
+}

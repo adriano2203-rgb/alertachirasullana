@@ -4,12 +4,13 @@ import sys
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 from playwright.sync_api import expect, sync_playwright
+from browser import CHROMIUM
 
 BASE = (sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8769').rstrip('/')
 CSP = re.search(r'Content-Security-Policy: ([^\n]+)',(Path(__file__).resolve().parents[1]/'_headers').read_text())[1]
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path='/usr/bin/chromium')
+    browser = pw.chromium.launch(executable_path=CHROMIUM)
     context = browser.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True)
     page = context.new_page()
     errors = []
@@ -20,7 +21,7 @@ with sync_playwright() as pw:
                headers={'content-type':'text/html','content-security-policy':CSP}))
     page.add_init_script("window.print=()=>{window.printRequested=true;}")
     page.goto(BASE+'/#inicio',wait_until='domcontentloaded')
-    page.get_by_role('link',name=re.compile('Guía del barrio Qué hacer')).click()
+    page.get_by_role('link',name=re.compile('Guía del barrio Pasos prácticos')).click()
     expect(page.get_by_role('heading',name='Cuida tu barrio')).to_be_visible()
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     expect(page.locator('#event-list')).to_contain_text('Sin jornadas próximas')
@@ -66,8 +67,11 @@ with sync_playwright() as pw:
         page.get_by_role('button',name='Descargar recordatorio').tap()
     assert 'RRULE:FREQ=WEEKLY' in calendar.value.path().read_text()
 
-    page.evaluate('navigator.serviceWorker.ready')
+    page.wait_for_function("async () => Boolean((await navigator.serviceWorker.ready).active)")
+    if not page.evaluate('Boolean(navigator.serviceWorker.controller)'):
+        page.reload(wait_until='domcontentloaded')
     page.wait_for_function('() => !!navigator.serviceWorker.controller')
+    expect(page.get_by_text('Audios disponibles sin conexión.')).to_be_visible()
     page.unroute(BASE+'/barrio.html*')
     context.set_offline(True)
     page.reload(wait_until='domcontentloaded')

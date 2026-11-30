@@ -334,4 +334,3 @@ window.addEventListener('chira-language-change', () => updateGuideLink(districtS
 window.addEventListener('pageshow', () => updateGuideLink(districtSelect.value));
 renderDistrict(initialDistrict());
 updateNetwork();
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});

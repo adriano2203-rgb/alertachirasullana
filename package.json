@@ -1,12 +1,17 @@
 {
   "name": "alerta-chira",
   "private": true,
-  "version": "4.17.1",
+  "version": "4.21.0",
   "description": "Alerta Chira: interfaz estática con módulo comunitario opcional",
   "scripts": {
     "skills:install": "npx skills@latest add emilkowalski/skills",
     "salud:avisos": "node scripts/generar-avisos.mjs",
-    "test:syntax": "node --check cuenta-sesion.js && node --check mi-plan.js && node --check mi-cuenta.js && node --check registro-reto-worker.js && node --check avisos-salud.js && node --check avisos-admin.js && node --check privacidad.js && node --check portada.js && node --check app.js && node --check cloud.js && node --check zonas.js && node --check zonas-datos.js && node --check turnstile.js && node --check sw.js && node --check colegios.js && node --check barrio.js && node --check barrio-datos.js && node --check lectura.js && node --check salud-facil.js && node --check salud.js && node --check salud-datos.js && node --check salud-semanas.js && node --check scripts/generar-avisos.mjs && node --check scripts/publicar.mjs",
+    "inteligencia:importar": "node scripts/importar-inteligencia.mjs",
+    "test:syntax": "node --check reporte-api.mjs && node --check reporte.mjs && node --check reporte-admin.mjs && node --check supabase/functions/chira-report/handler.mjs && node --check inteligencia.mjs && node --check inteligencia-modelo.mjs && node --check inteligencia-fuentes.mjs && node --check scripts/importar-inteligencia.mjs && node --check cuenta-sesion.js && node --check mi-plan.js && node --check mi-cuenta.js && node --check registro-reto-worker.js && node --check avisos-salud.js && node --check avisos-admin.js && node --check privacidad.js && node --check portada.js && node --check datos-locales.js && node --check respaldo-privado.js && node --check offline.js && node --check ecosistemas.js && node --check tema.js && node --check app.js && node --check cloud.js && node --check zonas.js && node --check zonas-datos.js && node --check turnstile.js && node --check sw.js && node --check colegios.js && node --check barrio.js && node --check barrio-datos.js && node --check lectura.js && node --check salud-facil.js && node --check salud.js && node --check salud-datos.js && node --check salud-semanas.js && node --check scripts/generar-avisos.mjs && node --check scripts/publicar.mjs",
     "build": "node scripts/publicar.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "jpeg-js": "0.4.4"
   }
 }

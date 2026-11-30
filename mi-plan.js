@@ -201,5 +201,5 @@
     setAccount(next) { account = next; void load(); },
     reload: load,
   });
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
 })();

@@ -1,3 +1,33 @@
+## 4.21.0 · Chira Report
+
+- Registro centralizado con código privado, descripción, distrito, tipo, ubicación aproximada opcional y evidencia fotográfica re-encodificada.
+- Bandeja de moderación con sugerencias de duplicado, control de estados, autorización institucional por distrito, MFA AAL2 y auditoría.
+- Estadísticas mensuales selladas por distrito y tipo con supresión de grupos pequeños. El piloto y la publicación permanecen desactivados por defecto.
+- La publicación se gestiona mediante GitHub y Cloudflare Pages. El manifiesto `release.json` identifica el commit compilado.
+
+## 4.20.0 · Chira Intelligence
+
+- Se añadió un tablero distrital con series oficiales de dengue y leptospirosis, comparaciones de cobertura, filtros y descarga CSV.
+- El pronóstico de Open-Meteo muestra hora de consulta y de modelo, con autorización, actualización periódica y caché temporal.
+- El entorno incorpora el escenario de exposición a inundaciones del plan municipal, documentos de SIGRID y observaciones históricas de SENAMHI.
+- El catálogo editorial se valida al importar y al compilar. Su documentación identifica las fuentes y el procedimiento de actualización.
+
+## 4.19.0 · Navegación hacia Alerta Chira 5.0
+
+- La portada prioriza la orientación ante síntomas y el acceso a atención. El directorio agrupa las herramientas en Ciudadanía, Inteligencia territorial, Participación comunitaria, Educación e Instituciones.
+- Las rutas anteriores conservan su dirección y muestran un enlace a su espacio. En Participación comunitaria, los accesos directos abren el formulario de reporte o llevan al selector de zonas.
+- El tema claro, oscuro o del sistema se guarda en el navegador y se aplica también en Salud fácil, la guía del barrio, el directorio, Mi plan, el portal y las páginas legales.
+- El menú móvil contiene el foco mientras está abierto y lo devuelve al botón al cerrar con Escape. Las rutas enfocan su encabezado y las transiciones breves respetan el movimiento reducido.
+- Se añadió una suite de regresión para la navegación, los anchos móviles, el tema y el contraste en los estados públicos.
+
+## 4.18.0 · Consolidación tecnológica
+
+- Los reportes y las actividades se guardan con relectura y bloqueo entre pestañas en navegadores con Web Locks. Los límites se comprueban antes de guardar y restaurar.
+- El seguimiento queda en memoria. Las copias de seguimiento, la ficha y los respaldos con datos privados usan AES-GCM y una contraseña. Se puede recuperar un historial de versiones anteriores de forma explícita.
+- La publicación genera un identificador de artefacto y un catálogo offline. Se descarga el audio de la guía visitada por demanda y la lógica del mapa se carga al entrar en Territorio.
+- El build valida el contenido público y usa una configuración de cabeceras. Los endpoints comprueban el tipo de solicitud y los datos antes de escribir.
+- Mejoró el contraste de las vistas interiores, el foco visible y las áreas táctiles. Se añadieron regresiones automatizadas de persistencia, cifrado, acceso offline, formularios y accesibilidad.
+
 ## 4.17.1 · Verificación en dos pasos
 
 - El portal retoma una configuración de autenticador pendiente y ofrece una clave copiable para configurarlo desde un mismo teléfono.

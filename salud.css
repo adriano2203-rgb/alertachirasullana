@@ -3,18 +3,18 @@
 .urgent-care, .health-section-head {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
 }
-.urgent-care { border-color: #edc5b8; background: #fff1eb; }
-.urgent-care h2 { color: #742f22; font-size: 22px; }
-.urgent-care p { margin-top: 6px; color: #6c433b; }
+.urgent-care { border-color: light-dark(#edc5b8,#43574c); background: light-dark(#fff1eb,#202e26); }
+.urgent-care h2 { color: light-dark(#742f22,#ffd2c3); font-size: 22px; }
+.urgent-care p { margin-top: 6px; color: light-dark(#6c433b,#ffd2c3); }
 .urgent-care .controls { margin: 0; }
-.button.urgent-call { background: #973d2f; border-color: #973d2f; }
-.today-panel { background: #edf6ed; border-color: #bbd8c6; border-radius: 15px; }
+.button.urgent-call { color:#fff; background: #973d2f; border-color: #973d2f; }
+.today-panel { background: light-dark(#edf6ed,#273d31); border-color: light-dark(#bbd8c6,#43574c); border-radius: 15px; }
 .today-panel > .controls { margin-top: 16px; }
 .health-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%,180px),1fr)); gap: 14px; }
 .directory-filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.6fr); }
 .health-field { display: grid; min-width: 0; gap: 5px; font-size: .875rem; font-weight: 700; }
 .health-field input, .health-field select {
-  color: var(--ink); background: white; border: 1px solid #8da99b; border-radius: 8px;
+  color: var(--ink); background: light-dark(white,#202e26); border: 1px solid #8da99b; border-radius: 8px;
   padding: 8px 10px; width: 100%; min-height: 44px; font: 1rem/1.4 system-ui,sans-serif;
 }
 .health-section-head > .health-field { width: min(100%, 245px); }
@@ -31,9 +31,9 @@
 .health-card .button { margin-top: 4px; }
 .health-card dl { display: grid; row-gap: 8px; margin: 10px 0 14px; }
 .health-card dt, .health-card dd { margin: 0; }
-.health-card dt { font-size: .875rem; color: #37594d; font-weight: 700; }
+.health-card dt { font-size: .875rem; color: light-dark(#37594d,#c3dccd); font-weight: 700; }
 .notice-list { display: grid; gap: 10px; list-style: none; margin: 12px 0 0; padding: 0; }
-.notice-meta { font-size: .875rem; color: #37594d; margin: 5px 0; }
+.notice-meta { font-size: .875rem; color: light-dark(#37594d,#c3dccd); margin: 5px 0; }
 .notice-summary { margin: 8px 0; }
 #latest-notice { margin-top: 12px; }
 .feed-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
@@ -44,9 +44,9 @@
   height: 116px; margin: 14px 0 4px; padding: 0; border-bottom: 1px solid #789b8b;
 }
 .weekly-bars i { display: block; height: var(--bar); align-self: end; background: #16705c; border-radius: 3px 3px 0 0; }
-.weekly-axis { display: flex; justify-content: space-between; color: #37594d; font-size: .875rem; }
+.weekly-axis { display: flex; justify-content: space-between; color: light-dark(#37594d,#c3dccd); font-size: .875rem; }
 .weekly-table-wrap { max-height: 360px; overflow: auto; padding-inline: 3px; }
-.weekly-table-wrap thead { background: white; position: sticky; top: 0; }
+.weekly-table-wrap thead { background: light-dark(white,#202e26); position: sticky; top: 0; }
 .offline-card-content { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; overflow-wrap: anywhere; }
 .offline-card-content ul { padding-left: 20px; }
 .offline-card-content li + li { margin-top: 7px; }

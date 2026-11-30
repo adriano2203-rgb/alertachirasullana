@@ -504,7 +504,7 @@ async function uploadFiles() {
       if (generation !== sessionGeneration) return;
       if (!session?.access_token) throw new Error('Vuelve a iniciar sesión.');
       const response = await fetch(`${baseUrl}/functions/v1/colegio-evidencia`,{
-        method:'POST',body:file,headers:{apikey:publicKey,Authorization:`Bearer ${session.access_token}`,
+        method:'POST',body:file,signal:AbortSignal.timeout(90000),headers:{apikey:publicKey,Authorization:`Bearer ${session.access_token}`,
           'Content-Type':'application/octet-stream','X-Evidence-Name':portableName(file.name),
           'X-Evidence-Size':String(file.size)},
       });
@@ -515,6 +515,7 @@ async function uploadFiles() {
           quota:'El colegio alcanzó su límite de 250 MB o 200 archivos.',
           forbidden:'Este colegio ya no tiene permiso para subir evidencias.',
           session:'Vuelve a iniciar sesión.',
+          invalid:'Revisa el nombre, el tamaño y el formato del archivo.',
         };
         throw new Error(reasons[code] || 'No se pudo guardar en la nube. Inténtalo de nuevo.');
       }

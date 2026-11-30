@@ -6,6 +6,7 @@ import sys
 from urllib.parse import parse_qs, urlparse
 
 from playwright.sync_api import expect, sync_playwright
+from browser import CHROMIUM
 
 BASE = (sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8792').rstrip('/')
 API = 'https://prueba.supabase.co'
@@ -130,7 +131,7 @@ def login(page,username):
 
 
 with sync_playwright() as pw:
-    browser=pw.chromium.launch(executable_path='/usr/bin/chromium')
+    browser=pw.chromium.launch(executable_path=CHROMIUM)
     guest=browser.new_page(viewport={'width':320,'height':740},accept_downloads=True,service_workers='block')
     guest.route(BASE+'/cloud-config.js',lambda route:route.fulfill(body='window.ALERTA_CHIRA_SUPABASE={personalAccountEnabled:false};',content_type='application/javascript'))
     guest.goto(BASE+'/index.html#inicio')

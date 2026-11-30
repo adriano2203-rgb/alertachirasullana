@@ -6,7 +6,7 @@ Para proponer un área, pulsa **Seleccionar zona** y toca el mapa, o elige **Usa
 
 La selección usa los límites censales de referencia de los ocho distritos. La cuadrícula corresponde al distrito que contiene su centro. El servidor guarda el identificador de la celda, la categoría y un indicio de una lista. En el mapa público se muestra la zona, el distrito, la categoría y la fecha de revisión. Las zonas indican reportes de condiciones ambientales. La vigilancia oficial se consulta en **Situación sanitaria**.
 
-## Activar en el proyecto de Supabase y Netlify
+## Activar en el proyecto de Supabase y Cloudflare Pages
 
 1. Instala [05-zonas-comunitarias.sql](supabase/05-zonas-comunitarias.sql) si las tablas de zonas todavía no existen. Requiere el módulo del portal que crea `colegio_es_admin()`. La instalación prepara el esquema con los envíos cerrados en la base de datos. Si vuelves a ejecutar esta migración, los envíos quedan cerrados.
 2. Completa el CAPTCHA del portal, incluida la comprobación del inicio de sesión en el sitio publicado. [Configuración de Turnstile](PORTAL_COLEGIOS.md#activar-el-captcha-para-colegios-y-administración)

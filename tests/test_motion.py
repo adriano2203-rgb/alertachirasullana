@@ -3,6 +3,7 @@ import sys
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from playwright.sync_api import expect, sync_playwright
+from browser import CHROMIUM
 
 BASE = sys.argv[1].rstrip('/') if len(sys.argv) > 1 else 'http://127.0.0.1:8765'
 NOW = datetime.now(ZoneInfo('America/Lima'))
@@ -49,8 +50,19 @@ def open_page(browser, *, width=1440, reduced='no-preference', mobile=False):
     return page
 
 
+def tool(page, hub, route, action='click'):
+    group=page.locator(f'[data-nav="{hub}"]')
+    link=page.locator(f'[data-view="{hub}"] a[href="#{route}"]')
+    if action=='keyboard':
+        group.press('Enter')
+        link.press('Enter')
+    else:
+        getattr(group,action)()
+        getattr(link,action)()
+
+
 with sync_playwright() as playwright:
-    browser = playwright.chromium.launch(executable_path='/usr/bin/chromium')
+    browser = playwright.chromium.launch(executable_path=CHROMIUM)
     desktop = open_page(browser)
     photo = desktop.locator('.home-photo img')
     assert photo.evaluate('img => img.decode().then(() => img.naturalWidth > 0)')
@@ -67,7 +79,7 @@ with sync_playwright() as playwright:
     desktop.wait_for_function("() => window.gsap.isTweening(document.querySelector('.home-photo img'))")
     assert not desktop.evaluate("window.gsap.isTweening(document.querySelector('.home-hero-heading'))")
 
-    desktop.locator('[data-nav="evaluacion"]').press('Enter')
+    tool(desktop,'ciudadania','evaluacion','keyboard')
     expect(desktop.locator('#eval-heading')).to_be_focused()
     assert animation_properties(marker) == []
     assert desktop.evaluate('routeAnimation === null')
@@ -80,14 +92,16 @@ with sync_playwright() as playwright:
     resources.wait_for_function("document.documentElement.classList.contains('lenis')")
     expect(resources.locator('#home-resources-title')).to_be_focused()
     resources.wait_for_function("!document.documentElement.classList.contains('lenis')")
-    assert resources.locator('#home-resources-title').evaluate("node => node.getBoundingClientRect().top < 140")
-    resources.locator('.home-resource').first.hover()
-    expect(resources.locator('.home-resource').first).to_have_attribute('data-spotlight','')
-    assert resources.locator('.home-resource-glow').first.evaluate("node => node.style.transform.startsWith('translate3d')")
-    resources.mouse.move(4,4)
-    assert not resources.locator('.home-resource').first.evaluate("node => node.hasAttribute('data-spotlight')")
+    assert resources.locator('#home-resources-title').evaluate("node => node.getBoundingClientRect().top < innerHeight * .65")
+    first_tool=resources.locator('.ecosystem-directory .ecosystem-tool').first
+    arrow=first_tool.locator('.ecosystem-arrow')
+    first_tool.hover()
+    resources.wait_for_function("getComputedStyle(document.querySelector('.ecosystem-arrow')).transform.includes('3, 0')")
+    assert arrow.evaluate("node => getComputedStyle(node).transitionProperty === 'transform'")
+    first_tool.click()
+    expect(resources.locator('#ciudadania-heading')).to_be_focused()
     resources.close()
-    print('PASS Lenis desplaza al título y se detiene al terminar. Foco de puntero en las tarjetas.')
+    print('PASS Lenis desplaza al título y se detiene al terminar. Respuesta al puntero en el directorio.')
 
     fever = desktop.locator('input[value="fiebre"]')
     eyes = desktop.locator('input[value="ocular"]')
@@ -125,7 +139,7 @@ with sync_playwright() as playwright:
     desktop.keyboard.press('Escape')
     consultation.wait_for(state='hidden')
 
-    desktop.locator('[data-nav="territorio"]').click()
+    tool(desktop,'inteligencia-territorial','territorio','click')
     dialog = desktop.locator('#report-dialog')
     desktop.locator('#open-report').click()
     assert 'transform' in animation_properties(dialog)
@@ -153,7 +167,7 @@ with sync_playwright() as playwright:
     assert drawer.evaluate('node => node.inert')
     mobile.evaluate("document.querySelector('#mobile-menu').dispatchEvent(new MouseEvent('click', {detail: 1}))")
     expect(close).to_be_focused()
-    mobile.locator('[data-nav="evaluacion"]').tap()
+    tool(mobile,'ciudadania','evaluacion','tap')
     expect(mobile.locator('#eval-heading')).to_be_focused()
     assert mobile.evaluate('document.documentElement.scrollWidth <= innerWidth')
     print('PASS menú táctil a 320 px, cierre y reapertura rápida, foco y ancho de pantalla')
@@ -164,12 +178,12 @@ with sync_playwright() as playwright:
     reduced.locator('[data-home-jump]').click()
     expect(reduced.locator('#home-resources-title')).to_be_focused()
     assert reduced.locator('html').evaluate("node => !node.classList.contains('lenis')")
-    assert reduced.locator('#home-resources-title').evaluate("node => node.getBoundingClientRect().top < 140")
+    assert reduced.locator('#home-resources-title').evaluate("node => node.getBoundingClientRect().top < innerHeight * .65")
     assert reduced.evaluate('document.documentElement.scrollWidth === visualViewport.width')
     reduced.locator('#mobile-menu').tap()
     expect(reduced.locator('#close-menu')).to_be_focused()
     assert animation_properties(reduced.locator('#sidebar')) == []
-    reduced.locator('[data-nav="evaluacion"]').tap()
+    tool(reduced,'ciudadania','evaluacion','tap')
     reduced.locator('input[value="fiebre"]').check()
     reduced.locator('#evaluate-button').tap()
     expect(reduced.locator('.result-bar.dengue strong')).to_contain_text('%')
@@ -195,16 +209,16 @@ with sync_playwright() as playwright:
     expect(pending.locator('#weather-temp')).to_be_visible()
     assert len(forecasts)==1
     forecasts.pop().fulfill(json=WEATHER)
-    pending.locator('[data-nav="seguimiento"]').click()
+    tool(pending,'ciudadania','seguimiento','click')
     expect(pending.locator('#follow-heading')).to_be_focused()
     assert pending.evaluate("routeAnimation?.effect.target.dataset.view === 'seguimiento'")
-    pending.locator('[data-nav="clima"]').click()
+    tool(pending,'inteligencia-territorial','clima','click')
     expect(pending.locator('#weather-heading')).to_be_focused()
     assert animation_properties(pending.locator('[data-view="seguimiento"]')) == []
     assert pending.locator('.view.active').count() == 1
     tiles = []
     pending.route('https://tile.openstreetmap.org/**', lambda route: tiles.append(route))
-    pending.locator('[data-nav="territorio"]').click()
+    tool(pending,'inteligencia-territorial','territorio','click')
     expect(pending.locator('#map-loading')).to_be_visible()
     expect(pending.locator('#territory-map')).to_have_attribute('aria-busy','true')
     expect(pending.locator('#google-map-link')).to_be_visible()

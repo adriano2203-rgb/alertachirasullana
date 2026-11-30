@@ -5,6 +5,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
+from browser import CHROMIUM
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = (sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8782').rstrip('/')
@@ -13,7 +14,7 @@ TILE = (ROOT / 'icon-192.png').read_bytes()
 
 
 with sync_playwright() as automation:
-    browser = automation.chromium.launch(executable_path='/usr/bin/chromium')
+    browser = automation.chromium.launch(executable_path=CHROMIUM)
     context = browser.new_context(viewport={'width': 320, 'height': 820}, service_workers='block')
     requests = []
     errors = []
@@ -53,7 +54,7 @@ with sync_playwright() as automation:
     expect(panel.get_by_role('checkbox', name=re.compile('OpenStreetMap'))).not_to_be_checked()
     panel.get_by_role('checkbox', name=re.compile('Open-Meteo')).check()
     panel.get_by_role('button', name='Guardar preferencias').click()
-    expect(panel.get_by_role('status')).to_contain_text('Preferencias guardadas')
+    expect(panel.locator('[data-privacy-feedback]')).to_contain_text('Preferencias guardadas')
     expect(page.locator('#refresh-weather')).to_be_enabled()
     page.wait_for_function("() => performance.getEntriesByType('resource').some(entry => entry.name.includes('api.open-meteo.com'))")
     assert 'api.open-meteo.com' in requests and 'tile.openstreetmap.org' not in requests
