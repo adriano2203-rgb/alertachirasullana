@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 from browser import CHROMIUM
 ROOT=Path(__file__).resolve().parents[1]
 HTML=re.sub(r'<script\b[^>]*src="[^"]+"[^>]*></script>','',(ROOT/'index.html').read_text(encoding='utf8'))
-CSS=(ROOT/'styles.css').read_text(encoding='utf8')
+CSS='\n'.join((ROOT/name).read_text(encoding='utf8') for name in ('styles.css','tema.css','producto.css'))
 JS=[(ROOT/n).read_text(encoding='utf8') for n in ('cloud-config.js','turnstile.js','cloud.js','datos-locales.js','respaldo-privado.js','ecosistemas.js','app.js')]
 RESULTS=[];ERRORS=[]
 def result(name,ok,detail=''):

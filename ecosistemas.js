@@ -136,7 +136,15 @@
         item.append(link(tool));
         list.append(item);
       }
-      section.append(header,list);
+      if(group.id==='educacion'){
+        const layout=textElement('div',undefined,'education-workspace');
+        const practice=textElement('div',undefined,'education-practice');
+        practice.id='education-practice';
+        layout.append(list,practice);
+        section.append(header,layout);
+      }else{
+        section.append(header,list);
+      }
       views.append(section);
     }
     for(const [route,parent] of Object.entries(parents)){
@@ -149,5 +157,9 @@
     }
   }
 
-  window.AlertaChiraEcosistemas=Object.freeze({titles,parents,render});
+  const catalogue=[
+    ...groups.flatMap(group=>group.tools.map(([title,description,href])=>({title,description,href,group:group.title}))),
+    {title:'Atención urgente',description:'Emergencias, signos de alarma y SAMU 106',href:'./salud-facil.html#atencion-ahora',group:'Ciudadanía'},
+  ];
+  window.AlertaChiraEcosistemas=Object.freeze({titles,parents,render,catalogue});
 })();

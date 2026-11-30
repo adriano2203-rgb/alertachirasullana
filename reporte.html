@@ -15,8 +15,11 @@
   <script defer src="./turnstile.js"></script>
   <script type="module" src="./reporte.mjs"></script>
   <script defer src="./offline.js"></script>
+  <script defer src="./ecosistemas.js"></script>
+  <link rel="stylesheet" href="./producto.css">
+  <script type="module" src="./producto.mjs"></script>
 </head>
-<body class="report-page">
+<body class="report-page product-page">
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <header class="masthead">
     <div class="wrap header-inner">
@@ -30,10 +33,16 @@
       <p>Registra un problema ambiental y consulta su avance con un código privado.</p>
     </header>
     <p id="report-availability" class="report-note" role="status">El registro centralizado está desactivado. Puedes guardar observaciones en este dispositivo.</p>
-    <p id="report-local"><a href="./index.html#territorio?accion=reporte">Guardar una observación local</a></p>
+    <section id="report-local" class="report-local-panel" aria-labelledby="report-local-title">
+      <h2 id="report-local-title">Observaciones en este dispositivo</h2>
+      <p>Elige el distrito, indica el tipo de problema y marca una zona si tienes una referencia.</p>
+      <a class="button" href="./index.html#territorio?accion=reporte">Guardar una observación local</a>
+      <a class="report-map-link" href="./index.html#territorio">Explorar el mapa</a>
+    </section>
     <div id="report-active" hidden>
       <nav class="report-links" aria-label="Acciones de Chira Report"><a href="#registrar">Registrar incidencia</a><a href="#seguir">Consultar código</a></nav>
 
+      <div class="report-workspace">
       <section id="registrar" class="report-section" aria-labelledby="report-submit-title">
         <h2 id="report-submit-title">Registrar una incidencia</h2>
         <p>Describe el problema ambiental. Mantén fuera nombres, teléfonos, domicilios y datos de salud.</p>
@@ -82,6 +91,7 @@
         </form>
         <div id="report-timeline"></div>
       </section>
+      </div>
     </div>
 
     <section id="report-statistics" class="report-section" aria-labelledby="report-statistics-title" hidden>

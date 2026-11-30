@@ -18,8 +18,11 @@
   <script defer src="./salud-semanas.js"></script>
   <script type="module" src="./inteligencia.mjs"></script>
   <script defer src="./offline.js"></script>
+  <script defer src="./ecosistemas.js"></script>
+  <link rel="stylesheet" href="./producto.css">
+  <script type="module" src="./producto.mjs"></script>
 </head>
-<body class="intel">
+<body class="intel product-page">
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <header class="masthead">
     <div class="wrap header-inner">
@@ -52,6 +55,8 @@
         <label for="epi-from">Desde la SE<select id="epi-from"></select></label>
         <label for="epi-to">Hasta la SE<select id="epi-to"></select></label>
       </div>
+      <div class="analysis-grid">
+        <div class="analysis-plot">
       <p id="epi-definition" class="intel-muted"></p>
       <p id="epi-source" class="intel-source"></p>
       <p id="epi-summary" class="intel-callout" role="status">Preparando las series oficiales…</p>
@@ -61,10 +66,14 @@
         <div id="epi-table"></div>
       </details>
 
-      <h3>Comparación entre distritos</h3>
+        </div>
+        <aside class="analysis-ranking" aria-labelledby="analysis-compare">
+      <h3 id="analysis-compare">Comparación entre distritos</h3>
       <p id="epi-compare-note" class="intel-muted"></p>
       <div id="epi-comparison"></div>
       <p class="intel-muted">Los recuentos dependen del tamaño de la población y de la notificación. Consulta la cobertura antes de comparar.</p>
+        </aside>
+      </div>
     </section>
 
     <section id="meteorologia" class="intel-section" aria-labelledby="weather-heading">

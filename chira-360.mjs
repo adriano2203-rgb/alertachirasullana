@@ -1,8 +1,10 @@
 import {districts,districtNames,diseases,measurements,stationMetrics,defaultEpidemiology,isoDay} from './inteligencia-modelo.mjs';
 import {createDistrictWeather,forecastDocs,readEditorial} from './inteligencia-fuentes.mjs';
 import {addOptions,countLabel,dateLabel,drawPlot,element,lima,metric,sourceLink} from './inteligencia-ui.mjs';
-import {censusSource,districtFrom,districtPreference,districtSeries,latestCut,locateDistrict,mapPaths,
-  mapSource,profileURL,validateTerritory} from './chira-360-modelo.mjs';
+import {censusSource,districtFrom,districtPreference,districtSeries,latestCut,locateDistrict,
+  profileURL} from './chira-360-modelo.mjs';
+
+import {mapPaths,mapSource,territoryData} from './cartografia.mjs';
 
 const get=id=>document.getElementById(id);
 const district=get('profile-district');
@@ -321,9 +323,7 @@ function choose(code,{persist=false,navigate=false}={}){
 
 async function readTerritory(){
   try {
-    const response=await fetch('./assets/territorio/sullana.json',{signal:AbortSignal.timeout(8000)});
-    if(!response.ok)throw new Error('Cartografía no disponible.');
-    territory=validateTerritory(await response.json());
+    territory=await territoryData();
     const paths=mapPaths(territory.districts);
     map.replaceChildren(...paths.map(([code,data])=>{
       const path=document.createElementNS(ns,'path');

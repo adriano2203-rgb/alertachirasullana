@@ -1,3 +1,12 @@
+## 4.22.1 · Rediseño de producto
+
+- Inicio reúne atención urgente, orientación, clima, mapa distrital y avisos. La cartografía, las publicaciones y los pronósticos indican su procedencia y disponibilidad.
+- Navegación de escritorio contraíble, accesos táctiles y búsqueda global por herramientas con teclado.
+- Chira Intelligence muestra el gráfico junto a la comparación distrital. Territorio integra el lienzo cartográfico con búsqueda y capas. Chira Report, Chira 360, Situación sanitaria, Educación e Instituciones tienen composiciones según su tarea.
+- Se retiraron de la publicación la foto de entrada y las cargas de GSAP y Lenis para esa portada. Siguen disponibles el movimiento reducido y los temas claro y oscuro.
+- El service worker usa la versión del paquete y la huella del artefacto. Se conservaron las rutas, los permisos de proveedores, los controles de cuenta y el estado desactivado de la comunidad.
+- Se incorporaron pruebas de búsqueda, foco, capas, anchos extremos y navegación. Se comparó el resultado con capturas de la versión 4.22.0.
+
 ## 4.22.0 · Chira 360
 
 - Se añadieron perfiles para los ocho distritos de Sullana, con enlaces directos por UBIGEO, selector persistente y acceso desde Inteligencia territorial y Chira Intelligence.

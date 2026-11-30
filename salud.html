@@ -21,8 +21,11 @@
   <script defer src="./salud-semanas.js?v=4.6.0"></script>
   <script defer src="./salud.js?v=4.13.0"></script>
   <script defer src="./offline.js"></script>
+  <script defer src="./ecosistemas.js"></script>
+  <link rel="stylesheet" href="./producto.css">
+  <script type="module" src="./producto.mjs"></script>
 </head>
-<body class="public-health">
+<body class="public-health product-page">
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <header class="masthead">
     <div class="wrap header-inner">
@@ -143,6 +146,7 @@
         <h2 id="situation-title">Situación sanitaria</h2>
         <p id="situation-district"></p>
       </div>
+      <div class="situation-workspace">
       <div class="panel weekly-panel">
         <h3>Evolución por semanas</h3>
         <div class="health-filters">
@@ -163,6 +167,7 @@
           <li><a href="https://app7.dge.gob.pe/maps/sala_zoonosis/" target="_blank" rel="noopener noreferrer">Leptospirosis · Sala de zoonosis del CDC Perú</a></li>
           <li><a href="https://www.gob.pe/institucion/regionpiura-dsrslcc/colecciones/4765-salas-situacionales-dsrslcc" target="_blank" rel="noopener noreferrer">Boletines de la Subregión de Salud Luciano Castillo Colonna</a></li>
         </ul>
+      </div>
       </div>
       <details class="panel archived-snapshot">
         <summary>Ver un corte histórico por distrito</summary>

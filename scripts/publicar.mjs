@@ -18,13 +18,13 @@ const files = [
   "inteligencia-fuentes.mjs", "inteligencia-ui.mjs", "inteligencia-publica.json",
   "chira-360.html", "chira-360.css", "chira-360.mjs", "chira-360-modelo.mjs",
   "lectura.css", "lectura.js", "manifest.json", "mi-cuenta.js", "mi-plan.css",
-  "mi-plan.html", "mi-plan.js", "privacidad.css", "privacidad.html", "privacidad.js", "portada.js",
+  "mi-plan.html", "mi-plan.js", "privacidad.css", "privacidad.html", "privacidad.js", "producto.mjs", "producto.css", "cartografia.mjs",
   "salud-datos.js", "salud-facil-en.html", "salud-facil-pt.html", "salud-facil.css", "salud-facil.html",
   "salud-facil.js", "salud-semanas.js", "salud.css", "salud.html", "salud.js",
   "styles.css", "sw.js", "terminos.html", "turnstile.js", "zonas-datos.js",
   "zonas.css", "zonas.js",
-  "registro-reto-worker.js", "assets", "avisos", "vendor/leaflet", "vendor/altcha/index.js", "vendor/altcha/helpers.js", "vendor/altcha/LICENSE",
-  "vendor/gsap/gsap.min.js", "vendor/lenis/lenis.mjs", "vendor/lenis/lenis.css", "vendor/lenis/LICENSE",
+  "registro-reto-worker.js", "avisos", "vendor/leaflet",
+  "assets/barrio/", "assets/fonts/", "assets/salud-facil/", "assets/territorio/", "assets/zonas/", "vendor/altcha/index.js", "vendor/altcha/helpers.js", "vendor/altcha/LICENSE",
   "vendor/supabase/supabase.js", "vendor/supabase/LICENSE",
 ];
 
@@ -60,7 +60,7 @@ async function inventory(path) {
   catalog.set(path,bytes);
 }
 
-for (const path of files) await inventory(['assets','avisos','vendor/leaflet'].includes(path)?path+'/':path);
+for (const path of files) await inventory(['avisos','vendor/leaflet'].includes(path)?path+'/':path);
 function verifySources(path, globalName, collections) {
   const context = {window:{}};
   runInNewContext(catalog.get(path).toString(),context,{timeout:1000});
