@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 from playwright.sync_api import expect, sync_playwright
-from browser import CHROMIUM
+from browser import CHROMIUM, go_offline, go_online
 
 BASE = (sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8771').rstrip('/')
 CSP = re.search(r'Content-Security-Policy: ([^\n]+)',(Path(__file__).resolve().parents[1]/'_headers').read_text())[1]
@@ -133,8 +133,10 @@ with sync_playwright() as p:
     page.wait_for_function('() => !!navigator.serviceWorker.controller')
     page.unroute(BASE+'/',enforce_csp)
     page.unroute(BASE+'/salud.html*',enforce_csp)
-    context.set_offline(True)
-    page.reload()
+    go_offline(context,page)
+    response=page.reload()
+    assert response.from_service_worker
+    assert page.evaluate("fetch('./probe-offline').then(() => false, () => true)")
     expect(page.locator('#health-offline')).to_be_visible()
     expect(page.locator('.health-card')).to_contain_text('Centro de Salud Lancones')
     expect(page.locator('#health-card-content')).to_contain_text('Centro de Salud Lancones')
@@ -143,7 +145,7 @@ with sync_playwright() as p:
     card_text=offline_card.value.path().read_text()
     assert '<a href="tel:106">' in card_text and 'Centro de Salud Lancones' in card_text
     assert 'Centro de Salud Bellavista' not in card_text and '<script' not in card_text
-    context.set_offline(False)
+    go_online(context,page)
 
     page.goto(BASE+'/#seguimiento')
     expect(page.locator('#care-plan-title')).to_be_visible()

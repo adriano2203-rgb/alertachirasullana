@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 from playwright.sync_api import expect, sync_playwright
-from browser import CHROMIUM
+from browser import CHROMIUM, go_offline
 
 BASE = (sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8769').rstrip('/')
 CSP = re.search(r'Content-Security-Policy: ([^\n]+)',(Path(__file__).resolve().parents[1]/'_headers').read_text())[1]
@@ -73,8 +73,10 @@ with sync_playwright() as pw:
     page.wait_for_function('() => !!navigator.serviceWorker.controller')
     expect(page.get_by_text('Audios disponibles sin conexión.')).to_be_visible()
     page.unroute(BASE+'/barrio.html*')
-    context.set_offline(True)
-    page.reload(wait_until='domcontentloaded')
+    go_offline(context,page)
+    response=page.reload(wait_until='domcontentloaded')
+    assert response.from_service_worker
+    assert page.evaluate("fetch('./probe-offline').then(() => false, () => true)")
     expect(page.locator('#barrio-network')).to_be_visible()
     expect(page.locator('#barrio-district')).to_have_value('200601')
     expect(page.locator('#ficha-aniego audio')).to_be_visible()
