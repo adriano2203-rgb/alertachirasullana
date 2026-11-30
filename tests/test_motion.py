@@ -55,6 +55,7 @@ def tool(page, hub, route, action='click'):
     link=page.locator(f'[data-view="{hub}"] a[href="#{route}"]')
     if action=='keyboard':
         group.press('Enter')
+        expect(link).to_be_visible()
         link.press('Enter')
     else:
         getattr(group,action)()
