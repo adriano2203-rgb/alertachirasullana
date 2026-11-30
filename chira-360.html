@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#153a32">
+  <script src="./tema.js"></script>
+  <meta name="description" content="Explora los ocho distritos de Sullana. Consulta clima, vigilancia sanitaria, establecimientos de salud y acciones de prevención.">
+  <title>Chira 360 · Alerta Chira</title>
+  <link rel="icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./assets/fonts/fonts.css">
+  <link rel="stylesheet" href="./barrio.css">
+  <link rel="stylesheet" href="./privacidad.css">
+  <link rel="stylesheet" href="./avisos-salud.css">
+  <link rel="stylesheet" href="./inteligencia.css">
+  <link rel="stylesheet" href="./chira-360.css">
+  <link rel="stylesheet" href="./tema.css">
+  <script defer src="./cloud-config.js"></script>
+  <script defer src="./turnstile.js"></script>
+  <script defer src="./cloud.js"></script>
+  <script defer src="./privacidad.js"></script>
+  <script defer src="./avisos-salud.js"></script>
+  <script defer src="./salud-datos.js"></script>
+  <script defer src="./salud-semanas.js"></script>
+  <script defer src="./barrio-datos.js"></script>
+  <script defer src="./offline.js"></script>
+  <script type="module" src="./chira-360.mjs"></script>
+</head>
+<body class="intel profile">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="masthead">
+    <div class="wrap header-inner">
+      <a class="brand" href="./index.html#inicio"><img src="./icon-192.png" width="36" height="36" alt=""><span>Alerta Chira</span></a>
+    </div>
+  </header>
+  <main class="wrap" id="contenido" tabindex="-1">
+    <noscript><p>Activa JavaScript para consultar las fichas. El <a href="./salud.html#lugares">directorio de salud</a> contiene los contactos.</p></noscript>
+    <div class="profile-toolbar">
+      <label for="profile-district">Distrito<select id="profile-district" disabled><option>Selecciona un distrito</option></select></label>
+      <div class="profile-actions">
+        <button class="button secondary" id="profile-location" type="button" disabled aria-describedby="location-help">Usar mi ubicación</button>
+        <button class="button secondary" id="profile-share" type="button" disabled>Compartir perfil</button>
+      </div>
+    </div>
+    <p class="intel-muted profile-location-help" id="location-help">Si das permiso, tu ubicación se usa en este dispositivo para sugerir el distrito.</p>
+    <p class="profile-feedback" id="profile-feedback" role="status"></p>
+    <div id="profile-copy" hidden>
+      <label for="profile-url">Enlace directo al distrito<input id="profile-url" readonly></label>
+    </div>
+
+    <div class="profile-hero">
+      <header class="profile-intro">
+        <p class="intel-kind">Chira 360 · Provincia de Sullana, Piura</p>
+        <h1 id="profile-name">Perfiles distritales</h1>
+        <p class="profile-deck">Consulta qué información sanitaria y ambiental está disponible para tu distrito.</p>
+        <div id="profile-facts"><p class="intel-muted">Cargando información general…</p></div>
+        <a class="button profile-care" id="profile-care" href="#atencion">Buscar atención en el distrito</a>
+      </header>
+      <figure id="mapa" class="profile-map">
+        <figcaption><strong>Mapa distrital</strong><span>Provincia de Sullana</span></figcaption>
+        <svg viewBox="0 0 560 400" id="profile-map" aria-hidden="true" hidden></svg>
+        <p id="profile-map-source">Cargando límites distritales…</p>
+        <a id="profile-map-link" href="./index.html#territorio">Abrir mapa interactivo</a>
+      </figure>
+    </div>
+
+    <nav class="profile-jump" aria-label="Secciones del perfil">
+      <a href="#clima">Clima</a><a href="#vigilancia">Vigilancia</a><a href="#atencion">Atención</a>
+      <a href="#avisos">Avisos</a><a href="#campanas">Campañas</a><a href="#observaciones">Observaciones</a>
+      <a href="#prevencion">Prevención</a>
+    </nav>
+
+    <section class="intel-section profile-panel" id="clima" aria-labelledby="weather-heading">
+      <header class="intel-section-head">
+        <div><p class="intel-kind">Estimación meteorológica</p><h2 id="weather-heading">Clima actual y pronóstico</h2></div>
+        <button class="button secondary" id="profile-weather-retry" type="button" hidden>Actualizar pronóstico</button>
+      </header>
+      <p id="profile-weather-status" role="status" tabindex="-1">Comprobando preferencias meteorológicas…</p>
+      <div id="profile-weather-consent" data-privacy-enable="weather" data-privacy-focus="profile-weather-status" hidden>
+        <button class="button secondary" type="button" data-enable="Activar clima externo" data-enabled="Clima externo activado">Activar clima externo</button>
+        <p class="intel-muted">Open-Meteo recibe el punto de referencia del distrito.</p>
+      </div>
+      <div id="profile-weather"></div>
+    </section>
+
+    <section class="intel-section profile-panel" id="vigilancia" aria-labelledby="surveillance-heading">
+      <header class="intel-section-head">
+        <div><p class="intel-kind">Datos oficiales</p><h2 id="surveillance-heading">Vigilancia epidemiológica</h2></div>
+        <a class="profile-link" id="profile-intel-link" href="./inteligencia.html#vigilancia">Comparar distritos</a>
+      </header>
+      <div id="profile-cuts" class="profile-cuts"></div>
+      <h3>Evolución histórica</h3>
+      <label for="profile-series">Serie y año<select id="profile-series" disabled></select></label>
+      <p class="intel-muted" id="profile-series-definition"></p>
+      <div id="profile-history"></div>
+      <div id="profile-stations"></div>
+      <p class="intel-muted" id="profile-editorial-status" role="status"></p>
+    </section>
+
+    <div class="profile-services">
+      <section class="intel-section profile-panel" id="atencion" aria-labelledby="care-heading">
+        <header class="intel-section-head"><h2 id="care-heading">Establecimientos de salud</h2></header>
+        <div id="profile-places"></div>
+        <a class="profile-link" id="profile-directory" href="./salud.html#lugares">Abrir directorio sanitario</a>
+      </section>
+      <section class="intel-section profile-panel" id="avisos" aria-labelledby="notices-heading">
+        <header class="intel-section-head"><h2 id="notices-heading">Avisos oficiales</h2></header>
+        <div id="profile-live-notices">
+          <p role="status">Comprobando avisos vigentes…</p>
+          <div data-avisos-list class="notice-live-list"></div>
+          <button class="button secondary" type="button" data-avisos-retry hidden>Volver a consultar avisos</button>
+        </div>
+        <div id="profile-notices"></div>
+      </section>
+      <section class="intel-section profile-panel" id="campanas" aria-labelledby="campaigns-heading">
+        <header class="intel-section-head"><h2 id="campaigns-heading">Campañas preventivas</h2></header>
+        <div id="profile-campaigns"></div>
+        <a class="profile-link" id="profile-agenda" href="./barrio.html#agenda">Consultar agenda y canales oficiales</a>
+      </section>
+      <section class="intel-section profile-panel" id="observaciones" aria-labelledby="observations-heading">
+        <header class="intel-section-head">
+          <div><p class="intel-kind">Participación comunitaria</p><h2 id="observations-heading">Observaciones ambientales</h2></div>
+        </header>
+        <p id="profile-observations-status" role="status">Comprobando disponibilidad…</p>
+        <div id="profile-observations"></div>
+        <button class="button secondary" id="profile-observations-retry" type="button" hidden>Volver a consultar observaciones</button>
+        <a class="profile-link" href="./reporte.html">Registrar o seguir una incidencia</a>
+      </section>
+    </div>
+
+    <section class="intel-section profile-panel" id="prevencion" aria-labelledby="prevention-heading">
+      <header class="intel-section-head"><h2 id="prevention-heading">Qué puedes hacer</h2></header>
+      <p id="profile-context"></p>
+      <div id="profile-guides" class="profile-guides"></div>
+    </section>
+  </main>
+  <footer class="wrap intel-footer">
+    <a href="./index.html#inteligencia-territorial">Inteligencia territorial</a><a href="./privacidad.html">Privacidad y cookies</a>
+  </footer>
+</body>
+</html>

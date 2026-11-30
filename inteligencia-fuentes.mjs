@@ -93,3 +93,57 @@ export function createForecastCache(storage,now=Date.now) {
     },
   };
 }
+
+export function createDistrictWeather({currentDistrict,storage,render}) {
+  const cache=createForecastCache(storage);
+  const canFetch=()=>window.AlertaChiraPrivacy?.allows('weather')===true;
+  let current;
+  let lastAttempt=0;
+  function show(status,entry=null,busy=false) {
+    render({allowed:canFetch(),status,entry,busy});
+  }
+
+  async function update({force=false}={}) {
+    current?.abort();
+    current=null;
+    if(!canFetch()){
+      cache.clear();
+      show('El servicio meteorológico externo está desactivado.');
+      return;
+    }
+    const id=currentDistrict();
+    const saved=cache.get(id);
+    const ready='Pronóstico disponible para '+districts.find(([district])=>district===id)?.[1]+'.';
+    if(!navigator.onLine){
+      show(saved?'Sin conexión. Mostrando la última consulta guardada.':'Sin conexión y sin una consulta reciente para este distrito.',saved);
+      return;
+    }
+    if(!force&&saved?.fresh){show(ready,saved);return;}
+    const request=new AbortController();
+    current=request;
+    lastAttempt=Date.now();
+    show(saved?'Actualizando el pronóstico; la última consulta sigue visible.':'Cargando el pronóstico…',saved,true);
+    try{
+      const data=await readForecast(id,{signal:request.signal});
+      if(request.signal.aborted)return;
+      cache.set(id,data);
+      show(ready,cache.get(id));
+    }catch{
+      if(!request.signal.aborted)show(saved?'No se pudo actualizar. Mostrando la última consulta guardada.':
+        'No se pudo consultar el pronóstico. Puedes volver a intentarlo.',saved);
+    }finally{
+      if(current===request)current=null;
+    }
+  }
+
+  function refreshVisible(){
+    if(!document.hidden && navigator.onLine && canFetch() && !current &&
+        Date.now()-lastAttempt>=weatherTTL && !cache.get(currentDistrict())?.fresh)void update();
+  }
+  window.addEventListener('chira-privacy-change',()=>void update());
+  window.addEventListener('online',()=>void update({force:true}));
+  window.addEventListener('offline',()=>void update());
+  document.addEventListener('visibilitychange',refreshVisible);
+  setInterval(refreshVisible,60000);
+  return {update};
+}

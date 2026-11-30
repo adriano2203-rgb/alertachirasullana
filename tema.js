@@ -42,6 +42,7 @@
         'mi-plan':['ciudadania','Ciudadanía'],
         salud:['inteligencia-territorial','Inteligencia territorial'],
         inteligencia:['inteligencia-territorial','Inteligencia territorial'],
+        'chira-360':['inteligencia-territorial','Inteligencia territorial'],
         barrio:['participacion-comunitaria','Participación comunitaria'],
         colegios:['instituciones','Instituciones'],
         privacidad:['instituciones','Instituciones'],

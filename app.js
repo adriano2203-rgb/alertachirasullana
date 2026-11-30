@@ -109,8 +109,10 @@ function appendWithinLimit(key, rows, record) {
   return null;
 }
 function isUUID(s){return typeof s==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(s);}
+const requestedDistrict = new URLSearchParams(location.search).get('distrito');
 const savedDistrict = load('district','Sullana');
-let district = Object.hasOwn(cities,savedDistrict) ? savedDistrict : 'Sullana';
+let district = Object.hasOwn(cities,requestedDistrict) ? requestedDistrict :
+  Object.hasOwn(cities,savedDistrict) ? savedDistrict : 'Sullana';
 let reports = readRows('reports',validReport);
 let carePlan = normalizeCarePlan(load('care-plan',null));
 let consultation = null;

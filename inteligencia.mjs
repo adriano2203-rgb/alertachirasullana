@@ -1,105 +1,14 @@
 import {districts,districtNames,diseases,measurements,defaultEpidemiology,summarize,
   epidemiologyCSV,stationMetrics,floodLevels,floodCSV} from './inteligencia-modelo.mjs';
-import {createForecastCache,readEditorial,readForecast,weatherTTL} from './inteligencia-fuentes.mjs';
+import {createDistrictWeather,readEditorial} from './inteligencia-fuentes.mjs';
+import {element,addOptions,sourceLink,cellSource,buildTable,drawPlot,dateLabel,countLabel,metric,lima} from './inteligencia-ui.mjs';
 
 const get=id=>document.getElementById(id);
-const number=new Intl.NumberFormat('es-PE',{maximumFractionDigits:1});
-const date=new Intl.DateTimeFormat('es-PE',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
-const lima=new Intl.DateTimeFormat('es-PE',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Lima'});
-const dateLabel=day=>date.format(new Date(day+'T12:00:00Z'));
-const countLabel=count=>count===null?'Sin dato':number.format(count);
-const metric=(value,unit)=>value===null?'Sin dato':number.format(value)+' '+unit;
-const privacy=()=>window.AlertaChiraPrivacy?.allows('weather')===true;
-
-function element(tag,content,props={}) {
-  const node=document.createElement(tag);
-  Object.assign(node,props);
-  if(content!==undefined)node.textContent=content;
-  return node;
-}
-
-function addOptions(select,list) {
-  select.replaceChildren(...list.map(([value,name])=>element('option',name,{value:String(value)})));
-}
-
-function sourceLink(source) {
-  return element('a',source.name,{href:source.url});
-}
-
-function cellSource(row,series) {
-  const source=row.source||series.source;
-  const span=element('span');
-  span.append(sourceLink(source));
-  if(source.published)span.append(' · '+dateLabel(source.published));
-  return span;
-}
-
-function buildTable(caption,headings,rows) {
-  const table=element('table',undefined,{className:'intel-table'});
-  table.createCaption().textContent=caption;
-  const head=table.createTHead().insertRow();
-  for(const heading of headings)head.append(element('th',heading,{scope:'col'}));
-  const body=table.createTBody();
-  for(const row of rows){
-    const tr=body.insertRow();
-    for(const item of row)tr.insertCell().append(item);
-  }
-  return table;
-}
-
 function downloadCSV(filename,content){
   const blob=new Blob([content],{type:'text/csv;charset=utf-8'});
   const url=URL.createObjectURL(blob);
   element('a',undefined,{href:url,download:filename}).click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-
-// Pointer interaction has a native select counterpart for touch, keyboard and assistive technology.
-function drawPlot(target,{title,records,selectLabel,read}) {
-  const max=Math.max(0,...records.map(record=>record.value??0));
-  const figure=element('figure',undefined,{className:'intel-chart'});
-  const bars=element('div',undefined,{className:'intel-bars'});
-  bars.setAttribute('aria-hidden','true');
-  bars.style.setProperty('--columns',records.length);
-  const axis=element('div',undefined,{className:'intel-chart-axis'});
-  axis.setAttribute('aria-hidden','true');
-  axis.append(element('span',records[0].label),element('span',records.at(-1).label));
-  const controls=element('div',undefined,{className:'intel-plot-controls'});
-  const label=element('label',selectLabel);
-  const select=element('select');
-  const result=element('div',undefined,{className:'intel-plot-reading'});
-  result.setAttribute('role','status');
-  addOptions(select,records.map((record,index)=>[index,record.label]));
-  const columns=records.map((record,index)=>{
-    const column=element('span',undefined,{className:'intel-bar'});
-    column.dataset.index=String(index);
-    column.title=record.label+' · '+record.valueLabel;
-    column.toggleAttribute('data-empty',record.value===null);
-    column.style.setProperty('--amount',max?100*(record.value??0)/max+'%':'0%');
-    return column;
-  });
-  let active;
-  function show(index){
-    columns[active]?.removeAttribute('data-selected');
-    active=index;
-    columns[active].toggleAttribute('data-selected',true);
-    select.value=String(index);
-    const record=records[index];
-    result.replaceChildren(element('span',record.label+' · '+record.valueLabel));
-    read?.(result,record);
-  }
-  bars.append(...columns);
-  bars.addEventListener('click',event=>{
-    const bar=event.target.closest('[data-index]');
-    if(bar)show(Number(bar.dataset.index));
-  });
-  select.addEventListener('change',()=>show(Number(select.value)));
-  label.append(select);
-  controls.append(label,result);
-  figure.append(element('figcaption',title+(max?' · escala de 0 a '+number.format(max):'')),bars,axis,controls);
-  target.replaceChildren(figure);
-  const initial=records.findLastIndex(record=>record.value!==null);
-  show(Math.max(0,initial));
 }
 
 const district=get('intel-district');
@@ -112,9 +21,6 @@ const weatherContent=get('wx-content');
 const refreshButton=get('wx-refresh');
 let storage;
 try {storage=window.localStorage;} catch { /* Private browsing may deny access. */ }
-const cache=createForecastCache(storage);
-let weatherRequest=null;
-let lastWeatherAttempt=0;
 let currentExport=null;
 let seriesList=defaultEpidemiology(window.ALERTA_CHIRA_SALUD,window.ALERTA_CHIRA_SEMANAS);
 let editorial=null;
@@ -127,6 +33,10 @@ try {remembered=JSON.parse(storage?.getItem('alerta-chira-v2:district')??'null')
 district.value=districtNames.has(selected)?selected:
   (districts.find(([,name])=>name===remembered)?.[0]??districts[0][0]);
 get('intel-controls').hidden=false;
+function updateProfileLink(){
+  get('intel-profile-link').href='./chira-360.html?'+new URLSearchParams({distrito:district.value});
+}
+updateProfileLink();
 
 function populateSeries(){
   const previous=seriesSelector.value;
@@ -286,47 +196,19 @@ function renderWeather(entry){
   });
 }
 
-async function updateWeather({force=false}={}){
-  weatherRequest?.abort();
-  const consent=privacy();
-  refreshButton.hidden=!consent;
-  if(!consent){
-    cache.clear();
-    renderWeather(null);
-    weatherStatus.textContent='El servicio meteorológico externo está desactivado.';
-    weatherContent.setAttribute('aria-busy','false');
-    return;
-  }
-  const id=district.value;
-  const saved=cache.get(id);
-  renderWeather(saved);
-  if(!navigator.onLine || (!force&&saved?.fresh)){
-    weatherStatus.textContent=!navigator.onLine
-      ? saved?'Sin conexión. Mostrando la última consulta guardada.':'Sin conexión y sin una consulta reciente para este distrito.'
-      :'Pronóstico disponible para '+districtNames.get(id)+'.';
-    weatherContent.setAttribute('aria-busy','false');
-    return;
-  }
-  const controller=new AbortController();
-  weatherRequest=controller;
-  lastWeatherAttempt=Date.now();
-  weatherStatus.textContent=saved?'Actualizando el pronóstico; la última consulta sigue visible.':'Cargando el pronóstico…';
-  weatherContent.setAttribute('aria-busy','true');
-  try{
-    const data=await readForecast(id,{signal:controller.signal});
-    if(controller.signal.aborted)return;
-    cache.set(id,data);
-    renderWeather(cache.get(id));
-    weatherStatus.textContent='Pronóstico disponible para '+districtNames.get(id)+'.';
-  }catch{
-    if(!controller.signal.aborted)weatherStatus.textContent=saved
-      ? 'No se pudo actualizar. Mostrando la última consulta guardada.'
-      : 'No se pudo consultar el pronóstico. Puedes volver a intentarlo.';
-  }finally{
-    if(!controller.signal.aborted)weatherContent.setAttribute('aria-busy','false');
-    if(weatherRequest===controller)weatherRequest=null;
-  }
-}
+let displayedWeather;
+const weather=createDistrictWeather({
+  currentDistrict:()=>district.value,storage,
+  render({entry,status,busy,allowed}){
+    refreshButton.hidden=!allowed;
+    if(entry?.data!==displayedWeather){
+      renderWeather(entry);
+      displayedWeather=entry?.data;
+    }
+    weatherStatus.textContent=status;
+    weatherContent.setAttribute('aria-busy',String(busy));
+  },
+});
 
 populateSeries();
 setWeeks();
@@ -339,9 +221,10 @@ void readEditorial().then(data=>{
   }
 }).catch(()=>{editorialFailed=true;}).finally(renderEnvironment);
 district.addEventListener('change',()=>{
+  updateProfileLink();
   renderEpidemiology();
   renderEnvironment();
-  void updateWeather();
+  void weather.update();
 });
 seriesSelector.addEventListener('change',()=>{setWeeks();renderEpidemiology();});
 fromSelector.addEventListener('change',()=>{
@@ -356,14 +239,5 @@ exportButton.addEventListener('click',()=>{
   const {series,range}=currentExport;
   downloadCSV('chira-intelligence-'+series.id+'.csv',epidemiologyCSV(series,range));
 });
-refreshButton.addEventListener('click',()=>void updateWeather({force:true}));
-window.addEventListener('chira-privacy-change',()=>void updateWeather());
-window.addEventListener('online',()=>void updateWeather({force:true}));
-window.addEventListener('offline',()=>void updateWeather());
-function refreshVisible(){
-  if(!document.hidden && navigator.onLine && privacy() && !weatherRequest &&
-      Date.now()-lastWeatherAttempt>=weatherTTL && !cache.get(district.value)?.fresh)void updateWeather();
-}
-document.addEventListener('visibilitychange',refreshVisible);
-setInterval(refreshVisible,60000);
-void updateWeather();
+refreshButton.addEventListener('click',()=>void weather.update({force:true}));
+void weather.update();

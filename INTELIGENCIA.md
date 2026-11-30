@@ -56,3 +56,13 @@ python -m http.server 8842 --bind 127.0.0.1 -d dist
 ```
 
 En otra terminal ejecuta `python tests/test_inteligencia.py http://127.0.0.1:8842`. La suite usa respuestas meteorológicas controladas para reproducir carga, fallo y modo sin conexión. El catálogo publicado utiliza las fuentes oficiales indicadas.
+
+## Perfiles distritales de Chira 360
+
+Los perfiles se enlazan con `/chira-360?distrito=200601` en Cloudflare Pages. El código corresponde al UBIGEO. La selección manual o por ubicación guarda el nombre del distrito en la preferencia común de Alerta Chira. Las coordenadas se comparan en el dispositivo con la cartografía de referencia. Si el círculo de precisión alcanza un límite o cae fuera de los ocho distritos, se pide una selección manual.
+
+El archivo `assets/territorio/sullana.json` contiene los polígonos WGS84 y las capitales distritales del servicio del MEF, consultado el 30 de noviembre de 2026. La consulta filtra `NOMBDEP='PIURA' AND NOMBPROV='SULLANA'` y solicita los campos `UBIGEO,CAPITAL,FUENTE`, geometría con `outSR=4326`, precisión de cinco decimales y simplificación de `0.00012` grados. La capa carece de fecha de vigencia declarada. La población se tomó de la columna del Censo 2017 del cuadro 2, página impresa 17 del plan provincial 2025–2030. El build valida los ocho códigos y los polígonos. [Capa distrital del MEF](https://ws.mineco.gob.pe/server/rest/services/cartografia_base_limites/MapServer/3) · [Plan provincial en SIGRID](https://sigrid.cenepred.gob.pe/sigridv3/documento/21359)
+
+Los cortes de vigilancia y los registros de estación se actualizan en las fuentes de Chira Intelligence. El directorio y las campañas se mantienen en `salud-datos.js` y `barrio-datos.js`. El piloto de avisos en línea cubre Sullana y Bellavista. Las observaciones se leen mediante el conector existente si se habilita la comunidad y solo se presentan la categoría y la fecha. El archivo de publicaciones y campañas permanece identificado como histórico.
+
+Ejecuta `node tests/test_chira360.mjs` para verificar la geometría, el selector y los cortes. Con el artefacto compilado servido localmente, ejecuta `python tests/test_chira360.py http://127.0.0.1:8862` para probar las ocho fichas y las respuestas controladas de los servicios en Chromium.

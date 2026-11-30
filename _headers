@@ -56,6 +56,12 @@
 /inteligencia.html
   Cache-Control: no-cache
 
+/chira-360.html
+  Cache-Control: no-cache
+
+/chira-360
+  Cache-Control: no-cache
+
 /inteligencia-publica.json
   Cache-Control: no-cache
 

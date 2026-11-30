@@ -1,3 +1,11 @@
+## 4.22.0 · Chira 360
+
+- Se añadieron perfiles para los ocho distritos de Sullana, con enlaces directos por UBIGEO, selector persistente y acceso desde Inteligencia territorial y Chira Intelligence.
+- Cada perfil reúne población del Censo 2017, mapa de referencia, establecimientos del directorio RENIPRESS, cortes epidemiológicos, evolución histórica, clima actual y pronóstico de siete días, avisos, campañas y recomendaciones preventivas.
+- La ubicación es voluntaria. Se compara con los límites distritales en el dispositivo y se guarda solo el distrito elegido. Los perfiles indican los períodos, las fuentes y las faltas de cobertura.
+- Chira 360 comparte el conector y la caché de Open-Meteo, el catálogo, las series y los gráficos de Chira Intelligence. Usa los avisos del piloto de Sullana y Bellavista y respeta la configuración de publicación de observaciones moderadas.
+- El mapa, el directorio y las series incorporadas se pueden consultar sin conexión tras la descarga inicial. Las pruebas cubren los ocho perfiles, ubicación, enlaces, caché compartida, fuentes interceptadas y accesibilidad móvil.
+
 ## 4.21.0 · Chira Report
 
 - Registro centralizado con código privado, descripción, distrito, tipo, ubicación aproximada opcional y evidencia fotográfica re-encodificada.
