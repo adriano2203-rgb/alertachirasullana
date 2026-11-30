@@ -19,8 +19,8 @@
 ## 2. Cómo publicar un sitio educativo sin backend
 
 1. Mantén `communityEnabled: false` en `cloud-config.js` (así se entrega).
-2. Sube **el contenido** de esta carpeta a Netlify (arrastra la carpeta que contiene `index.html` y `netlify.toml`).
-3. Comprueba en `https://tu-sitio.netlify.app` que funcionan navegación, calculadora, guardado local, restauración, mapa, clima y páginas de privacidad.
+2. Integra el cambio mediante un pull request de GitHub. Cloudflare Pages compila `main` con `npm run build` y publica `dist`.
+3. Comprueba en `https://alertachirasullana.pages.dev` que funcionan navegación, calculadora, guardado local, restauración, mapa, clima y páginas de privacidad.
 4. Comprueba en navegador móvil, con y sin red, y que los porcentajes NO se interpreten como diagnósticos.
 5. No promociones aún vigilancia oficial, atención médica, reportes públicos en vivo ni acceso a historiales de otros usuarios.
 
@@ -34,14 +34,14 @@
 - [ ] Probar la moderación real con SQL Editor usando `supabase/02-consultas-operativas.sql`; designar moderadores, horario y procedimientos; comprobar bitácora.
 - [ ] Establecer mecanismos adicionales de rate limiting, supervisión de abuso, alertas de costos y cuotas de Auth; el límite de 10/identidad NO detiene identidades masivas.
 - [ ] Identificar responsable de datos y canal de privacidad visible, política jurídica revisada (Ley 29733 y DS 016-2024-JUS), consentimientos y plazos de eliminación; revisar menores.
-- [ ] Verificar API, encabezados CSP, credenciales, PWA, permisos de geolocalización y accesibilidad en Netlify HTTPS con dispositivos reales.
+- [ ] Verificar API, encabezados CSP, credenciales, PWA, permisos de geolocalización y accesibilidad en Cloudflare Pages bajo HTTPS con dispositivos reales.
 - [ ] Validar con profesionales de salud textos y señales de alarma; conservar los porcentajes como **educativos/no diagnósticos** hasta que exista validación científica.
 - [ ] Respaldar Postgres/Storage, probar recuperación y revocación, definir conservación de reportes; la consulta pública muestra solo los 200 últimos reportes.
 - [ ] Realizar una segunda auditoría independiente y documentar evidencias de pruebas **reales**, no simuladas.
 
 ## 4. Resumen técnico
 
-- Netlify aloja HTML/CSS/JS estático y PWA.
+- Cloudflare Pages aloja HTML, CSS, JavaScript estático y PWA.
 - `localStorage` conserva registros en **un dispositivo**; su disponibilidad no está garantizada (modo privado/cuota/borrado de datos).
 - Supabase es opcional y se usa solo para observaciones ambientales autorizadas. **No hay backend conectado ni servicio remoto disponible en este ZIP**.
 - Las ubicaciones de cabeceras distritales son marcadores de referencia y no focos de enfermedad. Los reportes sin coordenadas no tienen marcador.

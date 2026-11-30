@@ -3,13 +3,14 @@ import re
 import sys
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
+from browser import CHROMIUM
 
 BASE=(sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8781').rstrip('/')
 ROOT=Path(__file__).resolve().parents[1]
 CSP=re.search(r'Content-Security-Policy: ([^\n]+)',(ROOT/'_headers').read_text())[1]
 
 with sync_playwright() as playwright:
-    browser=playwright.chromium.launch(executable_path='/usr/bin/chromium')
+    browser=playwright.chromium.launch(executable_path=CHROMIUM)
     context=browser.new_context(viewport={'width':320,'height':820},reduced_motion='no-preference')
     page=context.new_page()
     errors=[]
@@ -140,6 +141,7 @@ with sync_playwright() as playwright:
     assert all(page.locator('audio').nth(i).get_attribute('autoplay') is None for i in range(3))
     page.evaluate('navigator.serviceWorker.ready')
     page.wait_for_function('() => !!navigator.serviceWorker.controller')
+    expect(page.get_by_text('Áudios disponíveis offline.')).to_be_visible()
     page.unroute(pattern,enforce_csp)
     context.set_offline(True)
     page.reload()

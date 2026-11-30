@@ -1,0 +1,42 @@
+.report-page { font-family:system-ui,sans-serif; }
+.report-page .skip-link:not(:focus) { clip-path:inset(50%); }
+.report-page main { padding-block:clamp(24px,5vw,60px); max-width:850px; }
+.report-intro { margin-bottom:22px; }
+.report-intro h1 { font-size:clamp(2rem,6vw,4.2rem); }
+.report-intro p { margin-top:8px; color:var(--muted); max-width:50ch; }
+.report-note { padding:12px 14px; border-inline-start:3px solid var(--accent); background:light-dark(#e6f1e9,#273d31); margin:10px 0; overflow-wrap:anywhere; }
+.report-links { display:flex; flex-wrap:wrap; gap:8px 18px; }
+.report-links a { display:inline-flex; min-height:44px; align-items:center; }
+.report-section { border-top:1px solid var(--line); margin-top:24px; padding-top:18px; }
+.report-section h2 { margin-bottom:10px; }
+.report-section > summary { font-weight:700; cursor:pointer; min-height:44px; }
+.report-form { display:grid; gap:10px; margin-block:12px; }
+.report-form label,.report-row label { display:grid; gap:4px; font-weight:700; min-width:0; }
+.report-form input:not([type="checkbox"]),.report-form textarea {
+  font:inherit; font-size:16px; padding:8px; color:var(--ink); background:var(--white);
+  border:1px solid light-dark(#8da99b,#839d8c); border-radius:8px; min-height:44px; width:100%; min-width:0;
+}
+.report-form textarea { resize:vertical; }
+.report-form p:empty,.report-note p:empty { display:none; }
+.report-form fieldset { min-width:0; margin:2px 0; padding:10px 12px; border:1px solid var(--line); border-radius:8px; }
+.report-form legend { font-weight:700; }
+.report-form fieldset p { margin-block:4px 8px; }
+.report-row { display:grid; gap:10px; align-items:end; }
+.report-page img:not([hidden]) { max-width:100%; height:auto; border-radius:6px; }
+#report-preview,.staff-photo { display:block; max-height:350px; object-fit:contain; }
+.report-captcha { min-height:64px; }
+.report-definitions dt { font-weight:700; }
+.report-definitions dd { margin:0 0 8px; color:var(--muted); }
+.report-footer { padding-block:8px 18px; border-top:1px solid var(--line); }
+.report-list { margin:12px 0; padding-inline-start:20px; }
+.report-list li { padding-block:4px; }
+.staff-incident { border:1px solid var(--line); padding:14px; border-radius:9px; margin-block:12px; overflow-wrap:anywhere; }
+.staff-incident > p { margin-block:7px; }
+.staff-incident details { padding-block:4px; }
+.staff-incident summary { cursor:pointer; font-weight:700; min-height:36px; }
+.staff-incident label:has(input[type="checkbox"]) { display:flex; align-items:center; gap:7px; }
+.report-table { width:100%; border-collapse:collapse; }
+.report-table :is(th,td) { text-align:left; padding:5px; border-bottom:1px solid var(--line); }
+@media (min-width:560px) {
+  .report-row { grid-template-columns:1fr 1fr; }
+}

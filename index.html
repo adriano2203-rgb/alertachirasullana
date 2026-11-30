@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="es-PE">
+<html lang="es-PE" class="chira-shell">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#18362f">
-  <meta name="description" content="Alerta Chira: calculadora educativa comparativa dengue y leptospirosis, prevención y monitoreo ambiental para los distritos de la provincia de Sullana, Piura.">
+  <script src="./tema.js"></script>
+  <meta name="description" content="Encuentra atención en Sullana, revisa señales de alarma y accede a herramientas de prevención del dengue y la leptospirosis, mapas y guías para tu distrito.">
   <meta property="og:title" content="Alerta Chira · Cuidamos el Valle del Chira">
   <meta property="og:description" content="Una herramienta ciudadana de prevención de dengue y leptospirosis en Sullana.">
   <title>Alerta Chira · Evalúa tus síntomas y previene</title>
@@ -12,23 +13,27 @@
   <link rel="icon" href="./icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="stylesheet" href="./assets/fonts/fonts.css">
-  <link rel="stylesheet" href="./privacidad.css?v=4.12.0">
-  <link rel="stylesheet" href="./styles.css?v=4.17.0">
-  <link rel="stylesheet" href="./zonas.css?v=4.8.0">
+  <link rel="stylesheet" href="./privacidad.css?v=4.19.0">
+  <link rel="stylesheet" href="./styles.css?v=4.19.0">
+  <link rel="stylesheet" href="./zonas.css?v=4.19.0">
   <link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="./lectura.css?v=4.12.0">
-  <script defer src="./privacidad.js?v=4.12.0"></script>
+  <script defer src="./privacidad.js?v=4.20.0"></script>
   <script defer src="./lectura.js?v=4.12.0"></script>
-  <script defer src="./vendor/leaflet/leaflet.js"></script>
   <script defer src="./cloud-config.js"></script>
   <script defer src="./cuenta-sesion.js?v=4.16.0"></script>
   <script defer src="./turnstile.js?v=4.6.1"></script>
   <script defer src="./cloud.js?v=4.16.0"></script>
   <script defer src="./zonas-datos.js?v=4.8.0"></script>
   <script defer src="./zonas.js?v=4.8.0"></script>
-  <script defer src="./app.js?v=4.17.0"></script>
-  <script type="module" src="./portada.js?v=4.17.0"></script>
+  <script defer src="./datos-locales.js"></script>
+  <script defer src="./respaldo-privado.js"></script>
+  <script defer src="./ecosistemas.js"></script>
+  <script defer src="./app.js?v=4.19.0"></script>
+  <script type="module" src="./portada.js?v=4.19.0"></script>
   <link rel="stylesheet" href="./vendor/lenis/lenis.css">
+  <link rel="stylesheet" href="./tema.css?v=4.19.0">
+  <script defer src="./offline.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#content">Saltar al contenido principal</a>
@@ -67,26 +72,22 @@
   </defs></svg>
 
   <div class="app-shell">
-    <aside class="sidebar" id="sidebar" aria-label="Navegación principal">
-      <a class="brand" href="#inicio" aria-label="Alerta Chira, ir al inicio"><span class="brand-mark"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 31C18 6 43 5 52 31"/><path d="M8 31c12-9 19 9 31 0s12-5 13 0"/><path d="M13 43c12-9 21 7 34-3"/></svg></span><span><strong>Alerta Chira</strong><small>SULLANA · PIURA</small></span></a>
+    <div class="sidebar" id="sidebar" role="complementary" aria-label="Navegación principal">
+      <a class="brand" href="#inicio"><span class="brand-mark"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 31C18 6 43 5 52 31"/><path d="M8 31c12-9 19 9 31 0s12-5 13 0"/><path d="M13 43c12-9 21 7 34-3"/></svg></span><span><strong>Alerta Chira</strong><small>SULLANA · PIURA</small></span></a>
       <button class="icon-button sidebar-close" id="close-menu" type="button" aria-label="Cerrar menú"><svg class="ico" aria-hidden="true"><use href="#ic-close"/></svg></button>
-      <div class="side-caption">SALUD Y TERRITORIO</div>
       <span class="nav-marker" aria-hidden="true"></span>
-      <nav class="nav-list" aria-label="Módulos">
-        <a href="#inicio" data-nav="inicio" class="active"><svg class="ico"><use href="#ic-grid"/></svg><span>Inicio</span></a>
-        <a href="#evaluacion" data-nav="evaluacion"><svg class="ico"><use href="#ic-heart"/></svg><span>Evaluación de síntomas</span></a>
-        <a href="#territorio" data-nav="territorio"><svg class="ico"><use href="#ic-map"/></svg><span>Mapa del territorio</span></a>
-        <a href="#clima" data-nav="clima"><svg class="ico"><use href="#ic-cloud"/></svg><span>Clima y prevención</span></a>
-        <a href="#seguimiento" data-nav="seguimiento"><svg class="ico"><use href="#ic-trend"/></svg><span>Mi seguimiento</span></a>
-        <a href="#comunidad" data-nav="comunidad"><svg class="ico"><use href="#ic-people"/></svg><span>Acción comunitaria</span></a>
-        <a href="#aprender" data-nav="aprender"><svg class="ico"><use href="#ic-book"/></svg><span>Aprende y previene</span></a>
+      <nav class="nav-list ecosystem-nav" aria-label="Espacios de Alerta Chira" data-ecosystem-nav>
+        <a href="#inicio" data-nav="inicio" class="active"><svg class="ico" aria-hidden="true"><use href="#ic-home"/></svg><span>Inicio</span></a>
       </nav>
-      <div class="side-caption side-bottom-heading">RECURSOS</div>
-      <nav class="nav-list" aria-label="Recursos"><a href="./mi-plan.html#mi-cuenta" data-cuenta-visible="visitante" hidden><svg class="ico" aria-hidden="true"><use href="#ic-people"/></svg><span>Iniciar sesión</span></a><a href="./mi-plan.html#mi-cuenta" data-cuenta-visible="personal" hidden><svg class="ico" aria-hidden="true"><use href="#ic-people"/></svg><span>Mi cuenta</span></a><a href="./mi-plan.html"><svg class="ico" aria-hidden="true"><use href="#ic-trend"/></svg><span>Mi plan de salud</span></a><a href="./salud-facil.html" data-easy-link><svg class="ico" aria-hidden="true"><use href="#ic-book"/></svg><span>Salud fácil</span></a><a href="./salud.html#situacion"><svg class="ico" aria-hidden="true"><use href="#ic-heart"/></svg><span>Situación sanitaria</span></a><a href="./barrio.html"><svg class="ico" aria-hidden="true"><use href="#ic-home"/></svg><span>Guía del barrio</span></a><a href="./colegios.html"><svg class="ico" aria-hidden="true"><use href="#ic-book"/></svg><span>Portal de colegios</span></a><a href="#proyecto" data-nav="proyecto"><svg class="ico"><use href="#ic-info"/></svg><span>Acerca del proyecto</span></a></nav>
+      <div class="sidebar-tools">
+        <a href="./mi-plan.html#mi-cuenta" data-cuenta-visible="visitante" hidden>Iniciar sesión</a>
+        <a href="./mi-plan.html#mi-cuenta" data-cuenta-visible="personal" hidden>Mi cuenta</a>
+        <div data-theme-control></div>
+      </div>
       <div class="side-spacer"></div>
       <div class="sidebar-support"><span class="sidebar-support-icon"><svg class="ico"><use href="#ic-shield"/></svg></span><strong>Orientación en salud</strong><p>Consulta a un profesional del MINSA.</p><a href="tel:113">Llamar al 113 <svg class="ico"><use href="#ic-arrow"/></svg></a></div>
-      <div class="sidebar-foot">Hecho para el Valle del Chira <span>•</span> Versión 4.17.1</div>
-    </aside>
+      <div class="sidebar-foot">Hecho para el Valle del Chira <span>•</span> Versión 4.21.0</div>
+    </div>
     <div class="sidebar-mask" id="sidebar-mask" aria-hidden="true"></div>
     <div class="workspace">
       <header class="topbar">
@@ -100,8 +101,8 @@
           <div class="home-hero">
             <div class="home-hero-content">
               <div class="home-hero-heading">
-                <h1 id="home-heading">Cuidemos el <em>Valle del Chira</em></h1>
-                <p class="home-hero-description">Herramientas para prevenir el dengue y la leptospirosis, reconocer señales de alarma y encontrar atención en Sullana.</p>
+                <h1 id="home-heading">Salud y prevención <em>en Sullana</em></h1>
+                <p class="home-hero-description">Alerta Chira te ayuda a encontrar atención, prevenir el dengue y la leptospirosis y conocer qué pasa en tu distrito.</p>
               </div>
               <div class="home-hero-actions">
                 <button class="button primary" data-goto="evaluacion" type="button"><svg class="ico" aria-hidden="true"><use href="#ic-heart"/></svg> Evaluar mis síntomas</button>
@@ -119,7 +120,7 @@
               <picture>
                 <img src="./assets/portada/rio-chira-760.webp"
                   srcset="./assets/portada/rio-chira-760.webp 760w, ./assets/portada/rio-chira-1440.webp 1440w"
-                  sizes="(max-width: 720px) 94vw, (max-width: 1100px) 65vw, 72vw"
+                  sizes="(max-width: 720px) calc(100vw - 32px), (max-width: 950px) 46vw, (max-width: 1240px) calc(46vw - 115px), (max-width: 1862px) calc(46vw - 135px), 724px"
                   width="1440" height="823" fetchpriority="high" alt="Río Chira cerca de El Cucho, Sullana">
               </picture>
               <figcaption><strong><svg class="ico" aria-hidden="true"><use href="#ic-pin"/></svg> El Cucho, Sullana</strong><span><a href="https://commons.wikimedia.org/wiki/File:R%C3%ADo_Chira.jpg" target="_blank" rel="noopener noreferrer">LensOfTime</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></span></figcaption>
@@ -127,7 +128,7 @@
           </div>
           <div class="home-index">
             <time id="today-label"></time>
-            <button class="home-jump" type="button" data-home-jump>Explorar recursos <svg class="ico" aria-hidden="true"><use href="#ic-down"/></svg></button>
+            <button class="home-jump" type="button" data-home-jump>Explorar los espacios <svg class="ico" aria-hidden="true"><use href="#ic-down"/></svg></button>
           </div>
           <section class="privacy-notice privacy-box" data-privacy-notice hidden aria-labelledby="privacy-notice-title">
             <h2 id="privacy-notice-title">Privacidad y cookies</h2>
@@ -138,48 +139,30 @@
               <a href="./privacidad.html#preferencias">Configurar por separado</a>
             </div>
           </section>
-          <section class="home-resources" aria-labelledby="home-resources-title">
-            <h2 class="home-section-title" id="home-resources-title" tabindex="-1">Recursos para cuidarte</h2>
-            <div class="home-resource-grid">
-              <a class="home-resource home-reading-entry" href="./salud-facil.html" data-privacy-return data-easy-link>
-                <span class="home-resource-glow" aria-hidden="true"></span>
-                <svg class="ico home-resource-icon" aria-hidden="true"><use href="#ic-book"/></svg>
-                <span><strong>Salud fácil</strong><small>Guías con audio, lectura adaptable y orientación por chat.</small></span>
-                <svg class="ico home-resource-arrow" aria-hidden="true"><use href="#ic-arrow"/></svg>
-              </a>
-              <a class="home-resource" href="./barrio.html">
-                <span class="home-resource-glow" aria-hidden="true"></span>
-                <svg class="ico home-resource-icon" aria-hidden="true"><use href="#ic-home"/></svg>
-                <span><strong>Guía del barrio</strong><small>Pasos prácticos para cuidarte antes y después de las lluvias.</small></span>
-                <svg class="ico home-resource-arrow" aria-hidden="true"><use href="#ic-arrow"/></svg>
-              </a>
-              <a class="home-resource" href="./salud.html#situacion">
-                <span class="home-resource-glow" aria-hidden="true"></span>
-                <svg class="ico home-resource-icon" aria-hidden="true"><use href="#ic-trend"/></svg>
-                <span><strong>Situación sanitaria</strong><small>Cifras y avisos de salud con fuentes oficiales.</small></span>
-                <svg class="ico home-resource-arrow" aria-hidden="true"><use href="#ic-arrow"/></svg>
-              </a>
-            </div>
-          </section>
-          <section class="home-conditions" aria-labelledby="home-conditions-title">
-            <div class="section-heading"><div><h2 class="home-section-title" id="home-conditions-title">Condiciones en tu distrito</h2><p>El clima y los reportes locales.</p></div><span class="source-pill"><svg class="ico"><use href="#ic-refresh"/></svg> <span id="home-weather-source">Clima: pendiente</span></span></div>
-          <div class="metrics-grid">
-            <div class="metric-card"><span class="metric-icon temp"><svg class="ico"><use href="#ic-thermo"/></svg></span><div class="metric-meta">Temperatura actual <span class="metric-state">Open-Meteo</span></div><strong id="home-temp">—</strong><small id="home-temp-sub">Cargando condiciones…</small></div>
-            <div class="metric-card"><span class="metric-icon rain"><svg class="ico"><use href="#ic-droplet"/></svg></span><div class="metric-meta">Lluvia prevista hoy</div><strong id="home-rain">—</strong><small>Lluvia acumulada estimada para hoy</small></div>
-            <div class="metric-card"><span class="metric-icon map"><svg class="ico"><use href="#ic-map"/></svg></span><div class="metric-meta">Distrito seleccionado</div><strong class="metric-district" id="home-district">Sullana</strong><small>Provincia de Sullana · Piura</small></div>
-            <div class="metric-card"><span class="metric-icon shield"><svg class="ico"><use href="#ic-shield"/></svg></span><div class="metric-meta">Reportes en este equipo</div><strong id="home-reports">0</strong><small>Registros locales no verificados</small></div>
+          <div class="home-overview">
+            <section class="home-resources" aria-labelledby="home-resources-title">
+              <h2 class="home-section-title" id="home-resources-title" tabindex="-1">Explora Alerta Chira</h2>
+              <ul class="ecosystem-directory" data-ecosystem-index></ul>
+              <noscript><p>Activa JavaScript para utilizar el mapa y las herramientas interactivas.</p></noscript>
+            </section>
+            <section class="home-conditions" aria-labelledby="home-conditions-title">
+              <div class="section-heading"><div><h2 class="home-section-title" id="home-conditions-title">Condiciones en tu distrito</h2><p>El clima y los reportes locales.</p></div><span class="source-pill"><svg class="ico"><use href="#ic-refresh"/></svg> <span id="home-weather-source" role="status">Clima: pendiente</span></span></div>
+              <div class="metrics-grid">
+                <div class="metric-card"><span class="metric-icon temp"><svg class="ico"><use href="#ic-thermo"/></svg></span><div class="metric-meta">Temperatura actual <span class="metric-state">Open-Meteo</span></div><strong id="home-temp">—</strong><small id="home-temp-sub">Cargando condiciones…</small></div>
+                <div class="metric-card"><span class="metric-icon rain"><svg class="ico"><use href="#ic-droplet"/></svg></span><div class="metric-meta">Lluvia prevista hoy</div><strong id="home-rain">—</strong><small>Lluvia acumulada estimada para hoy</small></div>
+                <div class="metric-card"><span class="metric-icon map"><svg class="ico"><use href="#ic-map"/></svg></span><div class="metric-meta">Distrito seleccionado</div><strong class="metric-district" id="home-district">Sullana</strong><small>Provincia de Sullana · Piura</small></div>
+                <div class="metric-card"><span class="metric-icon shield"><svg class="ico"><use href="#ic-shield"/></svg></span><div class="metric-meta">Reportes en este equipo</div><strong id="home-reports">0</strong><small>Registros locales no verificados</small></div>
+              </div>
+            </section>
           </div>
-          </section>
-          <div class="home-lower">
-            <div class="surface module-feature">
-              <svg class="ico home-feature-mark" aria-hidden="true"><use href="#ic-shield"/></svg>
-              <h3>Prevención en casa</h3>
-              <p>Revisa los recipientes con agua y aprende qué hacer si tu barrio se inunda. Puedes usar las guías desde el teléfono y compartirlas con tu familia.</p>
-              <button class="text-link" data-goto="aprender" type="button">Ver guías de prevención <svg class="ico" aria-hidden="true"><use href="#ic-arrow"/></svg></button>
-            </div>
-            <div class="surface action-module"><div class="section-heading compact"><div><h3>Acciones en tu comunidad</h3></div></div><div class="action-list"><button type="button" data-goto="territorio"><span class="list-icon ocean"><svg class="ico"><use href="#ic-map"/></svg></span><span><strong>Explorar mi distrito</strong><small>Mapa, ubicación y reportes ambientales</small></span><svg class="ico"><use href="#ic-arrow"/></svg></button><button type="button" data-goto="clima"><span class="list-icon amber"><svg class="ico"><use href="#ic-cloud"/></svg></span><span><strong>Consultar el pronóstico</strong><small>Condiciones actuales y próximos siete días</small></span><svg class="ico"><use href="#ic-arrow"/></svg></button><button type="button" data-goto="comunidad"><span class="list-icon mint"><svg class="ico"><use href="#ic-people"/></svg></span><span><strong>Proteger mi comunidad</strong><small>Lista preventiva y acciones locales</small></span><svg class="ico"><use href="#ic-arrow"/></svg></button></div></div>
-          </div>
+          <nav class="home-quick-links" aria-label="Guías y fuentes sanitarias">
+            <a href="./salud-facil.html" data-privacy-return data-easy-link>Salud fácil <span>Guías con audio y lectura adaptable.</span></a>
+            <a href="./barrio.html">Guía del barrio <span>Pasos prácticos antes y después de las lluvias.</span></a>
+            <a href="./salud.html#situacion">Situación sanitaria <span>Cifras y avisos con fuentes oficiales.</span></a>
+          </nav>
         </section>
+
+        <div data-ecosystem-views></div>
 
         <!-- EVALUACION -->
         <section class="view" data-view="evaluacion" aria-labelledby="eval-heading">
@@ -200,7 +183,7 @@
         </section>
 
         <!-- TERRITORIO -->
-        <section class="view" data-view="territorio" aria-labelledby="territory-heading"><div class="page-heading"><div><h1 id="territory-heading">El Chira en el <em>mapa.</em></h1><p>Busca lugares en Sullana, explora el mapa y selecciona zonas para proponerlas a revisión comunitaria.</p></div><button class="button primary" type="button" id="open-report"><svg class="ico"><use href="#ic-plus"/></svg> Crear reporte</button></div><div class="map-stat-bar"><div><span class="tiny-tag">COBERTURA</span><strong>8 distritos</strong><small>Provincia de Sullana</small></div><div><span class="tiny-tag">REGISTROS</span><strong id="territory-count">0 reportes</strong><small>Locales y sin verificación oficial</small></div><div><span class="tiny-tag">UBICACIÓN</span><strong id="territory-district">Sullana</strong><small>Centro distrital referencial</small></div></div><div class="map-layout"><div class="surface map-card"><div class="map-toolbar"><div><span class="live-pill"><span></span> Mapa de Sullana</span><p>Arrastra para explorar y usa los controles para ampliar.</p></div><button class="button outline small" id="my-location" type="button"><svg class="ico"><use href="#ic-target"/></svg> Mi ubicación</button></div>
+        <section class="view" data-view="territorio" aria-labelledby="territory-heading"><div class="page-heading"><div><h1 id="territory-heading">El Chira en el <em>mapa.</em></h1><p>Busca lugares en Sullana, explora el mapa y selecciona zonas para proponerlas a revisión comunitaria.</p></div><button class="button primary" type="button" id="open-report"><svg class="ico"><use href="#ic-plus"/></svg> Crear reporte</button></div><div class="map-stat-bar"><div><span class="tiny-tag">COBERTURA</span><strong>8 distritos</strong><small>Provincia de Sullana</small></div><div><span class="tiny-tag">REGISTROS</span><strong id="territory-count">0 reportes</strong><small>Locales y sin verificación oficial</small></div><div><span class="tiny-tag">UBICACIÓN</span><strong id="territory-district">Sullana</strong><small>Centro distrital referencial</small></div></div><div class="map-layout"><div class="surface map-card"><div class="map-toolbar"><div><span class="live-pill"><span></span> Mapa de Sullana</span><p>Arrastra para explorar y usa los controles para ampliar.</p><p><a href="./reporte.html">Registro y seguimiento en Chira Report</a></p></div><button class="button outline small" id="my-location" type="button"><svg class="ico"><use href="#ic-target"/></svg> Mi ubicación</button></div>
           <form id="map-search-form" class="map-search" role="search">
             <label for="map-search-input">Buscar en el mapa de Sullana</label>
             <div class="map-input-row">
@@ -281,7 +264,7 @@
         </div><small class="weather-credit">Open-Meteo · estimación para el centro distrital, con hora de Perú</small></div><div class="surface climate-explain"><span class="mini-icon mint"><svg class="ico"><use href="#ic-info"/></svg></span><h3>¿Qué significa el clima para la prevención?</h3><p>La temperatura y la lluvia pueden influir en las condiciones del entorno, pero por sí solas no determinan el número de casos de dengue o leptospirosis.</p><div class="climate-advice" id="climate-advice">Consulta el pronóstico para recibir recomendaciones ambientales.</div><a target="_blank" rel="noopener noreferrer" href="https://www.dge.gob.pe/portalnuevo/">Consultar información epidemiológica oficial <svg class="ico"><use href="#ic-arrow"/></svg></a></div></div><div class="surface forecast-card"><div class="section-heading compact"><div><h3>Pronóstico de los próximos 7 días</h3><p>Máxima y mínima, lluvia acumulada y probabilidad máxima de lluvia de cada día.</p></div><span class="source-pill">Open-Meteo</span></div><div id="forecast-list" class="forecast-list" aria-busy="false"><p class="empty-text">Cargando pronóstico...</p></div></div></section>
 
         <!-- SEGUIMIENTO -->
-        <section class="view" data-view="seguimiento" aria-labelledby="follow-heading"><div class="page-heading"><div><h1 id="follow-heading">Observar tu <em>evolución.</em></h1><p>Guarda notas y temperaturas para conversar con un profesional de salud. Esta información se almacena únicamente en tu navegador.</p></div><button class="button outline" id="export-tracker" type="button"><svg class="ico"><use href="#ic-download"/></svg> Exportar registros</button></div><div class="disclaimer-strip subtle-strip"><svg class="ico"><use href="#ic-shield"/></svg><p>No registres nombres completos ni datos identificables. Si compartes este dispositivo, otras personas podrían ver estos apuntes. No sustituye el seguimiento médico.</p></div><div class="tracker-layout"><div class="surface tracker-form"><div class="section-heading compact"><div><h3>Registrar un día</h3><p>Una entrada por fecha. Puedes modificarla guardándola de nuevo.</p></div></div><label class="field health-storage-choice"><span><input type="checkbox" id="health-persist"> Mostrar y guardar el seguimiento en este navegador</span></label><p id="health-storage-status" class="privacy-hint" role="status">Modo temporal para esta pestaña. Útil en equipos compartidos.</p><form id="tracker-form"><label class="field">Fecha<input required type="date" id="tracker-date"></label><div class="form-row"><label class="field">Temperatura (°C)<input type="number" id="tracker-temp" min="34" max="43" step="0.1" placeholder="Ej. 38.2"></label><label class="field">Cómo te encuentras<select id="tracker-feeling"><option value="Sin cambios">Sin cambios</option><option value="Mejorando">Mejorando</option><option value="Empeorando">Empeorando</option></select></label></div><label class="field">Notas personales<textarea id="tracker-notes" rows="3" maxlength="300" placeholder="Síntomas y observaciones, sin información personal"></textarea></label><button class="button primary full" type="submit"><svg class="ico"><use href="#ic-plus"/></svg> Guardar registro</button></form></div><div class="surface tracker-chart-panel"><div class="section-heading compact"><div><h3>Evolución de la temperatura</h3><p>Gráfico de los registros que ingreses.</p></div><span class="chart-legend"><span></span> °C</span></div><div id="tracker-chart" class="tracker-chart"></div></div></div><div class="surface entries-panel"><div class="section-heading compact"><div><h3>Línea de tiempo de salud</h3><p>Temperaturas, notas, indicaciones y controles guardados en este dispositivo.</p></div><button type="button" class="text-link muted-link" id="clear-tracker">Borrar registros diarios</button></div><div id="tracker-entries"></div></div>
+        <section class="view" data-view="seguimiento" aria-labelledby="follow-heading"><div class="page-heading"><div><h1 id="follow-heading">Observar tu <em>evolución.</em></h1><p>Guarda notas y temperaturas para conversar con un profesional de salud. Esta información queda en memoria mientras la página esté abierta. Descarga una copia cifrada para conservarla.</p></div><button class="button outline" id="export-tracker" type="button"><svg class="ico"><use href="#ic-download"/></svg> Descargar copia cifrada</button></div><div class="disclaimer-strip subtle-strip"><svg class="ico"><use href="#ic-shield"/></svg><p>No registres nombres completos ni datos identificables. Si compartes este dispositivo, otras personas podrían ver estos apuntes. No sustituye el seguimiento médico.</p></div><div class="tracker-layout"><div class="surface tracker-form"><div class="section-heading compact"><div><h3>Registrar un día</h3><p>Una entrada por fecha. Puedes modificarla guardándola de nuevo.</p></div></div><button type="button" class="button outline" id="health-recover" hidden>Recuperar seguimiento anterior</button><p id="health-storage-status" class="privacy-hint" role="status">Modo temporal para esta pestaña. Útil en equipos compartidos.</p><form id="tracker-form"><label class="field">Fecha<input required type="date" id="tracker-date"></label><div class="form-row"><label class="field">Temperatura (°C)<input type="number" id="tracker-temp" min="34" max="43" step="0.1" placeholder="Ej. 38.2"></label><label class="field">Cómo te encuentras<select id="tracker-feeling"><option value="Sin cambios">Sin cambios</option><option value="Mejorando">Mejorando</option><option value="Empeorando">Empeorando</option></select></label></div><label class="field">Notas personales<textarea id="tracker-notes" rows="3" maxlength="300" placeholder="Síntomas y observaciones, sin información personal"></textarea></label><button class="button primary full" type="submit"><svg class="ico"><use href="#ic-plus"/></svg> Guardar registro</button></form></div><div class="surface tracker-chart-panel"><div class="section-heading compact"><div><h3>Evolución de la temperatura</h3><p>Gráfico de los registros que ingreses.</p></div><span class="chart-legend"><span></span> °C</span></div><div id="tracker-chart" class="tracker-chart"></div></div></div><div class="surface entries-panel"><div class="section-heading compact"><div><h3>Línea de tiempo de salud</h3><p>Temperaturas, notas, indicaciones y controles guardados en este dispositivo.</p></div><button type="button" class="text-link muted-link" id="clear-tracker">Borrar registros diarios</button></div><div id="tracker-entries"></div></div>
           <section class="surface followup" aria-labelledby="care-plan-title">
             <div class="care-section-header"><div><h2 id="care-plan-title">Después de la consulta</h2><p>Anota las indicaciones que te dio el personal de salud. Se guardan solo en este navegador.</p></div>
               <button class="button outline" type="button" data-consult="seguimiento">Preparar ficha para consulta</button></div>
@@ -309,7 +292,7 @@
         <section class="view" data-view="aprender" aria-labelledby="learn-heading"><div class="page-heading"><div><h1 id="learn-heading">La información también <em>protege.</em></h1><p>Aprende a diferenciar las vías de transmisión, reconocer señales de alarma y tomar medidas de prevención.</p></div></div><div class="learn-diseases"><article class="disease-card dengue"><div class="disease-icon"><svg class="ico"><use href="#ic-sun"/></svg></div><span class="tiny-tag">ENFERMEDAD TRANSMITIDA POR MOSQUITOS</span><h2>Dengue</h2><p>Se transmite principalmente por la picadura de mosquitos <em>Aedes aegypti</em> infectados. No se contrae por entrar en contacto con agua sucia.</p><h3>Señales frecuentes</h3><ul><li>Fiebre y dolor de cabeza.</li><li>Dolor detrás de los ojos.</li><li>Dolores musculares o articulares.</li><li>Náuseas y sarpullido.</li></ul></article><article class="disease-card lepto"><div class="disease-icon"><svg class="ico"><use href="#ic-droplet"/></svg></div><span class="tiny-tag">INFECCIÓN BACTERIANA</span><h2>Leptospirosis</h2><p>Puede adquirirse por exposición a agua o suelo contaminados con orina de animales infectados, especialmente a través de heridas o mucosas.</p><h3>Señales frecuentes</h3><ul><li>Fiebre y dolor de cabeza.</li><li>Dolor muscular, especialmente en pantorrillas.</li><li>Enrojecimiento de los ojos en algunos casos.</li><li>En casos graves, ictericia u otros problemas.</li></ul></article></div><div class="learning-lower"><div class="surface alert-education"><span class="mini-icon red"><svg class="ico"><use href="#ic-alert"/></svg></span><h3>Señales que requieren atención inmediata</h3><p>Dolor abdominal intenso, vómitos persistentes, sangrado, dificultad para respirar, somnolencia marcada o empeoramiento importante. La ictericia también requiere valoración médica urgente.</p><p class="quiet">En sospecha de dengue, evita automedicarte con ibuprofeno o aspirina. Consulta a un profesional.</p><div class="helplinks"><a href="tel:113">Orientación: 113</a><a href="tel:106">Emergencias: 106</a></div></div><div class="surface quiz-card"><span class="mini-icon purple"><svg class="ico"><use href="#ic-book"/></svg></span><h3>Pon a prueba lo aprendido</h3><p>Cuatro preguntas rápidas sobre prevención y señales de alarma.</p><div id="quiz-container"></div></div></div><div class="surface faq-panel"><div class="section-heading compact"><div><h3>Preguntas frecuentes</h3><p>Respuestas breves antes de tomar decisiones.</p></div></div><details><summary>¿Un 80 % significa que tengo dengue?</summary><p>No. Significa que tus respuestas acumularon el 80 % de los puntos de una lista educativa para dengue. No representa probabilidad, precisión ni diagnóstico.</p></details><details><summary>¿Puedo tener ambas enfermedades u otra distinta?</summary><p>Sí. Los síntomas se superponen entre enfermedades. La calculadora no detecta infecciones ni descarta otras causas.</p></details><details><summary>¿Qué hago si tengo señales de alarma?</summary><p>Acude de inmediato a un establecimiento de salud, aunque el porcentaje sea bajo. Para orientación en Perú, comunícate con la Línea 113.</p></details><details><summary>¿El mapa muestra casos confirmados?</summary><p>No. Muestra tus reportes locales y, si Supabase está configurado, observaciones comunitarias moderadas con ubicación generalizada. No representa casos clínicos ni brotes confirmados.</p></details></div><div class="surface source-links"><div><span class="mini-icon teal"><svg class="ico"><use href="#ic-book"/></svg></span><h3>Fuentes de consulta</h3><p>Información para contrastar con las autoridades sanitarias.</p></div><div class="source-buttons"><a href="https://www.gob.pe/41804-que-es-el-dengue-sintomas-y-signos" target="_blank" rel="noopener noreferrer">Guía de dengue del MINSA <svg class="ico"><use href="#ic-arrow"/></svg></a><a href="https://www.cdc.gov/leptospirosis/es/about/index.html" target="_blank" rel="noopener noreferrer">Leptospirosis — CDC <svg class="ico"><use href="#ic-arrow"/></svg></a><a href="https://www.dge.gob.pe/portalnuevo/" target="_blank" rel="noopener noreferrer">CDC Perú <svg class="ico"><use href="#ic-arrow"/></svg></a></div></div></section>
 
         <!-- PROYECTO -->
-        <section class="view" data-view="proyecto" aria-labelledby="about-heading"><div class="page-heading"><div><h1 id="about-heading">Tecnología con un <em>propósito.</em></h1><p>Alerta Chira es una iniciativa educativa que busca facilitar la prevención en la provincia de Sullana.</p></div></div><div class="about-grid"><div class="surface about-intro"><span class="mini-icon teal"><svg class="ico"><use href="#ic-shield"/></svg></span><h2>Qué hacemos</h2><p>Reunimos herramientas de orientación de síntomas, datos meteorológicos, registros personales y acciones de prevención en una sola aplicación accesible desde el navegador.</p><p>La información epidemiológica oficial aún no está integrada automáticamente. Las observaciones pueden enviarse voluntariamente a Supabase, donde esperan moderación antes de que una versión minimizada aparezca en el mapa comunitario.</p></div><div class="surface about-intro"><span class="mini-icon amber"><svg class="ico"><use href="#ic-info"/></svg></span><h2>Qué no hacemos</h2><p>No ofrecemos diagnósticos clínicos, predicciones de casos, probabilidades médicas individuales, tratamientos personalizados ni alertas sanitarias oficiales.</p><p>Los porcentajes de la evaluación son un índice educativo de coincidencia de patrones que no ha sido validado clínicamente.</p></div></div><div class="surface transparency"><h3>Cómo funciona la información</h3><div class="trans-row"><span>Clima actual y pronóstico</span><strong>Open-Meteo (cuando hay conexión)</strong></div><div class="trans-row"><span>Evaluación de síntomas</span><strong>Reglas educativas locales, sin validación clínica</strong></div><div class="trans-row"><span>Registros y seguimiento</span><strong>Locales; solo observaciones ambientales elegidas se envían a Supabase</strong></div><div class="trans-row"><span>Vigilancia epidemiológica</span><strong><a href="./salud.html#situacion">Publicaciones oficiales y corte histórico por distrito</a></strong></div><div class="trans-row"><span>Ubicación</span><strong>Se solicita permiso; envío de ubicación aproximada solo con autorización</strong></div></div><div class="surface methodology" id="metodologia"><div class="section-heading compact"><div><span class="tiny-tag">TRANSPARENCIA DE LA CALCULADORA</span><h3>Cómo se calculan los indicadores</h3><p>Explicación del método, sus límites y fuentes clínicas para consultar.</p></div></div><div class="method-grid"><article><strong>1. Respuestas seleccionadas</strong><p>El sistema suma pesos educativos definidos para cada síntoma y exposición. Las señales de alarma se examinan por separado.</p></article><article><strong>2. Índice comparativo</strong><p>Cada resultado equivale a puntos obtenidos / puntos máximos de su propia lista × 100. No se comparan poblaciones ni se usa una prueba de laboratorio.</p></article><article><strong>3. Orientación segura</strong><p>Un porcentaje bajo no excluye ninguna enfermedad. Los signos de alarma o condiciones especiales priorizan la búsqueda de atención.</p></article></div><p class="method-note"><strong>Importante:</strong> estos pesos son creados para educación y NO tienen validación clínica. Las fuentes describen síntomas, no respaldan la fórmula matemática. <a href="https://www.gob.pe/41804-que-es-el-dengue-sintomas-y-signos" target="_blank" rel="noopener noreferrer">MINSA: dengue</a> · <a href="https://www.cdc.gov/leptospirosis/es/about/index.html" target="_blank" rel="noopener noreferrer">CDC: leptospirosis</a> · <a href="https://www.cdc.gov/dengue/es/treatment/manejo-del-dengue.html" target="_blank" rel="noopener noreferrer">CDC: cuidados</a></p></div><div class="surface data-tools"><div><h3>Privacidad y control de datos</h3><p>La evaluación de síntomas nunca se guarda. El seguimiento y las actividades permanecen locales. Solo los reportes ambientales que autorices se envían a Supabase y necesitan moderación. Puedes exportar, restaurar y borrar tus datos del navegador. La copia de respaldo puede incluir el seguimiento de salud; para borrar observaciones enviadas se requiere la sesión anónima original y conexión. Borrar los datos del navegador sin usar los controles de Alerta Chira no elimina copias remotas. Las copias importadas conservan referencias remotas compatibles, pero los envíos pendientes NO se reactivan automáticamente; la sesión original es necesaria para confirmar eliminaciones.</p></div><div class="data-tool-buttons"><label class="button outline file-import" for="import-all"><svg class="ico"><use href="#ic-download"/></svg> Restaurar copia <input type="file" id="import-all" accept=".json,application/json" hidden></label><label class="backup-private"><input type="checkbox" id="export-private"> Incluir notas de salud y ubicaciones</label><button type="button" class="button outline" id="export-all"><svg class="ico"><use href="#ic-download"/></svg> Exportar mis datos</button><button type="button" class="button danger-outline" id="delete-all"><svg class="ico"><use href="#ic-trash"/></svg> Borrar mis datos</button></div></div><p class="privacy-hint" style="margin:20px 0"><a href="./privacidad.html">Privacidad, datos guardados y limitaciones del servicio</a> · La activación comunitaria requiere verificaciones técnicas adicionales</p><div class="about-bottom">Proyecto educativo independiente · Sullana, Piura, Perú <span>·</span> Versión 4.17.1 · Comunidad desactivada hasta validación</div></section>
+        <section class="view" data-view="proyecto" aria-labelledby="about-heading"><div class="page-heading"><div><h1 id="about-heading">Tecnología con un <em>propósito.</em></h1><p>Alerta Chira es una iniciativa educativa que busca facilitar la prevención en la provincia de Sullana.</p></div></div><div class="about-grid"><div class="surface about-intro"><span class="mini-icon teal"><svg class="ico"><use href="#ic-shield"/></svg></span><h2>Qué hacemos</h2><p>Reunimos herramientas de orientación de síntomas, datos meteorológicos, registros personales y acciones de prevención en una sola aplicación accesible desde el navegador.</p><p>La información epidemiológica oficial aún no está integrada automáticamente. Las observaciones pueden enviarse voluntariamente a Supabase, donde esperan moderación antes de que una versión minimizada aparezca en el mapa comunitario.</p></div><div class="surface about-intro"><span class="mini-icon amber"><svg class="ico"><use href="#ic-info"/></svg></span><h2>Qué no hacemos</h2><p>No ofrecemos diagnósticos clínicos, predicciones de casos, probabilidades médicas individuales, tratamientos personalizados ni alertas sanitarias oficiales.</p><p>Los porcentajes de la evaluación son un índice educativo de coincidencia de patrones que no ha sido validado clínicamente.</p></div></div><div class="surface transparency"><h3>Cómo funciona la información</h3><div class="trans-row"><span>Clima actual y pronóstico</span><strong>Open-Meteo (cuando hay conexión)</strong></div><div class="trans-row"><span>Evaluación de síntomas</span><strong>Reglas educativas locales, sin validación clínica</strong></div><div class="trans-row"><span>Registros y seguimiento</span><strong>Locales; solo observaciones ambientales elegidas se envían a Supabase</strong></div><div class="trans-row"><span>Vigilancia epidemiológica</span><strong><a href="./salud.html#situacion">Publicaciones oficiales y corte histórico por distrito</a></strong></div><div class="trans-row"><span>Ubicación</span><strong>Se solicita permiso; envío de ubicación aproximada solo con autorización</strong></div></div><div class="surface methodology" id="metodologia"><div class="section-heading compact"><div><span class="tiny-tag">TRANSPARENCIA DE LA CALCULADORA</span><h3>Cómo se calculan los indicadores</h3><p>Explicación del método, sus límites y fuentes clínicas para consultar.</p></div></div><div class="method-grid"><article><strong>1. Respuestas seleccionadas</strong><p>El sistema suma pesos educativos definidos para cada síntoma y exposición. Las señales de alarma se examinan por separado.</p></article><article><strong>2. Índice comparativo</strong><p>Cada resultado equivale a puntos obtenidos / puntos máximos de su propia lista × 100. No se comparan poblaciones ni se usa una prueba de laboratorio.</p></article><article><strong>3. Orientación segura</strong><p>Un porcentaje bajo no excluye ninguna enfermedad. Los signos de alarma o condiciones especiales priorizan la búsqueda de atención.</p></article></div><p class="method-note"><strong>Importante:</strong> estos pesos son creados para educación y NO tienen validación clínica. Las fuentes describen síntomas, no respaldan la fórmula matemática. <a href="https://www.gob.pe/41804-que-es-el-dengue-sintomas-y-signos" target="_blank" rel="noopener noreferrer">MINSA: dengue</a> · <a href="https://www.cdc.gov/leptospirosis/es/about/index.html" target="_blank" rel="noopener noreferrer">CDC: leptospirosis</a> · <a href="https://www.cdc.gov/dengue/es/treatment/manejo-del-dengue.html" target="_blank" rel="noopener noreferrer">CDC: cuidados</a></p></div><div class="surface data-tools"><div><h3>Privacidad y control de datos</h3><p>La evaluación de síntomas nunca se guarda. El seguimiento y las actividades permanecen locales. Solo los reportes ambientales que autorices se envían a Supabase y necesitan moderación. Puedes exportar, restaurar y borrar tus datos del navegador. La copia de respaldo puede incluir el seguimiento de salud; para borrar observaciones enviadas se requiere la sesión anónima original y conexión. Borrar los datos del navegador sin usar los controles de Alerta Chira no elimina copias remotas. Las copias importadas conservan referencias remotas compatibles, pero los envíos pendientes NO se reactivan automáticamente; la sesión original es necesaria para confirmar eliminaciones.</p></div><div class="data-tool-buttons"><label class="button outline file-import" for="import-all"><svg class="ico"><use href="#ic-download"/></svg> Restaurar copia <input type="file" id="import-all" accept=".json,application/json" hidden></label><label class="backup-private"><input type="checkbox" id="export-private"> Cifrar e incluir seguimiento y ubicaciones</label><button type="button" class="button outline" id="export-all"><svg class="ico"><use href="#ic-download"/></svg> Exportar mis datos</button><button type="button" class="button danger-outline" id="delete-all"><svg class="ico"><use href="#ic-trash"/></svg> Borrar mis datos</button></div></div><p class="privacy-hint" style="margin:20px 0"><a href="./privacidad.html">Privacidad, datos guardados y limitaciones del servicio</a> · La activación comunitaria requiere verificaciones técnicas adicionales</p><div class="about-bottom">Proyecto educativo independiente · Sullana, Piura, Perú <span>·</span> Versión 4.21.0 · Comunidad desactivada hasta validación</div></section>
       </main>
       <footer class="site-footer"><span>Alerta Chira · Provincia de Sullana</span><span>Uso educativo · No sustituye atención médica</span><a href="tel:113">Línea 113 Salud</a><a href="./terminos.html">Términos</a><a href="./privacidad.html#preferencias">Privacidad y cookies</a><span role="status" data-privacy-feedback></span></footer>
     </div>
@@ -327,12 +310,29 @@
     </div>
     <pre id="consult-preview" class="consult-preview"></pre>
     <div class="care-actions">
-      <button class="button primary" id="consult-print-button" type="button">Imprimir / Guardar PDF</button>
-      <button class="button outline" id="consult-download" type="button">Descargar texto</button>
+      <button class="button primary" id="consult-print-button" type="button">Imprimir ficha</button>
+      <button class="button outline" id="consult-download" type="button">Descargar copia cifrada</button>
       <button class="button outline" id="consult-share" type="button" hidden>Compartir</button>
     </div>
   </dialog>
   <article id="consult-print-sheet" aria-hidden="true"></article>
+  <dialog id="backup-dialog" class="report-dialog" aria-labelledby="backup-title">
+    <form method="dialog" id="backup-form">
+      <h2 id="backup-title">Copia privada</h2>
+      <p id="backup-hint"></p>
+      <label class="field">Contraseña de la copia
+        <input type="password" id="backup-password" required maxlength="256" aria-describedby="backup-hint" autocomplete="off">
+      </label>
+      <label class="field" id="backup-repeat-label">Repite la contraseña
+        <input type="password" id="backup-repeat" maxlength="256" autocomplete="off">
+      </label>
+      <p class="privacy-hint" role="status" id="backup-status"></p>
+      <div class="form-actions">
+        <button class="button primary" id="backup-submit" type="submit">Continuar</button>
+        <button class="button outline" id="backup-cancel" type="button">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="report-dialog" class="report-dialog"><form method="dialog" id="report-form"><div class="dialog-heading"><div><span class="tiny-tag">REPORTE AMBIENTAL PRIVADO</span><h2>Registrar observación</h2><p>Se guardará en tu navegador, salvo que el servicio comunitario esté habilitado y autorices voluntariamente el envío. El guardado requiere espacio disponible.</p></div><button class="round-icon" value="cancel" type="button" id="close-report" aria-label="Cerrar"><svg class="ico"><use href="#ic-close"/></svg></button></div><div class="dialog-fields"><div class="privacy-hint">No escribas direcciones, nombres, teléfonos ni información de pacientes. Puedes registrar el distrito sin compartir coordenadas.</div><label class="field">Distrito<select id="report-district" required><option>Sullana</option><option>Bellavista</option><option>Marcavelica</option><option>Querecotillo</option><option>Salitral</option><option>Lancones</option><option>Ignacio Escudero</option><option>Miguel Checa</option></select></label><label class="field">Situación observada<select id="report-type" required><option value="Agua estancada">Agua estancada</option><option value="Recipientes descubiertos">Recipientes descubiertos</option><option value="Basura acumulada">Basura acumulada</option><option value="Posible agua contaminada">Posible agua contaminada</option><option value="Presencia de roedores">Presencia de roedores</option></select></label><label class="field">Referencia general (sin domicilio ni nombres)<input id="report-description" maxlength="160" placeholder="Ej. Cerca de un parque, zona sin identificar"></label><p class="dialog-location" id="report-coords">Ubicación no indicada: el reporte se guardará solo con distrito, sin marcador. Para un punto aproximado, selecciónalo en el mapa.</p><label class="send-consent"><input type="checkbox" id="report-send" disabled><span><strong>Enviar esta observación para revisión comunitaria</strong><small>Opcional. Envía tipo, distrito, referencia general y ubicación aproximada elegida. La copia queda en Supabase hasta revisión y no se hace pública automáticamente. No incluyas datos personales. Si no tienes una sesión vigente, debes iniciar manualmente el envío y completar la verificación antibots.</small></span></label><p class="privacy-hint" id="report-send-hint">La compartición está desactivada por seguridad.</p><button class="button primary full" type="submit">Guardar observación local <svg class="ico"><use href="#ic-check"/></svg></button></div></form></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>

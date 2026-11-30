@@ -1,14 +1,20 @@
-import { cp, mkdir, rm } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { runInNewContext } from 'node:vm';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { validateEditorial } from '../inteligencia-modelo.mjs';
 
 const source = fileURLToPath(new URL('../',import.meta.url));
 const destination = resolve(source,'dist');
 const files = [
   "_headers", "app.js", "apple-touch-icon.png", "avisos-admin.js", "avisos-salud.css",
   "avisos-salud.js", "barrio-datos.js", "barrio.css", "barrio.html", "barrio.js",
-  "cloud-config.js", "cloud.js", "colegios.css", "colegios.html", "colegios.js",
+  "cloud-config.js", "cloud.js", "datos-locales.js", "ecosistemas.js", "tema.js", "tema.css", "respaldo-privado.js", "offline.js", "colegios.css", "colegios.html", "colegios.js",
   "cuenta-sesion.js", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "index.html",
+  "inteligencia.html", "inteligencia.css", "inteligencia.mjs", "inteligencia-modelo.mjs",
+  "reporte.html", "reporte-admin.html", "reporte.css", "reporte-api.mjs", "reporte.mjs", "reporte-admin.mjs",
+  "inteligencia-fuentes.mjs", "inteligencia-publica.json",
   "lectura.css", "lectura.js", "manifest.json", "mi-cuenta.js", "mi-plan.css",
   "mi-plan.html", "mi-plan.js", "privacidad.css", "privacidad.html", "privacidad.js", "portada.js",
   "salud-datos.js", "salud-facil-en.html", "salud-facil-pt.html", "salud-facil.css", "salud-facil.html",
@@ -20,9 +26,83 @@ const files = [
   "vendor/supabase/supabase.js", "vendor/supabase/LICENSE",
 ];
 
+const staticTypes = /\.(?:html|css|m?js|json|xml|png|webp|woff2|mp3|txt)$/;
+const secretPatterns = /sb_secret_[\w-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----/;
+const jwtPattern = /eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{14,}\.[A-Za-z0-9_-]{18,}/g;
+const catalog = new Map();
+
+function checkPublic(path, bytes) {
+  if (path!=='_headers' && !/\.(?:html|css|m?js|json|xml|txt)$/.test(path)) return;
+  const content = bytes.toString('utf8');
+  if (secretPatterns.test(content)) throw new Error(`Credencial privada en archivo público: ${path}`);
+  for (const match of content.matchAll(jwtPattern)) {
+    let role;
+    try { role=JSON.parse(Buffer.from(match[0].split('.')[1], 'base64url')).role; } catch { continue; }
+    if (role==='service_role' || role==='supabase_admin') throw new Error(`JWT privilegiado en archivo público: ${path}`);
+  }
+}
+
+async function inventory(path) {
+  if (path.endsWith('/')) {
+    for (const entry of await readdir(resolve(source,path),{withFileTypes:true})) {
+      const nested = path + entry.name;
+      if (entry.name.startsWith('.') || entry.isSymbolicLink()) throw new Error(`Entrada no autorizada: ${nested}`);
+      if (entry.isDirectory()) await inventory(nested+'/');
+      else if (staticTypes.test(entry.name) || entry.name==='LICENSE') await inventory(nested);
+      else throw new Error(`Formato ajeno al sitio público: ${nested}`);
+    }
+    return;
+  }
+  const bytes = await readFile(resolve(source,path));
+  checkPublic(path,bytes);
+  catalog.set(path,bytes);
+}
+
+for (const path of files) await inventory(['assets','avisos','vendor/leaflet'].includes(path)?path+'/':path);
+function verifySources(path, globalName, collections) {
+  const context = {window:{}};
+  runInNewContext(catalog.get(path).toString(),context,{timeout:1000});
+  const records = context.window[globalName];
+  for (const collection of collections) {
+    for (const entry of records[collection]) {
+      const source = Array.isArray(entry.source) ? entry.source[1] : entry.source;
+      let link;
+      try { link=new URL(source); } catch { throw new Error(`Falta la fuente en ${path}/${collection}`); }
+      if (link.protocol!=='https:' || link.username || link.password ||
+          /(?:^|[.])(?:localhost|example[.](?:com|org|net)|test|invalid)$/.test(link.hostname) ||
+          entry.demo===true || entry.simulated===true || entry.fixture===true) {
+        throw new Error(`Fuente de prueba o inválida en ${path}/${collection}`);
+      }
+    }
+  }
+}
+
+validateEditorial(JSON.parse(catalog.get('inteligencia-publica.json')));
+
+verifySources('salud-datos.js','ALERTA_CHIRA_SALUD',['notices']);
+verifySources('barrio-datos.js','ALERTA_CHIRA_BARRIO',['events','history','services']);
+
+const {version}=JSON.parse(await readFile(resolve(source,'package.json'),'utf8'));
+const commit = process.env.CF_PAGES_COMMIT_SHA || process.env.GITHUB_SHA || '';
+const revision = /^[0-9a-f]{40}$/i.test(commit) ? commit : null;
+const audio = [...catalog.keys()].filter(path=>path.endsWith('.mp3'));
+const core = [...catalog.keys()].filter(path=>staticTypes.test(path) && !path.endsWith('.txt') && !audio.includes(path) &&
+  !['cloud-config.js','reporte-admin.html','sw.js','registro-reto-worker.js','vendor/supabase/supabase.js'].includes(path) &&
+  !path.startsWith('vendor/altcha/') && !path.startsWith('avisos/'));
+const hash = createHash('sha256');
+for (const [path,bytes] of [...catalog].sort(([a],[b])=>a.localeCompare(b))) hash.update(path+'\0').update(bytes);
+const build = hash.digest('hex').slice(0,12);
+const precache = {key:`alerta-chira-v${version}-${build}`,core,audio};
+catalog.set('release.json',Buffer.from(JSON.stringify({version, revision, build})+'\n'));
+const worker=catalog.get('sw.js').toString().replace('/* BUILD_OFFLINE */ null',JSON.stringify(precache));
+if (worker===catalog.get('sw.js').toString()) throw new Error('Falta el marcador de caché');
+catalog.set('sw.js',Buffer.from(worker));
+
 await rm(destination,{recursive:true,force:true});
 await mkdir(destination,{recursive:true});
-for (const path of files) {
-  await cp(resolve(source,path),resolve(destination,path),{recursive:true});
+for (const [path,bytes] of catalog) {
+  const directories = path.split('/').slice(0,-1);
+  await mkdir(resolve(destination,...directories),{recursive:true});
+  await writeFile(resolve(destination,path),bytes);
 }
-console.log('Publicación estática preparada en dist.');
+console.log(`Publicación ${version} en dist. ${core.length} recursos iniciales y ${audio.length} audios bajo demanda.`);

@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 from playwright.sync_api import expect, sync_playwright
+from browser import CHROMIUM
 
 BASE = (sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8768').rstrip('/')
 API = 'https://colegios-pruebas.supabase.co'
@@ -205,7 +206,7 @@ def login(page,email,password='solo-credencial-de-pruebas'):
 
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path='/usr/bin/chromium')
+    browser = pw.chromium.launch(executable_path=CHROMIUM)
     public = browser.new_page(service_workers='block')
     public.route(BASE+'/cloud-config.js',lambda route:route.fulfill(
         body='window.ALERTA_CHIRA_SUPABASE = {schoolPortalEnabled: false};',

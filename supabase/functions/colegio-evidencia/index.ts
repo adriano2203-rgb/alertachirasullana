@@ -1,6 +1,6 @@
 import { evidenceType } from './contenido.ts';
 
-const origin = 'https://alertachirasullana.netlify.app';
+const origin = Deno.env.get('CHIRA_SITE_ORIGIN') || 'https://alertachirasullana.pages.dev';
 const base = Deno.env.get('SUPABASE_URL');
 const service = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
 const incomingKey = Deno.env.get('SUPABASE_ANON_KEY');
@@ -60,7 +60,7 @@ Deno.serve(async request=>{
   const name=request.headers.get('x-evidence-name') || '';
   const size=Number(request.headers.get('x-evidence-size'));
   const contentLength=request.headers.get('content-length');
-  if (!filename.test(name) || !Number.isInteger(size) || size<1 || size>maxBytes ||
+  if (request.headers.get('content-type')?.split(';')[0].trim().toLowerCase()!=='application/octet-stream' || !filename.test(name) || !Number.isInteger(size) || size<1 || size>maxBytes ||
       (contentLength!==null && Number(contentLength)!==size)) return reply(400,'invalid');
 
   let path:string|null=null;
@@ -72,6 +72,9 @@ Deno.serve(async request=>{
     });
     if (!authentication.ok) return reply(authentication.status>=500 ? 503 : 401,'session');
     const user=await authentication.json();
+    if (typeof user?.id!=='string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(user.id)) {
+      return reply(401,'session');
+    }
     const reservation=await rpc('colegio_reservar_evidencia',{p_usuario:user.id,p_archivo:name,p_bytes:size});
     if (!reservation.ok) return reply(503,'unavailable');
     const result=await reservation.json();

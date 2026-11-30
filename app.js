@@ -10,14 +10,18 @@ const icon = (name) => `<svg class="ico" aria-hidden="true"><use href="#ic-${nam
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const fixed = (n, digits=0) => Number(n).toFixed(digits).replace('.', ',');
-const STORE = 'alerta-chira-v2:'; // Se conserva la clave para mantener datos de la V2
+const localData = window.AlertaChiraDatos;
+const STORE = localData.prefix;
+const {limits,load} = localData;
+const peruDay = new Intl.DateTimeFormat('en-US',{timeZone:'America/Lima',year:'numeric',month:'2-digit',day:'2-digit'});
 const cities = {
   'Sullana': [-4.903, -80.685], 'Bellavista': [-4.896, -80.678],
   'Marcavelica': [-4.886, -80.704], 'Querecotillo': [-4.838, -80.649],
   'Salitral': [-4.858, -80.681], 'Lancones': [-4.641, -80.549],
   'Ignacio Escudero': [-4.838, -80.878], 'Miguel Checa': [-4.901, -80.817]
 };
-const ROUTES = {inicio:'Inicio',evaluacion:'Evaluación de síntomas',territorio:'Mapa del territorio',clima:'Clima y prevención',seguimiento:'Mi seguimiento',comunidad:'Acción comunitaria',aprender:'Aprende y previene',proyecto:'Acerca del proyecto'};
+const ecosystems = window.AlertaChiraEcosistemas;
+const ROUTES = {inicio:'Inicio',...ecosystems.titles,evaluacion:'Evaluación de síntomas',territorio:'Mapa del territorio',clima:'Clima y prevención',seguimiento:'Mi seguimiento',comunidad:'Acción comunitaria',aprender:'Aprende y previene',proyecto:'Acerca del proyecto'};
 const symptoms = [
   {id:'fiebre',name:'Fiebre',d:2,l:2},
   {id:'ocular',name:'Dolor detrás de los ojos',d:3,l:0},
@@ -57,56 +61,61 @@ const quiz = [
   {q:'¿Qué ayuda a prevenir criaderos de mosquitos?',a:['Tapar y limpiar los depósitos de agua','Dejar envases en el patio','Almacenar agua al aire libre'],correct:0,explain:'Eliminar y cubrir depósitos reduce lugares donde se reproduce el mosquito.'}
 ];
 
-const healthKeys = ['tracker','care-plan'];
-let persistHealth = false;
-try { persistHealth = sessionStorage.getItem(STORE+'health-persist') === 'true'; } catch {}
-function storageFor(key) {
-  return healthKeys.includes(key) && !persistHealth ? sessionStorage : localStorage;
-}
-function load(key, fallback) {
-  try { return JSON.parse(storageFor(key).getItem(STORE+key)) ?? fallback; }
-  catch { return fallback; }
-}
 function save(key, value) {
   return saveBatch({[key]:value});
 }
-function saveBatch(next) {
-  const old = new Map();
+function saveBatch(changes) {
+  if (localData.saveBatch(changes)) return true;
+  toast('No se guardaron los cambios: almacenamiento no disponible o lleno.');
+  return false;
+}
+
+function readRows(key, valid) {
+  const rows = load(key,[]);
+  return Array.isArray(rows) ? rows.filter(valid) : [];
+}
+
+function readTracker() {
+  return readRows('tracker', entry => entry && isoDate(entry.date) &&
+    (entry.temp === null || (Number.isFinite(entry.temp) && entry.temp >= 34 && entry.temp <= 43)));
+}
+
+function validBrigade(entry) {
+  return entry && typeof entry.id==='string' && typeof entry.team==='string' &&
+    entry.team.length>0 && entry.team.length<100 && isoDate(entry.date) && entry.date<=localISODate() &&
+    [entry.homes,entry.containers].every(count=>Number.isInteger(count) && count>=0 && count<=100000);
+}
+
+async function changeCollection(key, valid, update) {
   try {
-    for (const key of Object.keys(next)) {
-      const storage = storageFor(key);
-      old.set(key,{storage,value:storage.getItem(STORE+key)});
-    }
-    for (const [key,value] of Object.entries(next)) {
-      const {storage} = old.get(key);
-      const payload = JSON.stringify(value);
-      storage.setItem(STORE+key,payload);
-      if (storage.getItem(STORE+key) !== payload) throw new Error('Almacenamiento no verificable');
-    }
-    return true;
+    return await localData.exclusive(() => {
+      const current = readRows(key, valid);
+      const next = update(current);
+      if (!next) return false;
+      if (!save(key,next)) return false;
+      if (key==='reports') { reports=next; renderReports(); }
+      if (key==='brigades') { brigades=next; renderBrigades(); }
+      return true;
+    });
   } catch {
-    for (const [key,{storage,value}] of old) {
-      try {
-        if (value === null) storage.removeItem(STORE+key);
-        else storage.setItem(STORE+key,value);
-      } catch {}
-    }
-    toast('No se guardaron los cambios: almacenamiento no disponible o lleno.');
+    toast('No se pudo confirmar el cambio en este navegador.');
     return false;
   }
 }
-function readTracker() {
-  const rows = load('tracker',[]);
-  return Array.isArray(rows) ? rows.filter(e => e && isoDate(e.date) &&
-    (e.temp === null || (Number.isFinite(e.temp) && e.temp >= 34 && e.temp <= 43))).slice(-365) : [];
+
+function appendWithinLimit(key, rows, record) {
+  if (rows.length < limits[key]) return [...rows,record];
+  toast('Se alcanzó el límite de esta lista. Exporta una copia y libera espacio antes de agregar otro registro.');
+  return null;
 }
 function isUUID(s){return typeof s==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(s);}
-let district = cities[load('district','Sullana')] ? load('district','Sullana') : 'Sullana';
-let reports = Array.isArray(load('reports',[])) ? load('reports',[]).filter(validReport).slice(-500) : [];
+const savedDistrict = load('district','Sullana');
+let district = Object.hasOwn(cities,savedDistrict) ? savedDistrict : 'Sullana';
+let reports = readRows('reports',validReport);
 let carePlan = normalizeCarePlan(load('care-plan',null));
 let consultation = null;
 let tracker = readTracker();
-let brigades = Array.isArray(load('brigades',[])) ? load('brigades',[]).filter(e=>e&&typeof e.id==='string'&&typeof e.team==='string'&&e.team.length<100).slice(-300) : [];
+let brigades = readRows('brigades',validBrigade);
 let prevention = Array.isArray(load('prevention',[])) ? load('prevention',[]).map(Boolean).slice(0,6) : [];
 const savedWeather = load('weather', {});
 let weatherCache = savedWeather && typeof savedWeather === 'object' ? savedWeather : {};
@@ -125,7 +134,7 @@ function inTerritory([lat,lon]){
   return Number.isFinite(lat) && Number.isFinite(lon) && lat>-5.5 && lat<-4.2 && lon>-81.4 && lon<-80.1;
 }
 function validReport(r){
- if(!r||typeof r.id!=='string'||r.id.length>70||!cities[r.district]||typeof r.type!=='string'||r.type.length>100)return false;
+ if(!r||typeof r.id!=='string'||r.id.length>70||!Object.hasOwn(cities,r.district)||typeof r.type!=='string'||r.type.length>100)return false;
  const hasPoint=r.lat!==null&&r.lat!==undefined&&r.lon!==null&&r.lon!==undefined&&r.lat!==''&&r.lon!=='';
  if(!hasPoint)return true;
  const lat=Number(r.lat),lon=Number(r.lon);
@@ -133,7 +142,7 @@ function validReport(r){
 }
 function hasPoint(r){return r.geoSource==='usuario'&&r.lat!==null&&r.lat!==undefined&&r.lat!==''&&r.lon!==null&&r.lon!==undefined&&r.lon!==''&&Number.isFinite(Number(r.lat))&&Number.isFinite(Number(r.lon))&&Number(r.lat)!==0&&Number(r.lon)!==0;}
 
-function localISODate(date=new Date()) {const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Lima',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date);const d=Object.fromEntries(parts.map(x=>[x.type,x.value]));return `${d.year}-${d.month}-${d.day}`;}
+function localISODate(date=new Date()) {const parts=peruDay.formatToParts(date);const d=Object.fromEntries(parts.map(x=>[x.type,x.value]));return `${d.year}-${d.month}-${d.day}`;}
 function dateLabel(iso){try{return new Date(`${iso}T12:00:00`).toLocaleDateString('es-PE',{day:'numeric',month:'short'});}catch{return iso;}}
 function toast(message){const n=$('#toast');n.textContent=message;n.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.classList.remove('show'),3400);}
 function download(text,filename,mime='text/plain'){const blob=new Blob([text],{type:mime});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
@@ -153,12 +162,13 @@ function animateRoute(incoming, previous) {
   const target = name === 'evaluacion' ? $('.page-heading', incoming) : incoming;
   const tokens = getComputedStyle(target);
   routeAnimation = target.animate(
-    [{transform:`translate3d(${direction*16}px, 6px, 0)`, opacity:.55}, {transform:'none', opacity:1}],
+    [{transform:`translate3d(${direction*9}px, 3px, 0)`, opacity:.78}, {transform:'none', opacity:1}],
     {duration:parseFloat(tokens.getPropertyValue('--motion-route')), easing:tokens.getPropertyValue('--motion-ease').trim()}
   );
 }
 
 function positionNavMarker(link, animate = false) {
+  if (!link) return;
   const marker = $('.nav-marker');
   marker.toggleAttribute('data-motion', animate);
   marker.style.height = `${link.offsetHeight}px`;
@@ -174,6 +184,13 @@ function setMobileMenu(open, restoreFocus = false, pointer = false) {
   $('#sidebar-mask').toggleAttribute('data-motion', pointer);
   sidebar.classList.toggle('open', open);
   sidebar.inert = compactNavigation.matches && !open;
+  if (open) {
+    sidebar.setAttribute('role','dialog');
+    sidebar.setAttribute('aria-modal','true');
+  } else {
+    sidebar.setAttribute('role','complementary');
+    sidebar.removeAttribute('aria-modal');
+  }
   $('#sidebar-mask').classList.toggle('open', open);
   toggle.setAttribute('aria-expanded', String(open));
   $('.workspace').inert = open;
@@ -188,7 +205,14 @@ function bindMobileMenu() {
   $('#close-menu').addEventListener('click', event => setMobileMenu(false, true, event.detail > 0));
   $('#sidebar-mask').addEventListener('click', event => setMobileMenu(false, true, event.detail > 0));
   window.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && sidebar.classList.contains('open')) setMobileMenu(false, true);
+    if (!sidebar.classList.contains('open')) return;
+    if (event.key === 'Escape') setMobileMenu(false,true);
+    if (event.key !== 'Tab') return;
+    const items=$$('a[href],button,select',sidebar)
+      .filter(element=>!element.disabled && element.tabIndex>=0 && element.getClientRects().length);
+    const index=items.indexOf(document.activeElement);
+    if(event.shiftKey && index<=0){event.preventDefault();items.at(-1)?.focus();}
+    else if(!event.shiftKey && index===items.length-1){event.preventDefault();items[0]?.focus();}
   });
   compactNavigation.addEventListener('change', event => {
     if (!event.matches && sidebar.classList.contains('open')) setMobileMenu(false);
@@ -206,23 +230,33 @@ function linkNavigation(){
   if (route === 'content' && navigationHasMounted) return;
   const view = Object.hasOwn(ROUTES, route) ? route : 'inicio';
   const previous = $('.view.active')?.dataset.view;
-  if (navigationHasMounted && previous === view) return;
+  const incoming = $(`[data-view="${view}"]`);
+  const openReport = view === 'territorio' && territoryAction() === 'reporte';
+  const reportDialog = $('#report-dialog');
+  if(previous==='territorio' && !openReport && reportDialog.open)reportDialog.close();
+  if (navigationHasMounted && previous === view) {
+    pointerRoute = null;
+    if(openReport && !reportDialog.open)$('#open-report').click();
+    if(view==='territorio')void initMap();
+    return;
+  }
   const pointer = navigationHasMounted && pointerRoute === view && previous !== view;
   pointerRoute = null;
   routeAnimation?.cancel();
   routeAnimation = null;
   $$('.view').forEach(element => element.classList.toggle('active', element.dataset.view === view));
+  const parent=ecosystems.parents[view];
   $$('[data-nav]').forEach(link => {
     const active = link.dataset.nav === view;
-    link.classList.toggle('active', active);
-    if (active) link.setAttribute('aria-current', 'page');
+    const containingView = link.dataset.nav === parent;
+    link.classList.toggle('active', active || containingView);
+    if (active || containingView) link.setAttribute('aria-current', active?'page':'location');
     else link.removeAttribute('aria-current');
   });
-  $('#crumb-title').textContent = ROUTES[view];
+  $('#crumb-title').textContent = parent ? `${ROUTES[parent]} · ${ROUTES[view]}` : ROUTES[view];
   document.title = `${ROUTES[view]} · Alerta Chira`;
   if ($('#sidebar').classList.contains('open')) setMobileMenu(false, false, pointer);
   positionNavMarker($('[data-nav].active'), pointer);
-  const incoming = $('.view.active');
   const heading = $('h1', incoming);
   if (navigationHasMounted && heading) {
     heading.tabIndex = -1;
@@ -236,9 +270,8 @@ function linkNavigation(){
     detail:{view,firstVisit,animate:!motionReduced() && (firstVisit || pointer)},
   }));
   if(view==='territorio'){
-    initMap();
-    window.AlertaChiraZones?.focusFromLink();
-    void window.AlertaChiraZones?.refresh();
+    if(openReport)$('#open-report').click();
+    void initMap();
     if(cloud?.configured && !communityUpdated)loadCommunityReports();
   }
   if(view==='clima')getWeather();
@@ -388,7 +421,7 @@ function saveCarePlan(event){
   if(!next){$('#care-plan-status').textContent='Agrega una indicación o una fecha para guardar el seguimiento.';return;}
   if(!save('care-plan',next))return;
   carePlan=next;
-  renderCarePlan('Seguimiento guardado en este navegador.');
+  renderCarePlan('Seguimiento guardado en esta página.');
   renderHealthTimeline();
 }
 function clearCarePlan(){
@@ -404,8 +437,8 @@ function downloadCareCalendar(){
   const timestamp=new Date().toISOString().replace(/[-:]|\.\d{3}/g,'');
   const lines=[
     'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Alerta Chira//Calendario de salud//ES',
-    'BEGIN:VEVENT',`UID:control-${day}@alertachira.local`,`DTSTAMP:${timestamp}`,
-    `DTSTART;VALUE=DATE:${day}`,'SUMMARY:Control de salud',
+    'BEGIN:VEVENT',`UID:recordatorio-${day}@alertachira.local`,`DTSTAMP:${timestamp}`,
+    `DTSTART;VALUE=DATE:${day}`,'SUMMARY:Recordatorio',
     'END:VEVENT','END:VCALENDAR',''
   ];
   download(lines.join('\r\n'),'alerta-chira-control.ics','text/calendar;charset=utf-8');
@@ -427,6 +460,7 @@ function openConsultation(source, pointer){
   $('#consult-note').value='';
   $('#consult-temperatures').disabled=!tracker.some(entry=>Number.isFinite(entry.temp));
   $('#consult-temperatures').checked=!$('#consult-temperatures').disabled;
+  $('.consult-fields').hidden=false;
   renderConsultation();
   const dialog=$('#consult-dialog');
   dialog.toggleAttribute('data-motion',pointer);
@@ -434,6 +468,7 @@ function openConsultation(source, pointer){
 }
 function consultationText(){
   if(!consultation)return '';
+  if(typeof consultation.restored==='string')return consultation.restored;
   const lines=['Ficha para la consulta · Alerta Chira','Datos anotados por la persona',''];
   const onset=$('#consult-onset').value;
   const note=$('#consult-note').value.trim();
@@ -488,14 +523,16 @@ function bindHealth(){
   $('#consult-print-button').addEventListener('click',printConsultation);
   window.addEventListener('afterprint',clearConsultPrint);
   $('#consult-download').addEventListener('click',()=>{
-    if($('#consult-onset').reportValidity())download(consultationText(),'ficha-consulta-alerta-chira.txt');
+    if($('#consult-onset').reportValidity())void downloadPrivateBackup({
+      project:'Alerta Chira',version:5,scope:'consultation',text:consultationText(),
+    });
   });
   if(navigator.share){
     $('#consult-share').hidden=false;
     $('#consult-share').addEventListener('click',async()=>{
       if(!$('#consult-onset').reportValidity())return;
       try{await navigator.share({title:'Ficha para la consulta',text:consultationText()});}
-      catch(error){if(error.name!=='AbortError')toast('No se pudo compartir. Puedes descargar la ficha como texto.');}
+      catch(error){if(error.name!=='AbortError')toast('No se pudo compartir. Puedes descargar una copia cifrada de la ficha.');}
     });
   }
 }
@@ -517,17 +554,36 @@ function setMapPoint(point, showPopup = false){
   if(showPopup && mapMarker)mapMarker.openPopup();
 }
 
-function initMap(){
+let leafletRequest;
+async function initMap(){
   const el = $('#territory-map');
   if(!el.clientWidth)return;
   if(map){
     map.invalidateSize({debounceMoveend:true});
+    focusTerritoryAction();
     return;
   }
   const status = $('#map-status');
   if(!window.L){
-    status.textContent='El mapa integrado no está disponible. Puedes abrir Google Maps o registrar por distrito.';
-    return;
+    status.textContent='Preparando el mapa interactivo…';
+    el.setAttribute('aria-busy','true');
+    try {
+      leafletRequest ??= new Promise((resolve,reject)=>{
+        const script=document.createElement('script');
+        script.src='./vendor/leaflet/leaflet.js';
+        script.onload=resolve;
+        script.onerror=()=>{script.remove();reject(new Error('Leaflet no disponible'));};
+        document.head.append(script);
+      });
+      await leafletRequest;
+    } catch {
+      leafletRequest=null;
+      status.textContent='No se pudo cargar el mapa integrado. Puedes abrir Google Maps o registrar por distrito.';
+      return;
+    } finally {
+      el.setAttribute('aria-busy','false');
+    }
+    if(map||!el.clientWidth)return;
   }
   map = L.map(el,{
     zoomControl:true,scrollWheelZoom:false,
@@ -590,6 +646,19 @@ function initMap(){
   drawDistrictMarker();
   drawReports();
   if(pickedPoint)setMapPoint(pickedPoint);
+  focusTerritoryAction();
+  void window.AlertaChiraZones?.refresh();
+}
+function territoryAction(){
+  return new URLSearchParams(location.hash.split('?')[1]).get('accion');
+}
+function focusTerritoryAction() {
+  if(territoryAction()==='zona'){
+    $('#zone-pick').focus({preventScroll:true});
+    $('#zone-pick').scrollIntoView({behavior:'instant',block:'center'});
+  }else{
+    window.AlertaChiraZones?.focusFromLink();
+  }
 }
 function drawDistrictMarker(){
   if(!map)return;
@@ -638,15 +707,14 @@ function renderReports(){
 async function saveReport(event){
  event.preventDefault();
  const type=$('#report-type').value,description=$('#report-description').value.trim().slice(0,160),where=$('#report-district').value;
- if(!cities[where]){toast('Distrito no válido');return;}
+ if(!Object.hasOwn(cities,where)){toast('Distrito no válido');return;}
  const sendCopy=cloud?.configured===true && $('#report-send').checked;
  if($('#report-send').checked&&!cloud?.configured){toast('El envío comunitario está desactivado. Solo se guardará de forma local.');return;}
  const point=pickedPoint&&where===district?pickedPoint:null;
  const r={id:`r-${typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.floor(Math.random()*99999)}`}`,date:localISODate(),district:where,type,description,lat:point?Number(point[0].toFixed(3)):null,lon:point?Number(point[1].toFixed(3)):null,status:'local-no-verificado',geoSource:point?'usuario':'distrito',cloudRequested:sendCopy,cloudId:null,cloudState:sendCopy?'pendiente-local':null};
- if(!validReport(r)){toast('El reporte tiene datos inválidos; revisa la ubicación.');return;}
- const next=[...reports,r].slice(-500);
- if(!save('reports',next))return;  // La confirmación y el cierre requieren persistencia verificada.
- reports=next;renderReports();$('#report-dialog').removeAttribute('data-motion');$('#report-dialog').close();$('#report-description').value='';$('#report-send').checked=false;setMapPoint(null);$('#location-status').textContent='';
+ if(!Array.from($('#report-type').options).some(option=>option.value===type)||!validReport(r)){toast('El reporte tiene datos inválidos; revisa la ubicación.');return;}
+ if(!await changeCollection('reports',validReport,rows=>appendWithinLimit('reports',rows,r)))return;
+ $('#report-dialog').removeAttribute('data-motion');$('#report-dialog').close();$('#report-description').value='';$('#report-send').checked=false;setMapPoint(null);$('#location-status').textContent='';
  if(mapMarker&&map){map.removeLayer(mapMarker);mapMarker=null;}
  if(!sendCopy){toast('Observación guardada en este dispositivo; no se compartió.');return;}
  toast('Guardada localmente y pendiente de enviar. Usa «Sincronizar reportes».');
@@ -656,7 +724,7 @@ async function saveReport(event){
 
 async function syncPendingReports(interactive=false){
  if(syncBusy||!cloud?.configured||!navigator.onLine)return;
- const queue=reports.filter(r=>r.cloudRequested&&!r.cloudId&&!r.importedPending);
+ const queue=readRows('reports',validReport).filter(r=>r.cloudRequested&&!r.cloudId&&!r.importedPending);
  if(!queue.length){if(interactive)toast('No hay reportes nuevos esperando envío.');return;}
  if(interactive){
   try{await cloud.beginIdentity();}catch(e){toast('No se pudo verificar el envío: '+String(e?.message||'').slice(0,100));return;}
@@ -665,15 +733,19 @@ async function syncPendingReports(interactive=false){
  if(!identity){if(interactive)toast('Necesitas completar la verificación para enviar reportes.');return;}
  syncBusy=true;let successes=0,failures=0,persistFailures=0;
  for(const r of queue){
-  if(!reports.some(x=>x.id===r.id))continue;
+  if(!readRows('reports',validReport).some(x=>x.id===r.id&&!x.cloudId))continue;
   try {
    const response=await cloud.submit(r);
-   if(!reports.some(x=>x.id===r.id)){
-    try{await cloud.deleteMine(response.id);}catch{toast('Revisa un envío eliminado que quedó en el servidor.');}continue;
+   let missing=false;
+   const saved=await changeCollection('reports',validReport,rows=>{
+    if(!rows.some(x=>x.id===r.id)){missing=true;return null;}
+    return rows.map(x=>x.id===r.id?{...x,cloudId:response.id,cloudState:response.state||'pendiente',status:'en-revision'}:x);
+   });
+   if(missing){
+    try{await cloud.deleteMine(response.id);}catch{toast('Revisa un envío eliminado que quedó en el servidor.');}
+    continue;
    }
-   const next=reports.map(x=>x.id===r.id?{...x,cloudId:response.id,cloudState:response.state||'pendiente',status:'en-revision'}:x);
-   if(!save('reports',next)){persistFailures++;continue;}
-   reports=next;successes++;
+   if(saved)successes++;else persistFailures++;
   }catch(e){failures++;console.warn('Alerta Chira: envío:',e?.message||e);}
  }
  syncBusy=false;renderReports();
@@ -697,7 +769,7 @@ async function loadCommunityReports(){
  communityLoading=true;communityStatus('Consultando observaciones revisadas...');
  try{
   const data=await cloud.publicReports();
-  communityReports=data.filter(r=>r&&cities[r.district]&&typeof r.category==='string'&&r.category.length<=100).map(r=>({
+  communityReports=data.filter(r=>r&&Object.hasOwn(cities,r.district)&&typeof r.category==='string'&&r.category.length<=100).map(r=>({
    ...r,approx_lat:r.approx_lat===null?null:Number(r.approx_lat),approx_lon:r.approx_lon===null?null:Number(r.approx_lon)
   }));
   communityUpdated=new Date().toISOString();
@@ -706,15 +778,17 @@ async function loadCommunityReports(){
   const statuses=await cloud.myStatuses();
   if(statuses.length){
    const ids=new Map(statuses.map(r=>[r.local_id,r]));
-   const updated=reports.map(r=>{const own=ids.get(r.id);return own?{...r,cloudRequested:true,cloudId:own.id,cloudState:own.estado,importedPending:false}:r;});
-   if(save('reports',updated)){reports=updated;renderReports();}
+   await changeCollection('reports',validReport,rows=>rows.map(r=>{
+    const own=ids.get(r.id);
+    return own?{...r,cloudRequested:true,cloudId:own.id,cloudState:own.estado,importedPending:false}:r;
+   }));
   }
  }catch(e){communityStatus(`No fue posible consultar Supabase. ${e?.message||'Verifica la configuración.'}`);}
  finally{communityLoading=false;}
 }
 
 async function deleteReportById(id){
- const r=reports.find(x=>x.id===id);if(!r)return;
+ const r=readRows('reports',validReport).find(x=>x.id===id);if(!r)return;
  if(syncBusy){toast('Hay una sincronización activa. Inténtalo después para evitar envíos simultáneos.');return;}
  if(r.status==='envio-solicitado-no-verificado'&&!r.cloudId){
   if(!confirm('Este reporte antiguo pudo llegar a Netlify Forms. El borrado aquí no elimina esa copia remota. ¿Continuar?'))return;
@@ -723,12 +797,11 @@ async function deleteReportById(id){
   if(!confirm('¿Borrar del servidor y del dispositivo? Necesitas la sesión original para confirmar el borrado remoto.'))return;
   try {await cloud.deleteMine(r.cloudId);}catch(e){toast('Borrado remoto no confirmado: '+String(e?.message||'').slice(0,95));return;}
  }
- const next=reports.filter(x=>x.id!==id);
- if(!save('reports',next)){toast('No se pudo guardar el borrado local. Vuelve a intentarlo.');return;}
- reports=next;renderReports();toast('Observación eliminada de este dispositivo'+(r.cloudId?' y del servidor.':'.'));
+ if(!await changeCollection('reports',validReport,rows=>rows.filter(x=>x.id!==id)))return;
+ toast('Observación eliminada de este dispositivo'+(r.cloudId?' y del servidor.':'.'));
 }
 
-function exportReports(){if(!reports.length){toast('Todavía no hay reportes para exportar.');return;}download(csvData(['Fecha','Distrito','Tipo','Referencia','Latitud aproximada','Longitud aproximada','Estado'],reports.map(r=>[r.date,r.district,r.type,r.description,hasPoint(r)?r.lat:'',hasPoint(r)?r.lon:'','Local / no verificado'])),`alerta-chira-reportes-${localISODate()}.csv`,'text/csv;charset=utf-8');}
+function exportReports(){reports=readRows('reports',validReport);if(!reports.length){toast('Todavía no hay reportes para exportar.');return;}download(csvData(['Fecha','Distrito','Tipo','Referencia','Latitud aproximada','Longitud aproximada','Estado'],reports.map(r=>[r.date,r.district,r.type,r.description,hasPoint(r)?r.lat:'',hasPoint(r)?r.lon:'','Local / no verificado'])),`alerta-chira-reportes-${localISODate()}.csv`,'text/csv;charset=utf-8');}
 function getMyLocation(){
   const status = $('#location-status');
   const button = $('#my-location');
@@ -959,16 +1032,37 @@ function renderTracker(){
 }
 function drawTrackerChart(){const records=tracker.filter(r=>Number.isFinite(r.temp)).slice(-14),el=$('#tracker-chart');if(!records.length){el.innerHTML=`<div class="empty-state">${icon('trend')}<strong>Aún no hay temperaturas</strong><p>Introduce una temperatura entre 34 y 43 °C para visualizar la evolución.</p></div>`;return;}
  const w=580,h=260,left=44,right=18,top=25,bottom=39,tw=w-left-right,th=h-top-bottom,min=clamp(Math.floor(Math.min(...records.map(r=>r.temp))-1),33,42),max=clamp(Math.ceil(Math.max(...records.map(r=>r.temp))+1),35,44),span=Math.max(1,max-min);const xx=i=>left+(records.length===1?tw/2:i*tw/(records.length-1)),yy=t=>top+th-(t-min)/span*th;
- let inner='';for(let i=0;i<=4;i++){const t=min+span*i/4,y=yy(t);inner+=`<line x1="${left}" y1="${y}" x2="${w-right}" y2="${y}" stroke="#e9f1ed" stroke-dasharray="4 5"/><text x="${left-9}" y="${y+4}" text-anchor="end" font-size="11" fill="#9eb0a8">${fixed(t,1)}</text>`;}
- const points=records.map((r,i)=>`${xx(i)},${yy(r.temp)}`).join(' ');inner+=`<polyline points="${points}" fill="none" stroke="#1c9b87" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;records.forEach((r,i)=>{inner+=`<circle cx="${xx(i)}" cy="${yy(r.temp)}" r="4.5" fill="#1d9d86" stroke="#fff" stroke-width="2"/><text x="${xx(i)}" y="${h-15}" text-anchor="middle" font-size="10" fill="#8fa49e">${esc(r.date.slice(5))}</text>`;});el.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Gráfico de temperatura en grados Celsius">${inner}</svg>`;
+ let inner='';for(let i=0;i<=4;i++){const t=min+span*i/4,y=yy(t);inner+=`<line x1="${left}" y1="${y}" x2="${w-right}" y2="${y}" stroke="#e9f1ed" stroke-dasharray="4 5"/><text x="${left-9}" y="${y+4}" text-anchor="end" font-size="11" fill="#49625a">${fixed(t,1)}</text>`;}
+ const points=records.map((r,i)=>`${xx(i)},${yy(r.temp)}`).join(' ');inner+=`<polyline points="${points}" fill="none" stroke="#1c9b87" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;records.forEach((r,i)=>{inner+=`<circle cx="${xx(i)}" cy="${yy(r.temp)}" r="4.5" fill="#1d9d86" stroke="#fff" stroke-width="2"/><text x="${xx(i)}" y="${h-15}" text-anchor="middle" font-size="10" fill="#49625a">${esc(r.date.slice(5))}</text>`;});el.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Gráfico de temperatura en grados Celsius">${inner}</svg>`;
 }
-function saveTracker(e){e.preventDefault();const date=$('#tracker-date').value,tempText=$('#tracker-temp').value.trim(),temp=tempText===''?null:Number(tempText),notes=$('#tracker-notes').value.trim().slice(0,300),feeling=$('#tracker-feeling').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>localISODate()){toast('Selecciona una fecha válida que no sea futura.');return;}if(temp!==null&&(!Number.isFinite(temp)||temp<34||temp>43)){toast('Ingresa una temperatura válida entre 34 y 43 °C.');return;}if(temp===null&&!notes){toast('Ingresa una temperatura o una observación.');return;}const value={date,temp,notes,feeling};const next=[...tracker.filter(x=>x.date!==date),value].sort((a,b)=>a.date.localeCompare(b.date));if(!save('tracker',next))return;tracker=next;renderTracker();$('#tracker-notes').value='';$('#tracker-temp').value='';toast('Registro guardado localmente.');}
-function exportTracker(){if(!tracker.length){toast('No hay registros para exportar.');return;}download(csvData(['Fecha','Temperatura_C','Estado','Observaciones'],tracker.map(r=>[r.date,r.temp??'',r.feeling,r.notes])),`alerta-chira-seguimiento-${localISODate()}.csv`,'text/csv;charset=utf-8');}
+function saveTracker(e){e.preventDefault();const date=$('#tracker-date').value,tempText=$('#tracker-temp').value.trim(),temp=tempText===''?null:Number(tempText),notes=$('#tracker-notes').value.trim().slice(0,300),feeling=$('#tracker-feeling').value;if(!isoDate(date)||date>localISODate()){toast('Selecciona una fecha válida que no sea futura.');return;}if(temp!==null&&(!Number.isFinite(temp)||temp<34||temp>43)){toast('Ingresa una temperatura válida entre 34 y 43 °C.');return;}if(temp===null&&!notes){toast('Ingresa una temperatura o una observación.');return;}const value={date,temp,notes,feeling};const others=tracker.filter(x=>x.date!==date);const updated=appendWithinLimit('tracker',others,value);if(!updated)return;const next=updated.sort((a,b)=>a.date.localeCompare(b.date));if(!save('tracker',next))return;tracker=next;renderTracker();$('#tracker-notes').value='';$('#tracker-temp').value='';toast('Registro guardado en esta página.');}
+function exportTracker(){
+ if(!tracker.length&&!carePlan){toast('No hay seguimiento para exportar.');return;}
+ return downloadPrivateBackup({project:'Alerta Chira',version:5,scope:'health',tracker,carePlan});
+}
 
 function renderPrevention(){const el=$('#prevention-options');el.innerHTML=precautions.map((p,i)=>`<label class="prevention-item"><input type="checkbox" data-prevent-index="${i}" ${prevention[i]?'checked':''}><span><strong>${esc(p.name)}</strong><small>${esc(p.detail)}</small></span></label>`).join('');const count=prevention.filter(Boolean).length;const percent=Math.round(100*count/6);$('#prevention-percent').textContent=`${percent}%`;$('#prevention-progress').style.width=`${percent}%`;$('#prevention-counter').textContent=`${count} de 6 acciones completadas`;}
 function renderBrigades(){const el=$('#brigade-list');if(!brigades.length){el.innerHTML='<div class="empty-state"><strong>Sin actividades registradas</strong><p>Agrega una actividad de brigada para iniciar la bitácora.</p></div>';return;}el.innerHTML=[...brigades].reverse().map(b=>`<div class="brigade-entry"><div><strong>${esc(b.team)}</strong><small>${esc(b.date)} · ${Number(b.homes)} viviendas orientadas · ${Number(b.containers)} recipientes protegidos</small></div><button type="button" data-delete-brigade="${esc(b.id)}" aria-label="Eliminar actividad">${icon('trash')}</button></div>`).join('');}
-function saveBrigade(e){e.preventDefault();const team=$('#brigade-team').value.trim().slice(0,70),date=$('#brigade-date').value,homes=Number($('#brigade-homes').value),containers=Number($('#brigade-containers').value);if(!team||!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>localISODate()||![homes,containers].every(x=>Number.isInteger(x)&&x>=0&&x<=100000)){toast('Revisa la fecha y los valores registrados.');return;}const next=[...brigades,{id:`b-${Date.now()}-${Math.floor(Math.random()*9999)}`,team,date,homes,containers}];if(!save('brigades',next))return;brigades=next;renderBrigades();$('#brigade-form').reset();$('#brigade-date').value=localISODate();toast('Actividad guardada en este dispositivo.');}
-function exportBrigades(){if(!brigades.length){toast('Aún no hay brigadas registradas.');return;}download(csvData(['Fecha','Equipo','Viviendas orientadas','Recipientes protegidos'],brigades.map(b=>[b.date,b.team,b.homes,b.containers])),`alerta-chira-brigadas-${localISODate()}.csv`,'text/csv;charset=utf-8');}
+async function saveBrigade(event) {
+  event.preventDefault();
+  const values = ['brigade-homes','brigade-containers'].map(id=>document.getElementById(id).value);
+  const record = {
+    id:`b-${globalThis.crypto?.randomUUID?.() || Date.now()+'-'+Math.random()}`,
+    team:$('#brigade-team').value.trim(),
+    date:$('#brigade-date').value,
+    homes:Number(values[0]),
+    containers:Number(values[1]),
+  };
+  if (values.some(value=>value==='') || record.team.length>70 || !validBrigade(record)) {
+    toast('Revisa la fecha, el nombre del equipo y los valores registrados.');
+    return;
+  }
+  if (!await changeCollection('brigades',validBrigade,rows=>appendWithinLimit('brigades',rows,record))) return;
+  event.target.reset();
+  $('#brigade-date').value=localISODate();
+  toast('Actividad guardada en este dispositivo.');
+}
+function exportBrigades(){brigades=readRows('brigades',validBrigade);if(!brigades.length){toast('Aún no hay brigadas registradas.');return;}download(csvData(['Fecha','Equipo','Viviendas orientadas','Recipientes protegidos'],brigades.map(b=>[b.date,b.team,b.homes,b.containers])),`alerta-chira-brigadas-${localISODate()}.csv`,'text/csv;charset=utf-8');}
 
 function renderQuiz(){const root=$('#quiz-container');if(quizIndex>=quiz.length){root.innerHTML=`<h4 class="quiz-q">Terminaste el cuestionario.</h4><p>Respondiste correctamente ${quizScore} de ${quiz.length} preguntas.</p><button type="button" class="button primary" id="quiz-again">Volver a intentar ${icon('refresh')}</button>`;return;}const q=quiz[quizIndex];root.innerHTML=`<div class="quiz-progress">PREGUNTA ${quizIndex+1} DE ${quiz.length}</div><div class="quiz-q">${esc(q.q)}</div><div class="quiz-choices">${q.a.map((a,i)=>`<button type="button" data-quiz-answer="${i}">${esc(a)}</button>`).join('')}</div><div id="quiz-feedback"></div>`;quizLocked=false;}
 function answerQuiz(index){if(quizLocked)return;quizLocked=true;const q=quiz[quizIndex],correct=index===q.correct;if(correct)quizScore++;$$('[data-quiz-answer]').forEach(b=>{b.disabled=true;b.style.opacity=b.dataset.quizAnswer==q.correct?'1':'.65';if(b.dataset.quizAnswer==q.correct)b.style.borderColor='#75bd99';});$('#quiz-feedback').innerHTML=`<div class="quiz-feedback ${correct?'':'bad'}">${correct?'¡Correcto!':'Respuesta por revisar.'} ${esc(q.explain)}</div><button type="button" class="button primary" id="quiz-next" style="margin-top:12px">${quizIndex===quiz.length-1?'Ver resultado':'Siguiente pregunta'} ${icon('arrow')}</button>`;}
@@ -980,21 +1074,86 @@ function printFamilyPlan(){
  w.document.open();w.document.write(content);w.document.close();w.focus();setTimeout(()=>{try{w.print();}catch{}},400);
 }
 
-function exportAll() {
+function requestBackupPassword(exporting) {
+ const dialog=$('#backup-dialog');
+ const form=$('#backup-form');
+ form.reset();
+ $('#backup-repeat-label').hidden=!exporting;
+ $('#backup-repeat').required=exporting;
+ $('#backup-password').minLength=exporting?12:0;
+ $('#backup-title').textContent=exporting?'Cifrar copia privada':'Abrir copia cifrada';
+ $('#backup-hint').textContent=exporting
+   ? 'Elige una contraseña de al menos 12 caracteres. Guárdala por separado para poder abrir la copia.'
+   : 'Escribe la contraseña usada al crear la copia.';
+ $('#backup-status').textContent='';
+ $('#backup-submit').textContent=exporting?'Cifrar y descargar':'Abrir copia';
+ let password=null;
+ return new Promise(resolve=>{
+   form.onsubmit=event=>{
+     event.preventDefault();
+     const entered=$('#backup-password').value;
+     if(exporting && entered!==$('#backup-repeat').value){
+       $('#backup-status').textContent='Las contraseñas deben coincidir.';
+       return;
+     }
+     password=entered;
+     dialog.close();
+   };
+   dialog.addEventListener('close',()=>{
+     form.onsubmit=null;
+     form.reset();
+     resolve(password);
+   },{once:true});
+   dialog.showModal();
+ });
+}
+async function downloadPrivateBackup(backup) {
+ if(!globalThis.crypto?.subtle){toast('Necesitas abrir el sitio por HTTPS para cifrar la copia.');return;}
+ try {
+   const password=await requestBackupPassword(true);
+   if(!password)return;
+   const sealed=await window.AlertaChiraRespaldo.seal(backup,password);
+   download(JSON.stringify(sealed),`alerta-chira-copia-cifrada-${localISODate()}.json`,'application/json');
+ } catch {
+   toast('No se pudo cifrar la copia. El seguimiento sigue disponible en esta página.');
+ }
+}
+
+async function exportAll() {
  const privateIncluded=$('#export-private').checked;
- const exportedReports=privateIncluded ? reports : reports.map(report => ({
+ const saved=readRows('reports',validReport);
+ const exportedReports=privateIncluded ? saved : saved.map(report => ({
    ...report,description:'',lat:null,lon:null,geoSource:'distrito',
  }));
- const backup={project:'Alerta Chira',version:4,exportDate:new Date().toISOString(),district,
-   reports:exportedReports,tracker:privateIncluded?tracker:[],brigades,prevention,privateIncluded};
- if(privateIncluded)backup.carePlan=carePlan;
+ const backup={project:'Alerta Chira',version:5,exportDate:new Date().toISOString(),district,
+   reports:exportedReports,tracker:privateIncluded?tracker:[],brigades:readRows('brigades',validBrigade),
+   prevention,privateIncluded};
+ if(privateIncluded){
+   backup.carePlan=carePlan;
+   return downloadPrivateBackup(backup);
+ }
  download(JSON.stringify(backup,null,2),`alerta-chira-respaldo-${localISODate()}.json`,'application/json');
 }
+
+function updateLegacyHealth() {
+ let exists=false;
+ try {exists=localData.legacyExists();} catch {}
+ $('#health-recover').hidden=!exists;
+ $('#health-storage-status').textContent=exists
+   ? 'Hay datos de una versión anterior en este navegador. Puedes pasarlos a esta página y descargar una copia cifrada.'
+   : 'Seguimiento temporal. Los registros se cierran con esta página.';
+}
+function recoverHealth() {
+ if(!confirm('¿Pasar el historial anterior a esta página y retirarlo del almacenamiento del navegador? Descarga una copia cifrada antes de cerrar o recargar.'))return;
+ const legacy=localData.recoverLegacy();
+ const merged=new Map(legacy.tracker.concat(tracker).map(row=>[row.date,row]));
+ saveBatch({tracker:[...merged.values()], 'care-plan':carePlan || normalizeCarePlan(legacy.plan)});
+ if(!localData.removeLegacy())toast('El navegador no permitió retirar todos los datos anteriores.');
+ else toast('Historial recuperado. Descarga una copia cifrada antes de salir.');
+ syncHealthStorage();
+}
 function syncHealthStorage() {
- $('#health-persist').checked=persistHealth;
- $('#health-storage-status').textContent=persistHealth
-   ? 'Se usa el historial guardado en este navegador. Desactiva esta opción si compartes el equipo.'
-   : 'Modo temporal para esta pestaña. Activa la opción para abrir un historial guardado.';
+ updateLegacyHealth();
  tracker=readTracker();
  carePlan=normalizeCarePlan(load('care-plan',null));
  consultation=null;
@@ -1010,21 +1169,47 @@ function syncHealthStorage() {
 }
 async function importAll(event){
  const f=event.target.files?.[0];event.target.value='';if(!f)return;
- if(f.size>1500000){toast('Archivo demasiado grande. Máximo 1,5 MB.');return;}
+ if(f.size>2100000){toast('Archivo demasiado grande. Máximo 2,1 MB.');return;}
  try{
-  const raw=await f.text(),v=JSON.parse(raw);
+  let v=JSON.parse(await f.text());
+  const encrypted=v?.format===window.AlertaChiraRespaldo.format;
+  if(encrypted){
+   if(!globalThis.crypto?.subtle){toast('Necesitas HTTPS para abrir una copia cifrada.');return;}
+   const password=await requestBackupPassword(false);
+   if(!password)return;
+   try {v=await window.AlertaChiraRespaldo.open(v,password);}
+   catch {toast('No se pudo abrir la copia. Revisa la contraseña y el archivo.');return;}
+  }
+  if(encrypted && v?.project==='Alerta Chira' && v.version===5 && v.scope==='consultation'){
+   if(typeof v.text!=='string' || v.text.length>6000){toast('Ficha de consulta no válida.');return;}
+   consultation={restored:v.text};
+   $('.consult-fields').hidden=true;
+   $('#consult-onset').value='';
+   renderConsultation();
+   $('#consult-dialog').showModal();
+   return;
+  }
+  if(encrypted && v?.project==='Alerta Chira' && v.version===5 && v.scope==='health'){
+   if(!Array.isArray(v.tracker) || v.tracker.length>limits.tracker){toast('Seguimiento de respaldo no válido.');return;}
+   if(!confirm('¿Recuperar el seguimiento en esta página?'))return;
+   saveBatch({tracker:v.tracker,'care-plan':normalizeCarePlan(v.carePlan)});
+   syncHealthStorage();
+   toast('Seguimiento recuperado en esta página.');
+   return;
+  }
   if(!v||v.project!=='Alerta Chira'||!Array.isArray(v.reports)||!Array.isArray(v.tracker)||!Array.isArray(v.brigades)||!Array.isArray(v.prevention)){toast('El archivo no corresponde a una copia compatible de Alerta Chira.');return;}
-  if(v.reports.length>500||v.tracker.length>365||v.brigades.length>300||v.prevention.length>6){toast('La copia excede los límites permitidos.');return;}
+  if(v.reports.length>limits.reports||v.tracker.length>limits.tracker||v.brigades.length>limits.brigades||v.prevention.length>6){toast('La copia excede los límites permitidos.');return;}
   const nextReports=v.reports.filter(validReport).map(r=>({id:String(r.id).slice(0,70),date:String(r.date||localISODate()).slice(0,10),district:r.district,type:String(r.type).slice(0,100),description:String(r.description||'').slice(0,160),lat:hasPoint(r)?Number(r.lat):null,lon:hasPoint(r)?Number(r.lon):null,geoSource:hasPoint(r)?'usuario':'distrito',status:r.status==='envio-solicitado-no-verificado'?'envio-solicitado-no-verificado':'local-no-verificado',cloudRequested:isUUID(r.cloudId),cloudId:isUUID(r.cloudId)?r.cloudId:null,cloudState:isUUID(r.cloudId)?'referencia-importada-sin-verificar':null,importedPending:!!(r.cloudRequested&&!isUUID(r.cloudId))}));
-  const nextTracker=v.tracker.filter(r=>r&&typeof r.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&r.date<=localISODate()&&(r.temp==null||(Number.isFinite(Number(r.temp))&&Number(r.temp)>=34&&Number(r.temp)<=43))).map(r=>({date:r.date,temp:r.temp==null?null:Number(r.temp),notes:String(r.notes||'').slice(0,300),feeling:['Mejorando','Empeorando','Sin cambios'].includes(r.feeling)?r.feeling:'Sin cambios'}));
-  const nextBrigades=v.brigades.filter(r=>r&&typeof r.id==='string'&&typeof r.team==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.date||'')&&r.date<=localISODate()&&Number.isInteger(Number(r.homes))&&Number.isInteger(Number(r.containers))).map(r=>({id:r.id.slice(0,70),team:r.team.slice(0,70),date:r.date,homes:clamp(Number(r.homes),0,100000),containers:clamp(Number(r.containers),0,100000)}));
-  if(nextReports.length!==v.reports.length||nextTracker.length!==v.tracker.length||nextBrigades.length!==v.brigades.length){toast('La copia contiene registros no válidos. No se ha importado.');return;}
+  const nextTracker=v.tracker.filter(r=>r&&isoDate(r.date)&&r.date<=localISODate()&&(r.temp==null||(Number.isFinite(Number(r.temp))&&Number(r.temp)>=34&&Number(r.temp)<=43))).map(r=>({date:r.date,temp:r.temp==null?null:Number(r.temp),notes:String(r.notes||'').slice(0,300),feeling:['Mejorando','Empeorando','Sin cambios'].includes(r.feeling)?r.feeling:'Sin cambios'}));
+  const nextBrigades=v.brigades.filter(validBrigade).map(r=>({id:r.id.slice(0,70),team:r.team,date:r.date,homes:r.homes,containers:r.containers}));
+  if(nextReports.length!==v.reports.length||nextTracker.length!==v.tracker.length||nextBrigades.length!==v.brigades.length||
+     new Set(nextReports.map(row=>row.id)).size!==nextReports.length||new Set(nextBrigades.map(row=>row.id)).size!==nextBrigades.length){toast('La copia contiene registros no válidos. No se ha importado.');return;}
   if(!confirm(`¿Reemplazar los datos locales de este navegador con ${nextReports.length} reportes, ${nextTracker.length} registros y ${nextBrigades.length} actividades del archivo? Esta acción no se puede deshacer.`))return;
-  const nextPrevention=v.prevention.map(Boolean).slice(0,6),nextDistrict=cities[v.district]?v.district:'Sullana';
+  const nextPrevention=v.prevention.map(Boolean).slice(0,6),nextDistrict=Object.hasOwn(cities,v.district)?v.district:'Sullana';
   const nextCarePlan=Object.hasOwn(v,'carePlan')?normalizeCarePlan(v.carePlan):carePlan;
   const replacement={reports:nextReports,brigades:nextBrigades,prevention:nextPrevention,district:nextDistrict};
   if(v.privateIncluded!==false)Object.assign(replacement,{tracker:nextTracker,'care-plan':nextCarePlan});
-  if(!saveBatch(replacement))return;
+  if(!await localData.exclusive(()=>saveBatch(replacement)))return;
   if(v.privateIncluded!==false){tracker=nextTracker;carePlan=nextCarePlan;}
   reports=nextReports;brigades=nextBrigades;prevention=nextPrevention;district=nextDistrict;
   setDistrict(district);renderReports();renderTracker();renderCarePlan();renderPrevention();renderBrigades();toast('Copia restaurada. Referencias remotas conservadas; verificar sesión antes de borrar. Los reportes pendientes importados NO se enviarán automáticamente.');
@@ -1033,7 +1218,7 @@ async function importAll(event){
 
 async function deleteAll(){
  if(syncBusy||window.AlertaChiraZones?.isSubmitting()){toast('Espera a que termine el envío.');return;}
- const remoteHints=reports.some(r=>r.cloudId||r.cloudRequested||r.status==='envio-solicitado-no-verificado');
+ const remoteHints=readRows('reports',validReport).some(r=>r.cloudId||r.cloudRequested||r.status==='envio-solicitado-no-verificado');
  const legacySessions=Object.keys(localStorage).filter(k=>/^sb-[a-z0-9-]+-auth-token$/i.test(k));
  const reportsConfigured=cloud?.configured===true;
  const zonesConfigured=cloud?.zonesConfigured===true;
@@ -1053,12 +1238,13 @@ async function deleteAll(){
   }catch(e){toast('Borrado remoto no confirmado. Nada local se ha eliminado: '+String(e?.message||'').slice(0,65));return;}
  }
  try {
-  for(const key of Object.keys(localStorage).filter(k=>k.startsWith(STORE)))localStorage.removeItem(key);
-  localStorage.removeItem('chira-plan-prevencion');
-  for(const key of [...healthKeys,'health-persist'])sessionStorage.removeItem(STORE+key);
-  if(Object.keys(localStorage).some(k=>k.startsWith(STORE)) || localStorage.getItem('chira-plan-prevencion') !== null ||
-     [...healthKeys,'health-persist'].some(key=>sessionStorage.getItem(STORE+key) !== null))throw new Error('Persisten claves locales');
-  persistHealth=false;
+  await localData.exclusive(()=>{
+   for(const key of Object.keys(localStorage).filter(k=>k.startsWith(STORE)))localStorage.removeItem(key);
+   localStorage.removeItem('chira-plan-prevencion');
+   if(!localData.removeLegacy() || Object.keys(localStorage).some(k=>k.startsWith(STORE)) ||
+      localStorage.getItem('chira-plan-prevencion')!==null)throw new Error('Persisten claves locales');
+   localData.clearPrivate();
+  });
   syncHealthStorage();
  }catch{toast('No se pudo comprobar la eliminación local; revisa los ajustes del navegador.');return;}
  window.AlertaChiraReading?.sync();
@@ -1075,9 +1261,12 @@ async function deleteAll(){
 
 function bind(){bindHealth();window.addEventListener('hashchange',linkNavigation);bindMobileMenu();window.addEventListener('resize', () => positionNavMarker($('[data-nav].active')));
  document.fonts?.ready.then(() => positionNavMarker($('[data-nav].active')));
- $$('[data-nav]').forEach(link => link.addEventListener('click', event => {
-   if (event.detail > 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && location.hash !== link.hash) pointerRoute = link.dataset.nav;
- }));
+ document.addEventListener('click',event=>{
+   const link=event.target.closest?.('a[href^="#"]');
+   const name=link?.hash.slice(1).split('?')[0];
+   if(event.detail>0 && name && Object.hasOwn(ROUTES,name) && location.hash!==link.hash &&
+      !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey)pointerRoute=name;
+ });
  const stopMotion = () => {
    if (!motionReduced()) return;
    routeAnimation?.cancel();
@@ -1100,26 +1289,31 @@ function bind(){bindHealth();window.addEventListener('hashchange',linkNavigation
    dialog.close();
  });
  $('#report-dialog').addEventListener('cancel', event => event.currentTarget.removeAttribute('data-motion'));$('#report-dialog').addEventListener('close',()=>{if($('#open-report').isConnected)$('#open-report').focus({preventScroll:true});});$('#report-form').addEventListener('submit',saveReport);$('#my-location').addEventListener('click',getMyLocation);$('#report-list').addEventListener('click',e=>{const b=e.target.closest('[data-delete-report]');if(!b)return;deleteReportById(b.dataset.deleteReport);});$('#export-reports').addEventListener('click',exportReports);$('#refresh-community').addEventListener('click',loadCommunityReports);$('#sync-reports').addEventListener('click',()=>syncPendingReports(true));$('#report-search').addEventListener('input',renderReports);$('#report-filter').addEventListener('change',renderReports);$('#report-district').addEventListener('change',()=>{if($('#report-district').value!==district){pickedPoint=null;if(mapMarker&&map){map.removeLayer(mapMarker);mapMarker=null;}}updateReportCoordinateLabel();});
- $('#health-persist').addEventListener('change',event=>{
-   persistHealth=event.currentTarget.checked;
-   try { sessionStorage.setItem(STORE+'health-persist',String(persistHealth)); } catch {}
-   syncHealthStorage();
- });
- window.addEventListener('pageshow',event=>{
-   if(!event.persisted)return;
-   try { persistHealth=sessionStorage.getItem(STORE+'health-persist')==='true'; } catch { persistHealth=false; }
-   syncHealthStorage();
+ $('#health-recover').addEventListener('click',recoverHealth);
+ $('#backup-cancel').addEventListener('click',()=>$('#backup-dialog').close());
+ window.addEventListener('pagehide',()=>localData.clearPrivate());
+ window.addEventListener('pageshow',event=>{if(event.persisted)syncHealthStorage();});
+ window.addEventListener('storage',event=>{
+   if(event.key===null || event.key===STORE+'reports'){
+     reports=readRows('reports',validReport);
+     renderReports();
+   }
+   if(event.key===null || event.key===STORE+'brigades'){
+     brigades=readRows('brigades',validBrigade);
+     renderBrigades();
+   }
  });
  syncHealthStorage();
  $('#refresh-weather').addEventListener('click',()=>getWeather(true));$('#tracker-date').value=localISODate();$('#tracker-form').addEventListener('submit',saveTracker);$('#export-tracker').addEventListener('click',exportTracker);$('#tracker-entries').addEventListener('click',e=>{const b=e.target.closest('[data-delete-tracker]');if(!b)return;const next=tracker.filter(x=>x.date!==b.dataset.deleteTracker);if(save('tracker',next)){tracker=next;renderTracker();}});$('#clear-tracker').addEventListener('click',()=>{if(tracker.length&&confirm('¿Eliminar todos los registros diarios de este navegador?')){if(save('tracker',[])){tracker=[];renderTracker();}}});
- $('#prevention-options').addEventListener('change',e=>{const idx=Number(e.target.dataset.preventIndex);if(Number.isInteger(idx)&&idx>=0&&idx<6){const next=[...prevention];next[idx]=e.target.checked;if(save('prevention',next))prevention=next;renderPrevention();}});$('#reset-prevention').addEventListener('click',()=>{if(save('prevention',[])){prevention=[];renderPrevention();}});$('#brigade-date').value=localISODate();$('#brigade-form').addEventListener('submit',saveBrigade);$('#brigade-list').addEventListener('click',e=>{const b=e.target.closest('[data-delete-brigade]');if(!b)return;const next=brigades.filter(x=>x.id!==b.dataset.deleteBrigade);if(save('brigades',next)){brigades=next;renderBrigades();}});$('#export-brigades').addEventListener('click',exportBrigades);$('#print-family-plan').addEventListener('click',printFamilyPlan);
+ $('#prevention-options').addEventListener('change',e=>{const idx=Number(e.target.dataset.preventIndex);if(Number.isInteger(idx)&&idx>=0&&idx<6){const next=[...prevention];next[idx]=e.target.checked;if(save('prevention',next))prevention=next;renderPrevention();}});$('#reset-prevention').addEventListener('click',()=>{if(save('prevention',[])){prevention=[];renderPrevention();}});$('#brigade-date').value=localISODate();$('#brigade-form').addEventListener('submit',saveBrigade);$('#brigade-list').addEventListener('click',e=>{const b=e.target.closest('[data-delete-brigade]');if(!b)return;void changeCollection('brigades',validBrigade,rows=>rows.filter(x=>x.id!==b.dataset.deleteBrigade));});$('#export-brigades').addEventListener('click',exportBrigades);$('#print-family-plan').addEventListener('click',printFamilyPlan);
  $('#quiz-container').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-quiz-answer'))answerQuiz(Number(b.dataset.quizAnswer));if(b.id==='quiz-next'){quizIndex++;renderQuiz();}if(b.id==='quiz-again'){quizIndex=0;quizScore=0;renderQuiz();}});$('#export-all').addEventListener('click',exportAll);$('#import-all').addEventListener('change',importAll);$('#delete-all').addEventListener('click',deleteAll);
 }
 function init(){
+ ecosystems.render();
  const enabled=cloud?.configured===true;
  $('#report-send').disabled=!enabled;
  $('#report-send-hint').textContent=enabled?'Compartir es opcional y exige verificación antibots antes del primer envío.':'Publicación comunitaria desactivada: tus observaciones solo se guardan en este navegador.';
  $('#sync-reports').hidden=!enabled;
  $('#community-gate').textContent=enabled?'Beta comunitaria habilitada: solo observaciones moderadas, no casos oficiales.':'Modo educativo: no hay sincronización entre dispositivos ni mapa de reportes públicos.';
- bind();$('#district-select').value=district;$('#report-district').value=district;$('#home-district').textContent=district;$('#territory-district').textContent=district;updateGoogleMapsLink();updateCareLinks();$('#today-label').dateTime=localISODate();$('#today-label').textContent=new Date().toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'America/Lima'});handleConnection();renderReports();renderTracker();renderCarePlan();renderPrevention();renderBrigades();renderQuiz();showWeather();linkNavigation();getWeather();renderCommunityReports();communityStatus(cloud?.configured?'Servicio comunitario habilitado; solo se publican observaciones moderadas.':'Modo educativo local: sin envío ni consulta comunitaria');if(cloud?.configured){loadCommunityReports();syncPendingReports();}if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+ bind();$('#district-select').value=district;$('#report-district').value=district;$('#home-district').textContent=district;$('#territory-district').textContent=district;updateGoogleMapsLink();updateCareLinks();$('#today-label').dateTime=localISODate();$('#today-label').textContent=new Date().toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'America/Lima'});handleConnection();renderReports();renderTracker();renderCarePlan();renderPrevention();renderBrigades();renderQuiz();showWeather();linkNavigation();getWeather();renderCommunityReports();communityStatus(cloud?.configured?'Servicio comunitario habilitado; solo se publican observaciones moderadas.':'Modo educativo local: sin envío ni consulta comunitaria');if(cloud?.configured){loadCommunityReports();syncPendingReports();}}
 document.addEventListener('DOMContentLoaded',init);

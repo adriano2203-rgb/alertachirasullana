@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#153a32">
+  <script src="./tema.js"></script>
+  <title>Moderación · Chira Report</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./barrio.css">
+  <link rel="stylesheet" href="./tema.css">
+  <link rel="stylesheet" href="./reporte.css">
+  <script defer src="./cloud-config.js"></script>
+  <script defer src="./turnstile.js"></script>
+  <script type="module" src="./reporte-admin.mjs"></script>
+</head>
+<body class="report-page">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="masthead"><div class="wrap header-inner">
+    <a class="brand" href="./reporte.html">Chira Report</a>
+    <a class="back-link" href="./index.html#instituciones">Instituciones</a>
+  </div></header>
+  <main class="wrap" id="contenido" tabindex="-1">
+    <header class="report-intro"><h1>Moderación de incidencias</h1><p>Acceso con una cuenta autorizada y su autenticador de dos pasos.</p></header>
+    <p id="staff-status" class="report-note" role="status">El panel centralizado está desactivado.</p>
+    <form id="staff-login" class="report-form" hidden>
+      <label for="staff-email">Correo<input id="staff-email" type="email" required autocomplete="username" maxlength="240"></label>
+      <label for="staff-password">Contraseña<input id="staff-password" type="password" required autocomplete="current-password" maxlength="256"></label>
+      <div id="staff-captcha" class="report-captcha" role="region" aria-label="Verificación de acceso" tabindex="-1" hidden></div>
+      <div><button id="staff-sign-in" class="button" type="submit">Iniciar sesión</button></div>
+    </form>
+    <section id="staff-mfa" class="report-section" aria-labelledby="staff-mfa-title" hidden>
+      <h2 id="staff-mfa-title">Verificación en dos pasos</h2>
+      <p>Ingresa el código de tu aplicación autenticadora.</p>
+      <div id="staff-enrollment" class="report-note" hidden>
+        <p>Para configurar un autenticador, agrega esta clave como cuenta nueva basada en tiempo.</p>
+        <p><code id="staff-totp-secret"></code></p>
+      </div>
+      <form class="report-form" id="staff-confirm">
+        <label for="staff-totp">Código de seis dígitos<input id="staff-totp" required inputmode="numeric" autocomplete="one-time-code" maxlength="9" pattern="[ 0-9]+"></label>
+        <div><button id="staff-mfa-button" type="submit" class="button">Verificar código</button></div>
+      </form>
+    </section>
+    <button id="staff-exit" class="button secondary" type="button" hidden>Cerrar sesión</button>
+    <section id="staff-queue" class="report-section" aria-labelledby="staff-queue-title" hidden>
+      <h2 id="staff-queue-title">Bandeja de incidencias</h2>
+      <div class="report-row">
+        <label for="staff-filter">Filtrar por estado<select id="staff-filter"></select></label>
+        <button id="staff-refresh" class="button secondary" type="button">Actualizar bandeja</button>
+      </div>
+      <div id="staff-items"></div>
+      <button id="staff-more" class="button secondary" type="button" hidden>Cargar más incidencias</button>
+    </section>
+  </main>
+</body>
+</html>

@@ -8,6 +8,7 @@ import uuid
 from urllib.parse import urlparse
 
 from playwright.sync_api import expect, sync_playwright
+from browser import CHROMIUM
 
 BASE = (sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8774').rstrip('/')
 API = 'https://zonas-prueba.supabase.co'
@@ -125,7 +126,7 @@ def sign_in(page,email):
 
 
 with sync_playwright() as playwright:
-    browser=playwright.chromium.launch(executable_path='/usr/bin/chromium')
+    browser=playwright.chromium.launch(executable_path=CHROMIUM)
     backend=Backend()
     author=open_page(browser,backend,'/#territorio',width=320)
     expect(author.locator('#territory-map .leaflet-tile-pane')).to_be_attached()

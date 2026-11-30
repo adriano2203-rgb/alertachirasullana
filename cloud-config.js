@@ -3,6 +3,7 @@
    NUNCA escribir claves secretas ni service_role aquí. */
 window.ALERTA_CHIRA_SUPABASE = Object.freeze({
   communityEnabled: false,
+  chiraReportPilotEnabled: false, // Piloto privado, después de verificar CHIRA_REPORT.md.
   schoolPortalEnabled: true,
   personalAccountEnabled: true,
   personalAccountAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9saHVqZWhzZWJsYnhma3B1eXplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2MjgxNjcsImV4cCI6MjExMTIwNDE2N30.RL7o9WyFyEOjCk-OPBespWixcCsx9XVP0CoZSq9XdBQ',

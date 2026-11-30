@@ -1,0 +1,66 @@
+name: Verificar Alerta Chira
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: python -m pip install -r tests/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: |
+          npm run test:syntax
+          npm run build
+          python scripts/generar-salud-facil.py --check
+          node tests/test_edge_contracts.mjs
+          node tests/test_publicacion.mjs
+          node tests/test_inteligencia.mjs
+          node tests/test_chira_report_edge.mjs
+      - name: Regresiones de navegador
+        run: |
+          python -m http.server 8822 --bind 127.0.0.1 -d dist &
+          server=$!
+          trap 'kill "$server"' EXIT
+          for attempt in {1..20}; do
+            curl -fsS http://127.0.0.1:8822/release.json && break
+            sleep 1
+          done
+          for file in tests/test_*.py; do
+            python "$file" http://127.0.0.1:8822
+          done
+
+  incidencias-postgres:
+    runs-on: ubuntu-latest
+    services:
+      database:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        options: --health-cmd "pg_isready -h 127.0.0.1" --health-interval 3s --health-timeout 3s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ciclo de vida y permisos de Chira Report
+        env:
+          REPORT_DATABASE_CONTAINER: ${{ job.services.database.id }}
+        run: |
+          docker exec -i "$REPORT_DATABASE_CONTAINER" psql -v ON_ERROR_STOP=1 -U postgres <<'SQL'
+          create role anon nologin;
+          create role authenticated nologin;
+          create role service_role nologin;
+          create schema auth;
+          create table auth.users(id uuid primary key);
+          SQL
+          docker exec -i "$REPORT_DATABASE_CONTAINER" psql -v ON_ERROR_STOP=1 -U postgres < supabase/migrations/*_chira_report.sql
+          docker exec -i "$REPORT_DATABASE_CONTAINER" psql -v ON_ERROR_STOP=1 -U postgres < tests/test_chira_report.sql

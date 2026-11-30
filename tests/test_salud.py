@@ -6,13 +6,14 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 from playwright.sync_api import expect, sync_playwright
+from browser import CHROMIUM, go_offline, go_online
 
 BASE = (sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8771').rstrip('/')
 CSP = re.search(r'Content-Security-Policy: ([^\n]+)',(Path(__file__).resolve().parents[1]/'_headers').read_text())[1]
 PLAN_KEY = 'alerta-chira-v2:care-plan'
 
 with sync_playwright() as p:
-    chromium = p.chromium.launch(executable_path='/usr/bin/chromium')
+    chromium = p.chromium.launch(executable_path=CHROMIUM)
     context = chromium.new_context(viewport={'width':320,'height':720}, has_touch=True,
                                    is_mobile=True, reduced_motion='reduce')
     page = context.new_page()
@@ -55,10 +56,14 @@ with sync_playwright() as p:
     page.locator('#consult-note').fill('<nota de prueba>')
     expect(preview).to_contain_text('<nota de prueba>')
     assert not page.evaluate("JSON.stringify(localStorage).includes('nota de prueba')")
+    page.locator('#consult-download').click()
+    page.locator('#backup-password').fill('contraseña-de-prueba-123')
+    page.locator('#backup-repeat').fill('contraseña-de-prueba-123')
     with page.expect_download() as text_file:
-        page.locator('#consult-download').click()
+        page.locator('#backup-submit').click()
     content = text_file.value.path().read_text()
-    assert '<nota de prueba>' in content and 'Señales marcadas' in content
+    assert '<nota de prueba>' not in content and 'Señales marcadas' not in content
+    assert json.loads(content)['format']=='Alerta Chira cifrado'
     page.locator('#consult-print-button').click()
     assert page.evaluate('window.printRequested')
     page.emulate_media(media='print')
@@ -128,8 +133,10 @@ with sync_playwright() as p:
     page.wait_for_function('() => !!navigator.serviceWorker.controller')
     page.unroute(BASE+'/',enforce_csp)
     page.unroute(BASE+'/salud.html*',enforce_csp)
-    context.set_offline(True)
-    page.reload()
+    go_offline(context,page)
+    response=page.reload()
+    assert response.from_service_worker
+    assert page.evaluate("fetch('./probe-offline').then(() => false, () => true)")
     expect(page.locator('#health-offline')).to_be_visible()
     expect(page.locator('.health-card')).to_contain_text('Centro de Salud Lancones')
     expect(page.locator('#health-card-content')).to_contain_text('Centro de Salud Lancones')
@@ -138,7 +145,7 @@ with sync_playwright() as p:
     card_text=offline_card.value.path().read_text()
     assert '<a href="tel:106">' in card_text and 'Centro de Salud Lancones' in card_text
     assert 'Centro de Salud Bellavista' not in card_text and '<script' not in card_text
-    context.set_offline(False)
+    go_online(context,page)
 
     page.goto(BASE+'/#seguimiento')
     expect(page.locator('#care-plan-title')).to_be_visible()
@@ -160,7 +167,7 @@ with sync_playwright() as p:
     page.locator('#care-next-date').fill(today)
     page.get_by_role('button',name='Guardar seguimiento').click()
     expect(page.locator('#care-plan-status')).to_contain_text('Seguimiento guardado')
-    assert page.evaluate(f'JSON.parse(sessionStorage.getItem("{PLAN_KEY}")).nextDate')==today
+    assert page.evaluate('(key)=>localStorage.getItem(key)===null && sessionStorage.getItem(key)===null',PLAN_KEY)
     expect(page.locator('.health-timeline')).to_contain_text('Indicaciones de prueba del establecimiento')
     expect(page.locator('.health-timeline')).to_contain_text('37,2')
     expect(page.locator('.health-timeline')).to_contain_text('Próximo control')
@@ -168,10 +175,7 @@ with sync_playwright() as p:
         page.locator('#care-calendar').click()
     event=calendar.value.path().read_text()
     assert f"DTSTART;VALUE=DATE:{today.replace('-','')}" in event
-    assert 'SUMMARY:Control de salud' in event and 'Indicaciones de prueba' not in event
-    page.reload()
-    expect(page.locator('#care-instructions')).to_have_value('Indicaciones de prueba del establecimiento')
-
+    assert 'SUMMARY:Recordatorio' in event and 'Indicaciones de prueba' not in event
     page.evaluate("location.hash='proyecto'")
     with page.expect_download() as standard:
         page.locator('#export-all').click()
@@ -179,31 +183,41 @@ with sync_playwright() as p:
     assert standard_data['privateIncluded'] is False
     assert standard_data['tracker']==[] and 'carePlan' not in standard_data
     page.locator('#export-private').check()
+    page.locator('#export-all').click()
+    password='clave-de-prueba-654321'
+    page.locator('#backup-password').fill(password)
+    page.locator('#backup-repeat').fill(password)
     with page.expect_download() as backup:
-        page.locator('#export-all').click()
-    backup_data=json.loads(backup.value.path().read_text())
-    assert backup_data['carePlan']['nextDate']==today
-    assert backup_data['carePlan']['visitDate']==today
+        page.locator('#backup-submit').click()
+    encrypted=backup.value.path().read_text()
+    assert 'Indicaciones de prueba' not in encrypted
+    assert json.loads(encrypted)['format']=='Alerta Chira cifrado'
+    page.reload()
     page.evaluate("location.hash='seguimiento'")
-    page.once('dialog',lambda dialog:dialog.accept())
-    page.locator('#clear-care-plan').click()
     expect(page.locator('#care-instructions')).to_have_value('')
-    assert page.evaluate(f'JSON.parse(sessionStorage.getItem("{PLAN_KEY}"))') is None
 
     page.evaluate("location.hash='proyecto'")
+    def upload_backup(key):
+        page.locator('#import-all').set_input_files({
+            'name':'respaldo.json','mimeType':'application/json','buffer':encrypted.encode()})
+        page.locator('#backup-password').fill(key)
+        page.locator('#backup-submit').click()
+    upload_backup('contraseña-incorrecta')
+    expect(page.locator('#toast')).to_contain_text('No se pudo abrir la copia')
     page.once('dialog',lambda dialog:dialog.accept())
-    page.locator('#import-all').set_input_files({
-        'name':'respaldo.json','mimeType':'application/json',
-        'buffer':json.dumps(backup_data).encode()})
+    upload_backup(password)
+    expect(page.locator('#toast')).to_contain_text('Copia restaurada')
     page.evaluate("location.hash='seguimiento'")
     expect(page.locator('#care-next-date')).to_have_value(today)
     expect(page.locator('#care-instructions')).to_have_value('Indicaciones de prueba del establecimiento')
-    page.evaluate("(key)=>localStorage.setItem(key, sessionStorage.getItem(key))",PLAN_KEY)
+    page.evaluate("([key,date])=>localStorage.setItem(key,JSON.stringify({nextDate:date,instructions:'Historial anterior'}))",[PLAN_KEY,today])
     fresh=context.new_page()
     fresh.goto(BASE+'/#seguimiento')
     expect(fresh.locator('#care-instructions')).to_have_value('')
-    fresh.locator('#health-persist').check()
-    expect(fresh.locator('#care-instructions')).to_have_value('Indicaciones de prueba del establecimiento')
+    fresh.once('dialog',lambda dialog:dialog.accept())
+    fresh.locator('#health-recover').click()
+    expect(fresh.locator('#care-instructions')).to_have_value('Historial anterior')
+    assert fresh.evaluate('(key)=>localStorage.getItem(key)===null',PLAN_KEY)
     fresh.close()
     assert not errors, errors
     print('PASS atención sin geolocalización, alarma antes de calcular, ficha privada e imprimible, seguimiento y respaldo')

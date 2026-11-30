@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "epidemiology": [],
+  "stations": [
+    {
+      "district": "200604",
+      "station": "Lancones",
+      "day": "2016-03-04",
+      "metric": "precipitation",
+      "value": 200,
+      "note": "Registro extremo de la tabla histórica 2",
+      "source": {
+        "name": "SENAMHI · Monitoreo diario de precipitaciones en la región norte N.º 14",
+        "url": "https://www.senamhi.gob.pe/load/file/02245SENA-4.pdf",
+        "published": null
+      }
+    },
+    {
+      "district": "200605",
+      "station": "Mallares",
+      "day": "1983-01-26",
+      "metric": "precipitation",
+      "value": 201,
+      "note": "Registro extremo de la tabla histórica 2",
+      "source": {
+        "name": "SENAMHI · Monitoreo diario de precipitaciones en la región norte N.º 14",
+        "url": "https://www.senamhi.gob.pe/load/file/02245SENA-4.pdf",
+        "published": null
+      }
+    }
+  ],
+  "documents": [
+    {
+      "district": null,
+      "title": "Plan de prevención y reducción del riesgo de desastres de la provincia de Sullana 2025–2030",
+      "year": 2025,
+      "source": {
+        "name": "Municipalidad Provincial de Sullana · SIGRID",
+        "url": "https://sigrid.cenepred.gob.pe/sigridv3/documento/21359",
+        "published": null
+      }
+    },
+    {
+      "district": "200605",
+      "title": "Plan de prevención y reducción del riesgo de desastres de Marcavelica 2025–2030",
+      "year": 2025,
+      "source": {
+        "name": "Municipalidad Distrital de Marcavelica · SIGRID",
+        "url": "https://sigrid.cenepred.gob.pe/sigridv3/documento/18857",
+        "published": null
+      }
+    },
+    {
+      "district": "200607",
+      "title": "Evaluación de riesgo por inundación pluvial en San Francisco, Querecotillo",
+      "year": 2019,
+      "source": {
+        "name": "CENEPRED · SIGRID",
+        "url": "https://sigrid.cenepred.gob.pe/sigridv3/documento/6462",
+        "published": null
+      }
+    }
+  ],
+  "flood": {
+    "year": 2025,
+    "reference": "PPRRD de la provincia de Sullana 2025–2030, cuadro 62, p. 125",
+    "source": {
+      "name": "Municipalidad Provincial de Sullana · SIGRID",
+      "url": "https://sigrid.cenepred.gob.pe/sigridv3/documento/21359",
+      "published": null
+    },
+    "rows": [
+      {
+        "district": "200607",
+        "level": "veryHigh",
+        "people": 15801,
+        "homes": 4083
+      },
+      {
+        "district": "200605",
+        "level": "veryHigh",
+        "people": 8643,
+        "homes": 2451
+      },
+      {
+        "district": "200608",
+        "level": "veryHigh",
+        "people": 5847,
+        "homes": 1544
+      },
+      {
+        "district": "200603",
+        "level": "veryHigh",
+        "people": 3388,
+        "homes": 891
+      },
+      {
+        "district": "200601",
+        "level": "veryHigh",
+        "people": 3315,
+        "homes": 936
+      },
+      {
+        "district": "200604",
+        "level": "veryHigh",
+        "people": 1010,
+        "homes": 316
+      },
+      {
+        "district": "200601",
+        "level": "high",
+        "people": 149809,
+        "homes": 36003
+      },
+      {
+        "district": "200602",
+        "level": "high",
+        "people": 37530,
+        "homes": 8711
+      },
+      {
+        "district": "200606",
+        "level": "high",
+        "people": 9036,
+        "homes": 2305
+      },
+      {
+        "district": "200605",
+        "level": "high",
+        "people": 865,
+        "homes": 252
+      },
+      {
+        "district": "200604",
+        "level": "high",
+        "people": 464,
+        "homes": 132
+      },
+      {
+        "district": "200603",
+        "level": "high",
+        "people": 127,
+        "homes": 9
+      },
+      {
+        "district": "200605",
+        "level": "medium",
+        "people": 20051,
+        "homes": 5403
+      },
+      {
+        "district": "200603",
+        "level": "medium",
+        "people": 16908,
+        "homes": 4557
+      },
+      {
+        "district": "200601",
+        "level": "medium",
+        "people": 16211,
+        "homes": 4502
+      },
+      {
+        "district": "200607",
+        "level": "medium",
+        "people": 10594,
+        "homes": 3147
+      },
+      {
+        "district": "200604",
+        "level": "medium",
+        "people": 9672,
+        "homes": 2853
+      },
+      {
+        "district": "200608",
+        "level": "medium",
+        "people": 1200,
+        "homes": 339
+      },
+      {
+        "district": "200604",
+        "level": "low",
+        "people": 973,
+        "homes": 266
+      },
+      {
+        "district": "200605",
+        "level": "low",
+        "people": 10,
+        "homes": 4
+      }
+    ]
+  }
+}

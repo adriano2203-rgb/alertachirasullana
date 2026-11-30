@@ -1,18 +1,17 @@
 :root {
-  color-scheme: light;
-  --ink: #17362d;
-  --muted: #405d53;
-  --accent: #155840;
+  --ink: light-dark(#17362d,#eff4eb);
+  --muted: light-dark(#405d53,#bed0c4);
+  --accent: light-dark(#155840,#a6dcbf);
   --dark: #153a32;
-  --ground: #f5f7f0;
-  --line: #a9bdb0;
-  --control-line: #617e70;
-  --paper: #fff;
-  --accent-weak: #e9f2e9;
-  --emergency-ink: #70291e;
-  --emergency-bg: #fdf1ea;
-  --emergency-line: #b16a58;
-  --focus: #145c47;
+  --ground: light-dark(#f5f7f0,#15211c);
+  --line: light-dark(#a9bdb0,#43574c);
+  --control-line: light-dark(#617e70,#7da490);
+  --paper: light-dark(#fff,#202e26);
+  --accent-weak: light-dark(#e9f2e9,#273d31);
+  --emergency-ink: light-dark(#70291e,#ffd2c3);
+  --emergency-bg: light-dark(#fdf1ea,#392d25);
+  --emergency-line: light-dark(#b16a58,#ca9b89);
+  --focus: light-dark(#145c47,#a6dcbf);
   font-family: system-ui, -apple-system, sans-serif;
   color: var(--ink);
   background: var(--ground);
@@ -144,9 +143,9 @@ body.easy { margin: 0; min-width: 0; font: 1rem/1.58 system-ui, -apple-system, s
   overflow-wrap: anywhere;
   cursor: pointer;
 }
-.easy a.easy-button { color: #fff; }
+.easy a.easy-button { color: light-dark(#fff,#15211c); }
 .easy-button.easy-outline, .easy a.easy-button.easy-outline { background: var(--paper); color: var(--accent); }
-.easy a.easy-urgent { border-color: var(--emergency-ink); color: #fff; background: var(--emergency-ink); }
+.easy a.easy-urgent { border-color: var(--emergency-ink); color: light-dark(#fff,#35251d); background: var(--emergency-ink); }
 .easy a.easy-text-link {
   display: inline-flex;
   align-items: center;

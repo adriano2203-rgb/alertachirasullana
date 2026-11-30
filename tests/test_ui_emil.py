@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """UI stress tests; Chromium DOM mock only (not a production network or physical-device test)."""
 from playwright.sync_api import sync_playwright
+from browser import CHROMIUM
 from pathlib import Path
 import json
 from test_local import launch,route
@@ -9,7 +10,7 @@ def check(title,ok):
     RESULTS.append({'test':title,'pass':bool(ok)});print(('PASS' if ok else 'FAIL'),title,flush=True)
 
 with sync_playwright() as pw:
-    browser=pw.chromium.launch(headless=True,executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage'])
+    browser=pw.chromium.launch(headless=True,executable_path=CHROMIUM,args=['--no-sandbox','--disable-dev-shm-usage'])
     for w in (320,360,390,768,1024,1440):
         page=launch(browser,w=w)
         for name in ('inicio','evaluacion','territorio','clima','seguimiento','comunidad','aprender','proyecto'):

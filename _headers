@@ -49,3 +49,28 @@
 /mi-plan
   Cache-Control: no-cache
   Referrer-Policy: no-referrer
+
+/release.json
+  Cache-Control: no-store
+
+/inteligencia.html
+  Cache-Control: no-cache
+
+/inteligencia-publica.json
+  Cache-Control: no-cache
+
+/reporte.html
+  Cache-Control: no-cache
+  Referrer-Policy: no-referrer
+
+/reporte
+  Cache-Control: no-cache
+  Referrer-Policy: no-referrer
+
+/reporte-admin.html
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer
+
+/reporte-admin
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer

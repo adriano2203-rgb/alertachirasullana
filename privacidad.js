@@ -40,7 +40,10 @@
     let persisted = false;
     try {
       localStorage.setItem(key, JSON.stringify({version,...next}));
-      if (!next.weather) localStorage.removeItem('alerta-chira-v2:weather');
+      if (!next.weather) {
+        localStorage.removeItem('alerta-chira-v2:weather');
+        localStorage.removeItem('alerta-chira-v2:inteligencia-meteo');
+      }
       persisted = true;
     } catch {}
     focusTarget?.focus({preventScroll:true});

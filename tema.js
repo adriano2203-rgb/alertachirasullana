@@ -1,0 +1,90 @@
+(() => {
+  'use strict';
+
+  const root=document.documentElement;
+  const key='alerta-chira-v2:tema';
+  const system=matchMedia('(prefers-color-scheme: dark)');
+  const themeColor=document.querySelector('meta[name="theme-color"]');
+  const originalColor=themeColor?.content;
+  const labels={
+    es:['Tema','Sistema','Claro','Oscuro','Volver a','El tema se aplica durante esta visita.'],
+    en:['Theme','System','Light','Dark','Back to','The theme is applied for this visit.'],
+    pt:['Tema','Sistema','Claro','Escuro','Voltar para','O tema será aplicado durante esta visita.'],
+  };
+  const language=root.lang.split('-')[0];
+  const [label,automatic,light,dark,back,message]=labels[language]||labels.es;
+  const allowed=value=>value==='light'||value==='dark'?value:'system';
+  const read=()=>{
+    try {return allowed(localStorage.getItem(key));}
+    catch {return 'system';}
+  };
+  let preference=read();
+  let control;
+
+  function apply(){
+    const resolved=preference==='system'?(system.matches?'dark':'light'):preference;
+    root.dataset.theme=resolved;
+    if(themeColor)themeColor.content=resolved==='dark'?'#152720':originalColor;
+    if(control)control.value=preference;
+  }
+
+  apply();
+  system.addEventListener('change',apply);
+  window.addEventListener('storage',event=>{
+    if(event.key===key||event.key===null){preference=read();apply();}
+  });
+
+  document.addEventListener('DOMContentLoaded',()=>{
+    let target=document.querySelector('[data-theme-control]');
+    if(!target){
+      const file=location.pathname.split('/').at(-1);
+      const pages={
+        'mi-plan':['ciudadania','Ciudadanía'],
+        salud:['inteligencia-territorial','Inteligencia territorial'],
+        inteligencia:['inteligencia-territorial','Inteligencia territorial'],
+        barrio:['participacion-comunitaria','Participación comunitaria'],
+        colegios:['instituciones','Instituciones'],
+        privacidad:['instituciones','Instituciones'],
+        terminos:['instituciones','Instituciones'],
+        'salud-facil':['educacion','Educación'],
+        'salud-facil-en':['educacion','Education'],
+        'salud-facil-pt':['educacion','Educação'],
+      };
+      const route=pages[file?.replace(/\.html$/,'')];
+      const header=document.querySelector('body > header');
+      if(!route||!header)return;
+      const nav=document.createElement('div');
+      nav.className='page-utility';
+      const link=document.createElement('a');
+      link.href='./index.html#'+route[0];
+      link.textContent=back+' '+route[1];
+      target=document.createElement('div');
+      target.dataset.themeControl='';
+      nav.append(link,target);
+      header.after(nav);
+    }
+    const wrapper=document.createElement('label');
+    wrapper.className='theme-switch';
+    wrapper.textContent=label;
+    control=document.createElement('select');
+    for(const [value,caption] of [['system',automatic],['light',light],['dark',dark]]){
+      const option=document.createElement('option');
+      option.value=value;
+      option.textContent=caption;
+      control.append(option);
+    }
+    const status=document.createElement('span');
+    status.className='theme-status';
+    status.setAttribute('role','status');
+    wrapper.append(control);
+    target.append(wrapper,status);
+    apply();
+    control.addEventListener('change',()=>{
+      preference=allowed(control.value);
+      status.textContent='';
+      try {localStorage.setItem(key,preference);}
+      catch {status.textContent=message;}
+      apply();
+    });
+  });
+})();

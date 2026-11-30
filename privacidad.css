@@ -1,11 +1,11 @@
 :root {
-  --privacy-ink: #183c33;
-  --privacy-accent: #145a48;
+  --privacy-ink: light-dark(#183c33,#eff4eb);
+  --privacy-accent: light-dark(#145a48,#a6dcbf);
   --privacy-line: #739181;
 }
 .privacy-doc {
   margin: 0;
-  background: #f4f8f4;
+  background: light-dark(#f4f8f4,#202e26);
   color: var(--privacy-ink);
   font: 1rem/1.62 system-ui, sans-serif;
   overflow-wrap: anywhere;
@@ -35,7 +35,7 @@
   box-sizing: border-box;
   border: 1px solid var(--privacy-line);
   border-radius: 12px;
-  background: #fff;
+  background: light-dark(#fff,#202e26);
   color: var(--privacy-ink);
   padding: clamp(12px, 3vw, 22px);
 }
@@ -60,14 +60,14 @@
   padding: .42em .8em;
   border: 1px solid var(--privacy-accent);
   border-radius: 7px;
-  background: #fff;
+  background: light-dark(#fff,#202e26);
   color: var(--privacy-accent);
   font: 700 1rem/1.35 system-ui, sans-serif;
   text-align: center;
   overflow-wrap: anywhere;
   cursor: pointer;
 }
-.privacy-actions .privacy-button--save { background: var(--privacy-accent); color: #fff; }
+.privacy-actions .privacy-button--save { background: var(--privacy-accent); color: light-dark(#fff,#15211c); }
 .privacy-inline { margin-block: .65rem; }
 .privacy-inline p { margin: .25rem 0 .55rem; }
 .privacy-doc .privacy-setting {

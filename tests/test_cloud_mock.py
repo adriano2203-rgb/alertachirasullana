@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Bridge behavior with a fake backend; not a Supabase RLS/integration test."""
 from playwright.sync_api import sync_playwright
+from browser import CHROMIUM
 import json
 from pathlib import Path
 from test_local import launch,route,result
@@ -27,7 +28,7 @@ FAKE='''(() => {
 
 def main():
  with sync_playwright() as pl:
-  browser=pl.chromium.launch(headless=True,executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage'])
+  browser=pl.chromium.launch(headless=True,executable_path=CHROMIUM,args=['--no-sandbox','--disable-dev-shm-usage'])
   p=launch(browser,cloud_override=FAKE);p.on('dialog',lambda d:d.accept())
   route(p,'territorio')
   result('Modo comunidad habilitado en simulación',p.locator('#report-send').is_enabled())
