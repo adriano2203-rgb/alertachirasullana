@@ -61,6 +61,19 @@ async function serveAudio(cache,path,request) {
   }});
 }
 
+async function offlineResponse(cache,path,request) {
+  const saved=await cache.match(urlFor(path));
+  if(saved && (request.mode!=='navigate'||!saved.redirected))return saved;
+  if(saved && new URL(saved.url).origin===root.origin){
+    // Pages redirige los .html a rutas limpias. La navegación requiere una respuesta nueva.
+    const headers=new Headers(saved.headers);
+    headers.delete('Content-Encoding');
+    headers.delete('Content-Length');
+    return new Response(saved.body,{status:saved.status,statusText:saved.statusText,headers});
+  }
+  return new Response('No disponible sin conexión.',{status:503});
+}
+
 self.addEventListener('fetch',event=>{
   const request=event.request;
   if(request.method!=='GET'||request.headers.has('Authorization'))return;
@@ -78,6 +91,6 @@ self.addEventListener('fetch',event=>{
       const response=await fetch(request);
       if(response.status<500)return response;
     }catch{}
-    return await cache.match(urlFor(path)) || new Response('No disponible sin conexión.',{status:503});
+    return offlineResponse(cache,path,request);
   })());
 });
