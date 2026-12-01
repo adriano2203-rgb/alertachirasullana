@@ -109,8 +109,10 @@ function appendWithinLimit(key, rows, record) {
   return null;
 }
 function isUUID(s){return typeof s==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(s);}
+const requestedDistrict = new URLSearchParams(location.search).get('distrito');
 const savedDistrict = load('district','Sullana');
-let district = Object.hasOwn(cities,savedDistrict) ? savedDistrict : 'Sullana';
+let district = Object.hasOwn(cities,requestedDistrict) ? requestedDistrict :
+  Object.hasOwn(cities,savedDistrict) ? savedDistrict : 'Sullana';
 let reports = readRows('reports',validReport);
 let carePlan = normalizeCarePlan(load('care-plan',null));
 let consultation = null;
@@ -165,15 +167,6 @@ function animateRoute(incoming, previous) {
     [{transform:`translate3d(${direction*9}px, 3px, 0)`, opacity:.78}, {transform:'none', opacity:1}],
     {duration:parseFloat(tokens.getPropertyValue('--motion-route')), easing:tokens.getPropertyValue('--motion-ease').trim()}
   );
-}
-
-function positionNavMarker(link, animate = false) {
-  if (!link) return;
-  const marker = $('.nav-marker');
-  marker.toggleAttribute('data-motion', animate);
-  marker.style.height = `${link.offsetHeight}px`;
-  marker.style.transform = `translateY(${link.offsetTop}px)`;
-  marker.toggleAttribute('data-positioned', true);
 }
 
 const compactNavigation = window.matchMedia('(max-width: 950px)');
@@ -256,18 +249,16 @@ function linkNavigation(){
   $('#crumb-title').textContent = parent ? `${ROUTES[parent]} · ${ROUTES[view]}` : ROUTES[view];
   document.title = `${ROUTES[view]} · Alerta Chira`;
   if ($('#sidebar').classList.contains('open')) setMobileMenu(false, false, pointer);
-  positionNavMarker($('[data-nav].active'), pointer);
   const heading = $('h1', incoming);
   if (navigationHasMounted && heading) {
     heading.tabIndex = -1;
     heading.focus({preventScroll:true});
   }
   window.scrollTo({top:0,behavior:'instant'});
-  const firstVisit = !navigationHasMounted;
   if (!motionReduced() && pointer && view !== 'inicio') animateRoute(incoming, previous);
   navigationHasMounted = true;
   window.dispatchEvent(new CustomEvent('chira-view-change',{
-    detail:{view,firstVisit,animate:!motionReduced() && (firstVisit || pointer)},
+    detail:{view},
   }));
   if(view==='territorio'){
     if(openReport)$('#open-report').click();
@@ -296,6 +287,7 @@ function setDistrict(name){
   renderReports();
   showWeather();
   getWeather();
+  window.dispatchEvent(new Event('chira-district-change'));
 }
 function handleConnection(){const online=navigator.onLine;$('#connection-label').textContent=online?'Con conexión':'Sin conexión';$('.status-dot').classList.toggle('offline',!online);}
 
@@ -590,6 +582,12 @@ async function initMap(){
     zoomAnimation:!motionReduced(),markerZoomAnimation:!motionReduced()
   }).setView(pickedPoint || cities[district],pickedPoint?15:13);
   window.AlertaChiraZones?.mount(map,updateGoogleMapsLink);
+  if($('#territory-boundaries')){
+    import('./cartografia.mjs').then(({addTerritorialLayer})=>addTerritorialLayer(map,L,{
+      checkbox:$('#territory-boundaries'),status:$('#territory-boundaries-status'),
+      selected:()=>district,
+    })).catch(()=>{$('#territory-boundaries-status').textContent='Límites distritales no disponibles.';});
+  }
   const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
     attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     maxZoom:19
@@ -900,7 +898,7 @@ function showWeather(){
   $('#weather-district').textContent=district;
   $('#home-temp').textContent=weatherValue(current?.temperature_2m,' °C',1);
   $('#home-rain').textContent=weatherValue(rainToday,' mm',1);
-  $('#home-temp-sub').textContent=current ? (cached?'Última estimación guardada':'Estimación del modelo') : status;
+  $('#home-temp-sub').textContent=current ? (cached?'Última estimación guardada':'Estimación del modelo') : '';
   $('#home-weather-source').textContent=updating?'Actualizando…':current?(cached?'Datos guardados':'Open-Meteo'):status;
   $('#weather-temp').textContent=weatherValue(current?.temperature_2m,'',1);
   $('#weather-condition').textContent=current?description:updating?'Consultando el clima del distrito…':'Condiciones no disponibles';
@@ -1259,8 +1257,7 @@ async function deleteAll(){
  toast(remoteConfigured?'Datos locales borrados, sesión cerrada y eliminación remota verificada.':'Datos locales borrados; las copias remotas no son verificables en modo local.');
 }
 
-function bind(){bindHealth();window.addEventListener('hashchange',linkNavigation);bindMobileMenu();window.addEventListener('resize', () => positionNavMarker($('[data-nav].active')));
- document.fonts?.ready.then(() => positionNavMarker($('[data-nav].active')));
+function bind(){bindHealth();window.addEventListener('hashchange',linkNavigation);bindMobileMenu();
  document.addEventListener('click',event=>{
    const link=event.target.closest?.('a[href^="#"]');
    const name=link?.hash.slice(1).split('?')[0];

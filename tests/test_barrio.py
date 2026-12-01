@@ -21,7 +21,7 @@ with sync_playwright() as pw:
                headers={'content-type':'text/html','content-security-policy':CSP}))
     page.add_init_script("window.print=()=>{window.printRequested=true;}")
     page.goto(BASE+'/#inicio',wait_until='domcontentloaded')
-    page.get_by_role('link',name=re.compile('Guía del barrio Pasos prácticos')).click()
+    page.get_by_role('link',name='Guía del barrio',exact=True).click()
     expect(page.get_by_role('heading',name='Cuida tu barrio')).to_be_visible()
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     expect(page.locator('#event-list')).to_contain_text('Sin jornadas próximas')

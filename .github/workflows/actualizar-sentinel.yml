@@ -1,0 +1,44 @@
+name: Actualizar Chira Sentinel
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: chira-sentinel-datos
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  actualizar:
+    if: github.repository == 'adriano2203-rgb/alertachirasullana' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Publicar corte público en sentinel-data
+        run: |
+          before="$RUNNER_TEMP/sentinel-before.json"
+          after="$RUNNER_TEMP/sentinel-after.json"
+          parents=()
+          if git ls-remote --exit-code origin refs/heads/sentinel-data >/dev/null; then
+            git fetch --depth=1 origin refs/heads/sentinel-data
+            parent="$(git rev-parse FETCH_HEAD)"
+            parents=(-p "$parent")
+            git show "$parent:sentinel-snapshot.json" > "$before"
+          else
+            status=$?
+            if [ "$status" -ne 2 ]; then exit "$status"; fi
+          fi
+          node scripts/actualizar-sentinel.mjs "$before" "$after"
+          blob="$(git hash-object -w "$after")"
+          tree="$(printf '100644 blob %s\tsentinel-snapshot.json\n' "$blob" | git mktree)"
+          commit="$(git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit-tree "$tree" "${parents[@]}" -m 'Actualizar corte público de Sentinel [CF-Pages-Skip]')"
+          git push origin "$commit:refs/heads/sentinel-data"

@@ -4,16 +4,19 @@
 **Catálogo:** https://aiforui.dev/skills  
 **Estado:** se consultaron las skills de desarrollo durante la implementación. Los cambios están en HTML, CSS y JavaScript y se verificaron con Playwright.
 
-## Revisión de movimiento
+## Aplicación en 4.22.1
 
-| Skill o herramienta | Aplicación |
-|---|---|
-| Emil Kowalski · `animate` y `choreograph` | El gráfico del río conduce la entrada. Título y acción permanecen disponibles. Menú y fondo entran juntos. |
-| Emil Kowalski · `animation-performance` | Las barras usan `scaleX` y retoman el movimiento desde el valor visible al recalcular. |
-| Impeccable · `animate` | Captura por fotogramas de entrada y salida del formulario con movimiento normal y reducido. |
-| Playwright | El MCP recorre Inicio y la evaluación. Las pruebas de regresión cubren teclado, puntero, toque, movimiento reducido y alertas. |
+| Skill original | Decisión en el producto |
+| --- | --- |
+| `emil-design-eng` | Estados de presión, flechas breves en puntero fino y jerarquía de acciones sanitarias |
+| `mobile-native` | Navegación inferior con área segura, controles táctiles y campos legibles |
+| `animate` | Movimiento en cambios ocasionales de contexto y respuesta por puntero |
+| `review-animations` | Auditoría antes y después de la portada, selección de navegación, diálogos y barras |
+| `animation-performance` | Eliminación de GSAP y Lenis de la portada. Se evita medir un marcador lateral en cada ruta |
+| `break-ui` | Texto largo, resultados vacíos y casos con 500 reportes en Chromium |
+| `learn-taste` | El encargo define las reglas documentadas en [DESIGN.md](DESIGN.md) |
 
-Para repetir las pruebas, ejecuta `python -m http.server 8765` desde la raíz y, en otra terminal, `python tests/test_motion.py`. Las pruebas requieren Playwright para Python y Chromium en `/usr/bin/chromium`.
+Ejecuta `npm run build` y `python -m http.server 8871 -d dist`. En otra terminal, ejecuta `python tests/test_motion.py http://127.0.0.1:8871` y `python tests/test_producto.py http://127.0.0.1:8871`. Usa Chromium instalado por Playwright o indica su ejecutable en `CHIRA_CHROMIUM`.
 
 ## Instalar las skills ORIGINALES en un agente compatible
 
@@ -23,7 +26,7 @@ Con Node.js y acceso a Internet, abre una terminal en la raíz del proyecto y ej
 npx skills@latest add emilkowalski/skills
 ```
 
-El instalador permite seleccionar el agente y skills disponibles. Revisa el contenido antes de aprobar instalaciones externas. Es el comando de instalación publicado por el autor; no es obligatorio para abrir la web ni desplegarla en Netlify.
+El instalador permite seleccionar el agente y skills disponibles. Revisa el contenido antes de aprobar instalaciones externas. Es el comando de instalación publicado por el autor; no es obligatorio para abrir la web ni publicarla en Cloudflare Pages.
 
 ### Skills prioritarias para Alerta Chira
 

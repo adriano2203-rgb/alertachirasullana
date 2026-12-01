@@ -56,6 +56,12 @@
 /inteligencia.html
   Cache-Control: no-cache
 
+/chira-360.html
+  Cache-Control: no-cache
+
+/chira-360
+  Cache-Control: no-cache
+
 /inteligencia-publica.json
   Cache-Control: no-cache
 
@@ -74,3 +80,43 @@
 /reporte-admin
   Cache-Control: no-store
   Referrer-Policy: no-referrer
+
+/atlas
+  Cache-Control: no-cache
+  Referrer-Policy: no-referrer
+
+/atlas.html
+  Cache-Control: no-cache
+  Referrer-Policy: no-referrer
+
+/sentinel
+  Cache-Control: no-cache
+
+/sentinel.html
+  Cache-Control: no-cache
+
+/sentinel-reglas.json
+  Cache-Control: no-cache
+
+/sentinel-admin
+  Cache-Control: no-store
+  X-Robots-Tag: noindex
+
+/sentinel-admin.html
+  Cache-Control: no-store
+  X-Robots-Tag: noindex
+
+/alerts
+  Cache-Control: no-cache
+
+/alerts.html
+  Cache-Control: no-cache
+
+/alerts-publico.json
+  Cache-Control: no-cache
+
+/connect
+  Cache-Control: no-store
+
+/connect.html
+  Cache-Control: no-store

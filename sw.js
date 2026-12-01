@@ -61,6 +61,19 @@ async function serveAudio(cache,path,request) {
   }});
 }
 
+async function offlineResponse(cache,path,request) {
+  const saved=await cache.match(urlFor(path));
+  if(saved && (request.mode!=='navigate'||!saved.redirected))return saved;
+  if(saved && new URL(saved.url).origin===root.origin){
+    // Pages redirige los .html a rutas limpias. La navegación requiere una respuesta nueva.
+    const headers=new Headers(saved.headers);
+    headers.delete('Content-Encoding');
+    headers.delete('Content-Length');
+    return new Response(saved.body,{status:saved.status,statusText:saved.statusText,headers});
+  }
+  return new Response('No disponible sin conexión.',{status:503});
+}
+
 self.addEventListener('fetch',event=>{
   const request=event.request;
   if(request.method!=='GET'||request.headers.has('Authorization'))return;
@@ -78,6 +91,59 @@ self.addEventListener('fetch',event=>{
       const response=await fetch(request);
       if(response.status<500)return response;
     }catch{}
-    return await cache.match(urlFor(path)) || new Response('No disponible sin conexión.',{status:503});
+    return offlineResponse(cache,path,request);
+  })());
+});
+
+// RFC Web Push. The payload carries a deduplication token and an expiry, without message details.
+const deliveryCache='chira-alerts-push-v1';
+const tokenPattern=/^[a-f0-9]{32}$/;
+const tagPrefix='chira-alerts-';
+let pushChain=Promise.resolve();
+
+async function acceptPush(payload){
+  if(payload?.v!==1||typeof payload.tag!=='string'||!tokenPattern.test(payload.tag)||
+    !Number.isSafeInteger(payload.expires)||payload.expires<=Date.now()||payload.expires>Date.now()+3700000)return;
+  const tag=tagPrefix+payload.tag;
+  const key=new URL('alerts-dedup/'+payload.tag,root).href;
+  const cache=await caches.open(deliveryCache).catch(()=>null);
+  if(cache){
+    const previous=await cache.match(key);
+    if(previous&&Number(previous.headers.get('Expires'))>Date.now())return;
+  }
+  if((await self.registration.getNotifications({tag})).length)return;
+  await self.registration.showNotification('Alerta Chira',{
+    body:'Hay una novedad en tu bandeja. Ábrela para consultar los detalles.',
+    icon:urlFor('icon-192.png'),badge:urlFor('icon-192.png'),tag,renotify:false,
+  });
+  if(cache){
+    await cache.put(key,new Response(null,{headers:{Expires:String(payload.expires)}}));
+    const keys=await cache.keys();
+    await Promise.all(keys.slice(0,Math.max(0,keys.length-100)).map(entry=>cache.delete(entry)));
+  }
+}
+
+self.addEventListener('push',event=>{
+  let data;
+  try{data=event.data?.json();}catch{return;}
+  pushChain=pushChain.catch(()=>{}).then(()=>acceptPush(data));
+  event.waitUntil(pushChain);
+});
+
+self.addEventListener('notificationclick',event=>{
+  const tag=event.notification.tag;
+  if(!tag?.startsWith(tagPrefix)||!tokenPattern.test(tag.slice(tagPrefix.length)))return;
+  event.notification.close();
+  event.waitUntil((async()=>{
+    const destination=urlFor('alerts.html');
+    const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+    const existing=windows.find(client=>{
+      const url=new URL(client.url);
+      return url.origin===root.origin&&[new URL('alerts',root).pathname,new URL(destination).pathname].includes(url.pathname);
+    });
+    if(existing){
+      existing.postMessage({type:'chira-alerts-push'});
+      await existing.focus();
+    }else await self.clients.openWindow(destination);
   })());
 });

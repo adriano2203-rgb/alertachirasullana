@@ -30,15 +30,10 @@
   --chira-paper:#202e26;
 }
 [data-theme="dark"] ::selection { color:#182821; background:#dce898; }
-[data-theme="dark"] .home-hero-actions .primary { background:#dce898; color:#25351c; border-color:#dce898; }
-[data-theme="dark"] .home-hero-actions .primary:active { background:#cdd987; }
 [data-theme="dark"] .topbar .header-care { background:#275545; border-color:#7da490; color:#f0f9f1; }
 [data-theme="dark"] .map-stage .leaflet-container { background:#253831; }
 [data-theme="dark"] .leaflet-popup-content-wrapper,
 [data-theme="dark"] .leaflet-popup-tip { background:#20342a; color:#edf6ee; }
-@media (hover:hover) and (pointer:fine) {
-  [data-theme="dark"] .home-hero-actions .primary:hover { background:#eef3ba; }
-}
 @media (forced-colors:active) {
   .theme-switch select { border-color:ButtonText; }
 }

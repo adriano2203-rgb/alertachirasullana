@@ -1,3 +1,48 @@
+## 4.26.0 · Chira Connect
+
+- Espacio institucional con panorama cartográfico, bandeja de incidencias, agenda preventiva, indicadores y gestión de accesos.
+- Control por organización, distrito, rol y recurso con verificación en dos pasos, activos y auditoría. Reutiliza Supabase Auth, el Portal de colegios y la operación de Chira Report.
+- Las referencias de resolución se conservan por folio. Los investigadores consultan únicamente cortes agregados publicados.
+- El despliegue deja el acceso institucional desactivado hasta completar el piloto descrito en [CHIRA_CONNECT.md](CHIRA_CONNECT.md).
+
+## 4.25.0 · Chira Alerts
+
+- Campana global con bandeja reciente, historial filtrable y preferencias por distrito, categoría y horario de silencio en Perú.
+- Reúne avisos publicados, archivo de SENAMHI, agenda preventiva, recordatorios y recomendaciones experimentales de Chira Sentinel.
+- Prepara la entrega Web Push y el seguimiento privado de Chira Report con Supabase, límites de envío, registros técnicos y revocación. Ambos servicios quedan desactivados hasta su verificación real.
+- Conserva la consulta web sin conexión y documenta el flujo de activación en [CHIRA_ALERTS.md](CHIRA_ALERTS.md).
+
+## 4.24.0 · Chira Sentinel
+
+- Tablero ambiental para los ocho distritos con series meteorológicas, fuentes oficiales y recomendaciones preventivas experimentales explicables.
+- Reutiliza Chira Intelligence, Chira 360, Chira Atlas y las estadísticas públicas de Chira Report. Los avisos oficiales se muestran por separado y se mantienen los controles comunitarios existentes.
+- Motor de reglas con controles de antigüedad y coherencia, historial sin activaciones duplicadas y editor de borradores para revisión en GitHub.
+- Actualización meteorológica programada mediante GitHub Actions, con un corte público servido por Cloudflare Pages. Las fuentes, criterios, permisos y pruebas están en [METHODOLOGY_SENTINEL.md](METHODOLOGY_SENTINEL.md).
+
+## 4.23.0 · Chira Atlas
+
+- Visor provincial con ocho capas temáticas, leyenda interactiva, búsqueda del catálogo, agrupación dinámica, filtros, enlaces y alternativa accesible en lista.
+- Reutiliza los límites de Chira 360, el directorio RENIPRESS, la Guía del barrio, los cortes de Chira Intelligence y las observaciones públicas moderadas. Incluye hidrografía ODbL, puntos de inundación documentados y avisos fechados de SENAMHI.
+- La geolocalización sugiere un distrito en el dispositivo. Los enlaces solo incluyen filtros. Las observaciones se muestran agregadas y su publicación permanece desactivada por configuración.
+- Se añadieron pruebas de cartografía, accesibilidad, rendimiento, privacidad y funcionamiento sin conexión. Las fuentes, licencias y limitaciones están en [CHIRA_ATLAS.md](CHIRA_ATLAS.md).
+
+## 4.22.1 · Rediseño de producto
+
+- Inicio reúne atención urgente, orientación, clima, mapa distrital y avisos. La cartografía, las publicaciones y los pronósticos indican su procedencia y disponibilidad.
+- Navegación de escritorio contraíble, accesos táctiles y búsqueda global por herramientas con teclado.
+- Chira Intelligence muestra el gráfico junto a la comparación distrital. Territorio integra el lienzo cartográfico con búsqueda y capas. Chira Report, Chira 360, Situación sanitaria, Educación e Instituciones tienen composiciones según su tarea.
+- Se retiraron de la publicación la foto de entrada y las cargas de GSAP y Lenis para esa portada. Siguen disponibles el movimiento reducido y los temas claro y oscuro.
+- El service worker usa la versión del paquete y la huella del artefacto. La navegación sin conexión conserva las rutas limpias de Cloudflare Pages y las cabeceras de seguridad. Se conservaron las rutas, los permisos de proveedores, los controles de cuenta y el estado desactivado de la comunidad.
+- Se incorporaron pruebas de búsqueda, foco, capas, anchos extremos y navegación. Se comparó el resultado con capturas de la versión 4.22.0.
+
+## 4.22.0 · Chira 360
+
+- Se añadieron perfiles para los ocho distritos de Sullana, con enlaces directos por UBIGEO, selector persistente y acceso desde Inteligencia territorial y Chira Intelligence.
+- Cada perfil reúne población del Censo 2017, mapa de referencia, establecimientos del directorio RENIPRESS, cortes epidemiológicos, evolución histórica, clima actual y pronóstico de siete días, avisos, campañas y recomendaciones preventivas.
+- La ubicación es voluntaria. Se compara con los límites distritales en el dispositivo y se guarda solo el distrito elegido. Los perfiles indican los períodos, las fuentes y las faltas de cobertura.
+- Chira 360 comparte el conector y la caché de Open-Meteo, el catálogo, las series y los gráficos de Chira Intelligence. Usa los avisos del piloto de Sullana y Bellavista y respeta la configuración de publicación de observaciones moderadas.
+- El mapa, el directorio y las series incorporadas se pueden consultar sin conexión tras la descarga inicial. Las pruebas cubren los ocho perfiles, ubicación, enlaces, caché compartida, fuentes interceptadas y accesibilidad móvil.
+
 ## 4.21.0 · Chira Report
 
 - Registro centralizado con código privado, descripción, distrito, tipo, ubicación aproximada opcional y evidencia fotográfica re-encodificada.

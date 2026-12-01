@@ -96,7 +96,7 @@ with sync_playwright() as playwright:
     expect(menu).to_be_focused()
     menu.press('Enter')
     drawer.get_by_role('link', name='Educación', exact=True).press('Enter')
-    expect(view(small, 'educacion').get_by_role('heading')).to_be_focused()
+    expect(view(small, 'educacion').get_by_role('heading', level=1)).to_be_focused()
     expect(menu).to_have_attribute('aria-expanded','false')
     assert small.evaluate("document.querySelector('.view.active').getAnimations().length === 0")
     for width in (320,390,768,1440):

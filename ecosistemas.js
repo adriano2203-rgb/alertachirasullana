@@ -10,6 +10,7 @@
         ['Encontrar un establecimiento','Directorio por distrito, horarios publicados y cómo llegar.','./salud.html#lugares','care'],
         ['Evaluación de síntomas','Identifica señales de alarma y consulta orientación educativa.','#evaluacion'],
         ['Mi seguimiento','Anota temperaturas, prepara una ficha para la consulta y exporta una copia cifrada.','#seguimiento'],
+        ['Chira Alerts','Consulta publicaciones y elige las notificaciones que quieres seguir.','./alerts.html'],
         ['Mi plan de salud','Organiza las tareas de prevención de tu hogar y guarda tu avance.','./mi-plan.html'],
         ['Cuenta personal','Entra con tu usuario o crea una cuenta para sincronizar tu plan.','./mi-plan.html#mi-cuenta'],
       ],
@@ -19,6 +20,9 @@
       description:'Explora el mapa, el clima y las fuentes de vigilancia de Sullana.',
       intro:'Consulta información por distrito. Los reportes del mapa son observaciones ambientales y las cifras sanitarias se muestran con su fuente y fecha de corte.',
       tools:[
+        ['Chira Sentinel','Consulta condiciones ambientales y recomendaciones preventivas explicadas por distrito.','./sentinel.html'],
+        ['Chira Atlas','Explora las capas oficiales y el entorno de la provincia en el mapa.','./atlas.html'],
+        ['Chira 360','Clima, atención, prevención y avisos en el perfil de tu distrito.','./chira-360.html'],
         ['Chira Intelligence','Compara los distritos y consulta series epidemiológicas, clima y fuentes ambientales.','./inteligencia.html'],
         ['Mapa del territorio','Busca lugares, selecciona zonas y consulta observaciones en el mapa.','#territorio'],
         ['Clima y prevención','Revisa temperatura, lluvia prevista y consejos de prevención.','#clima'],
@@ -50,9 +54,10 @@
     },
     {
       id:'instituciones', title:'Instituciones', icon:'shield',
-      description:'Entra al portal de colegios y consulta la metodología y la privacidad.',
+      description:'Consulta Chira Connect, el portal de colegios, y la metodología de la plataforma.',
       intro:'Encuentra el espacio privado de colegios y la información pública sobre el funcionamiento y los datos de la plataforma.',
       tools:[
+        ['Chira Connect','Abre el espacio de coordinación institucional por organización y distrito.','./connect.html'],
         ['Moderación de incidencias','Accede a la bandeja de Chira Report con una cuenta autorizada.','./reporte-admin.html'],
         ['Portal de colegios','Accede a las evidencias de tu colegio con tu cuenta institucional.','./colegios.html'],
         ['Administración','Gestiona colegios, evidencias, avisos y moderación según tu rol.','./colegios.html#avisos-admin'],
@@ -135,7 +140,15 @@
         item.append(link(tool));
         list.append(item);
       }
-      section.append(header,list);
+      if(group.id==='educacion'){
+        const layout=textElement('div',undefined,'education-workspace');
+        const practice=textElement('div',undefined,'education-practice');
+        practice.id='education-practice';
+        layout.append(list,practice);
+        section.append(header,layout);
+      }else{
+        section.append(header,list);
+      }
       views.append(section);
     }
     for(const [route,parent] of Object.entries(parents)){
@@ -148,5 +161,9 @@
     }
   }
 
-  window.AlertaChiraEcosistemas=Object.freeze({titles,parents,render});
+  const catalogue=[
+    ...groups.flatMap(group=>group.tools.map(([title,description,href])=>({title,description,href,group:group.title}))),
+    {title:'Atención urgente',description:'Emergencias, signos de alarma y SAMU 106',href:'./salud-facil.html#atencion-ahora',group:'Ciudadanía'},
+  ];
+  window.AlertaChiraEcosistemas=Object.freeze({titles,parents,render,catalogue});
 })();

@@ -13,7 +13,7 @@ export async function readEditorial(fetcher=fetch) {
   return validateEditorial(await response.json());
 }
 
-export function forecastRequest(district) {
+export function forecastRequest(district,{pastDays=0}={}) {
   const point=districts.find(([id])=>id===district);
   if(!point)throw new Error('Distrito no disponible.');
   const endpoint=new URL('https://api.open-meteo.com/v1/forecast');
@@ -22,14 +22,15 @@ export function forecastRequest(district) {
     current:'temperature_2m,relative_humidity_2m',
     daily:'precipitation_sum,precipitation_probability_max,temperature_2m_min,temperature_2m_max',
   });
+  if(pastDays)endpoint.searchParams.set('past_days',String(pastDays));
   return endpoint;
 }
 
-export function normalizeForecast(payload) {
+export function normalizeForecast(payload,{maxDays=7}={}) {
   const {current={},daily={}}=payload||{};
   const days=daily?.time;
   if(!limaTime.test(current?.time) || !isoDay(current.time.slice(0,10)) ||
-      !Array.isArray(days)||days.length<1||days.length>7||!days.every(isoDay)||
+      !Array.isArray(days)||days.length<1||days.length>maxDays||!days.every(isoDay)||
       days.some((date,index)=>index>0&&date<=days[index-1]))throw new Error('Pronóstico sin intervalo válido.');
   const result={
     modelTime:current.time,
@@ -48,11 +49,11 @@ export function normalizeForecast(payload) {
   return result;
 }
 
-export async function readForecast(district,{fetcher=fetch,signal}={}) {
+export async function readForecast(district,{fetcher=fetch,signal,pastDays=0}={}) {
   const timeout=AbortSignal.timeout(10000);
-  const response=await fetcher(forecastRequest(district),{signal:signal?AbortSignal.any([timeout,signal]):timeout});
+  const response=await fetcher(forecastRequest(district,{pastDays}),{signal:signal?AbortSignal.any([timeout,signal]):timeout});
   if(!response.ok)throw new Error('Open-Meteo no respondió.');
-  return normalizeForecast(await response.json());
+  return normalizeForecast(await response.json(),{maxDays:7+pastDays});
 }
 
 export function createForecastCache(storage,now=Date.now) {
@@ -92,4 +93,58 @@ export function createForecastCache(storage,now=Date.now) {
       try {storage.removeItem(cacheKey);} catch { /* Storage unavailable. */ }
     },
   };
+}
+
+export function createDistrictWeather({currentDistrict,storage,render}) {
+  const cache=createForecastCache(storage);
+  const canFetch=()=>window.AlertaChiraPrivacy?.allows('weather')===true;
+  let current;
+  let lastAttempt=0;
+  function show(status,entry=null,busy=false) {
+    render({allowed:canFetch(),status,entry,busy});
+  }
+
+  async function update({force=false}={}) {
+    current?.abort();
+    current=null;
+    if(!canFetch()){
+      cache.clear();
+      show('El servicio meteorológico externo está desactivado.');
+      return;
+    }
+    const id=currentDistrict();
+    const saved=cache.get(id);
+    const ready='Pronóstico disponible para '+districts.find(([district])=>district===id)?.[1]+'.';
+    if(!navigator.onLine){
+      show(saved?'Sin conexión. Mostrando la última consulta guardada.':'Sin conexión y sin una consulta reciente para este distrito.',saved);
+      return;
+    }
+    if(!force&&saved?.fresh){show(ready,saved);return;}
+    const request=new AbortController();
+    current=request;
+    lastAttempt=Date.now();
+    show(saved?'Actualizando el pronóstico; la última consulta sigue visible.':'Cargando el pronóstico…',saved,true);
+    try{
+      const data=await readForecast(id,{signal:request.signal});
+      if(request.signal.aborted)return;
+      cache.set(id,data);
+      show(ready,cache.get(id));
+    }catch{
+      if(!request.signal.aborted)show(saved?'No se pudo actualizar. Mostrando la última consulta guardada.':
+        'No se pudo consultar el pronóstico. Puedes volver a intentarlo.',saved);
+    }finally{
+      if(current===request)current=null;
+    }
+  }
+
+  function refreshVisible(){
+    if(!document.hidden && navigator.onLine && canFetch() && !current &&
+        Date.now()-lastAttempt>=weatherTTL && !cache.get(currentDistrict())?.fresh)void update();
+  }
+  window.addEventListener('chira-privacy-change',()=>void update());
+  window.addEventListener('online',()=>void update({force:true}));
+  window.addEventListener('offline',()=>void update());
+  document.addEventListener('visibilitychange',refreshVisible);
+  setInterval(refreshVisible,60000);
+  return {update};
 }

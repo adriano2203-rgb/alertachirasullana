@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#153a32">
+  <meta name="description" content="Espacio institucional de Alerta Chira para coordinar la prevención y dar seguimiento a intervenciones en Sullana.">
+  <title>Chira Connect · Alerta Chira</title>
+  <link rel="icon" href="./icon-192.png">
+  <script src="./tema.js"></script>
+  <link rel="stylesheet" href="./assets/fonts/fonts.css">
+  <link rel="stylesheet" href="./barrio.css">
+  <link rel="stylesheet" href="./tema.css">
+  <link rel="stylesheet" href="./producto.css">
+  <link rel="stylesheet" href="./alerts.css">
+  <link rel="stylesheet" href="./connect.css">
+  <script defer src="./cloud-config.js"></script>
+  <script defer src="./institucion-auth.js"></script>
+  <script defer src="./turnstile.js"></script>
+  <script defer src="./ecosistemas.js"></script>
+  <script type="module" src="./producto.mjs"></script>
+  <script type="module" src="./alerts-nav.mjs"></script>
+  <script type="module" src="./connect.mjs"></script>
+</head>
+<body class="product-page connect">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="masthead">
+    <div class="wrap header-inner">
+      <a class="brand" href="./index.html#inicio"><img src="./icon-192.png" width="36" height="36" alt=""><span>Alerta Chira</span></a>
+    </div>
+  </header>
+  <main class="wrap connect-shell" id="contenido" tabindex="-1">
+    <div class="connect-heading">
+      <div>
+        <h1>Chira Connect</h1>
+        <p>Coordina la prevención y las intervenciones institucionales en Sullana.</p>
+      </div>
+      <button class="connect-button" id="connect-logout" type="button" hidden>Cerrar sesión</button>
+    </div>
+    <div class="connect-layout">
+      <aside class="connect-rail">
+        <nav aria-label="Espacio institucional" id="connect-nav">
+          <a href="#panorama" aria-current="page" data-glyph="overview">Panorama</a>
+          <a href="#acceso" data-glyph="shield">Acceso</a>
+          <a href="#operaciones" data-glyph="operations" hidden>Incidencias</a>
+          <a href="#agenda" data-glyph="calendar" hidden>Agenda e informes</a>
+          <a href="#indicadores" data-glyph="chart" hidden>Indicadores</a>
+          <a href="#equipo" data-glyph="people" hidden>Equipo y permisos</a>
+        </nav>
+      </aside>
+
+      <div class="connect-workspace">
+        <p id="connect-global-status" class="connect-status" role="status" tabindex="-1"></p>
+        <div id="connect-scope" class="connect-scope" hidden>
+          <label for="connect-org">Organización<select id="connect-org"></select></label>
+          <label for="connect-district">Distrito<select id="connect-district"></select></label>
+          <p id="connect-role"></p>
+        </div>
+        <section id="connect-panorama" class="connect-view" aria-labelledby="connect-overview-title">
+          <div class="connect-overview">
+            <div class="connect-surface connect-intro">
+              <h2 id="connect-overview-title">Espacio institucional</h2>
+              <div id="connect-overview-content">
+                <p>Consulta los distritos de la provincia o abre tu espacio de trabajo para coordinar con tu equipo.</p>
+                <div class="connect-access-note">
+                  <strong>Acceso por invitación</strong>
+                  <p>Se usa tu cuenta institucional de Alerta Chira y la verificación en dos pasos.</p>
+                </div>
+                <a class="connect-primary" href="#acceso">Consultar acceso</a>
+              </div>
+            </div>
+            <figure class="connect-surface connect-map">
+              <figcaption><strong>Territorio de Sullana</strong><span id="connect-map-caption">Provincia · Piura</span></figcaption>
+              <div id="connect-map-canvas"></div>
+              <label id="connect-map-public" for="connect-map-district">Ver distrito<select id="connect-map-district"><option value="">Toda la provincia</option></select></label>
+              <div class="connect-map-foot">
+                <a id="connect-atlas" href="./atlas.html">Explorar en Chira Atlas</a>
+                <a id="connect-map-source" href="https://www.inei.gob.pe/">Fuente cartográfica</a>
+              </div>
+            </figure>
+          </div>
+          <section class="connect-surface connect-missions" id="connect-public" aria-labelledby="connect-missions-title">
+            <h2 id="connect-missions-title">Trabajo por institución</h2>
+            <dl>
+              <div><dt>Municipalidades</dt><dd>Atención de incidencias, coordinación de intervenciones y evidencias de resolución.</dd></div>
+              <div><dt>Establecimientos sanitarios</dt><dd>Campañas de prevención, comunicados e informes institucionales.</dd></div>
+              <div><dt>Educación e investigación</dt><dd>Agenda de actividades educativas y consulta de estadísticas agregadas.</dd></div>
+            </dl>
+          </section>
+        </section>
+
+        <section id="connect-acceso" class="connect-view connect-surface connect-signin" aria-labelledby="connect-access-title" hidden>
+          <h2 id="connect-access-title">Acceso institucional</h2>
+          <p id="connect-access-status" class="connect-status" role="status"></p>
+          <form id="connect-login" hidden>
+            <label for="connect-email">Correo de tu cuenta<input id="connect-email" type="email" autocomplete="username" required maxlength="254"></label>
+            <label for="connect-password">Contraseña<input id="connect-password" type="password" autocomplete="current-password" required maxlength="200"></label>
+            <div id="connect-captcha"></div>
+            <button class="connect-primary" type="submit">Iniciar sesión</button>
+          </form>
+          <form id="connect-mfa" hidden>
+            <p id="connect-mfa-setup" hidden>Agrega esta clave a tu aplicación de autenticación. <code id="connect-secret"></code></p>
+            <label for="connect-code">Código de tu autenticador<input id="connect-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+            <button class="connect-primary" type="submit">Verificar identidad</button>
+          </form>
+          <p class="connect-help">El portal de colegios sigue disponible para consultar y gestionar evidencias escolares.</p>
+          <a href="./colegios.html">Ir a Portal de colegios</a>
+        </section>
+
+        <section id="connect-operaciones" class="connect-view connect-surface connect-section" aria-labelledby="connect-ops-title" hidden>
+          <div class="connect-section-head"><div><h2 id="connect-ops-title">Incidencias</h2><p>Seguimiento autorizado en Chira Report.</p></div>
+            <label for="connect-incident-state">Estado<select id="connect-incident-state"></select></label></div>
+          <div id="connect-incidents"></div>
+        </section>
+
+        <section id="connect-agenda" class="connect-view connect-surface connect-section" aria-labelledby="connect-agenda-title" hidden>
+          <div class="connect-section-head"><div><h2 id="connect-agenda-title">Agenda e informes</h2><p>Programación y registro interno según tu organización.</p></div>
+            <button class="connect-primary" id="connect-new-record" type="button">Nuevo registro</button></div>
+          <div id="connect-records"></div>
+        </section>
+
+        <section id="connect-indicadores" class="connect-view connect-surface connect-section" aria-labelledby="connect-indicators-title" hidden>
+          <div class="connect-section-head"><div><h2 id="connect-indicators-title">Indicadores</h2><p id="connect-indicators-subtitle"></p></div>
+            <button class="connect-button" id="connect-export" type="button" hidden>Descargar CSV</button></div>
+          <div id="connect-indicators"></div>
+        </section>
+
+        <section id="connect-equipo" class="connect-view connect-surface connect-section" aria-labelledby="connect-team-title" hidden>
+          <div class="connect-section-head"><div><h2 id="connect-team-title">Equipo y permisos</h2><p>Gestiona membresías y revisa los cambios del equipo.</p></div>
+          <div class="connect-actions">
+            <button class="connect-button" id="connect-org-edit" type="button" hidden>Editar organización</button>
+            <button class="connect-primary" id="connect-org-new" type="button" hidden>Nueva organización</button>
+            <button class="connect-button" id="connect-member-new" type="button" hidden>Vincular cuenta</button>
+          </div></div>
+          <div id="connect-team"></div>
+          <section class="connect-audit" aria-labelledby="connect-audit-title"><h3 id="connect-audit-title">Actividad de acceso y operaciones</h3><div id="connect-audit"></div></section>
+        </section>
+        <noscript><p>Activa JavaScript para consultar el territorio y acceder al espacio institucional.</p></noscript>
+      </div>
+    </div>
+  </main>
+  <dialog class="connect-dialog" id="connect-editor" aria-labelledby="connect-editor-title">
+    <form id="connect-editor-form">
+      <header class="connect-section-head"><h2 id="connect-editor-title"></h2><button class="connect-button" id="connect-editor-cancel" type="button">Cerrar</button></header>
+      <div class="connect-dialog-fields" id="connect-editor-fields"></div>
+      <footer class="connect-dialog-footer"><p id="connect-editor-status" role="status"></p><button class="connect-primary" id="connect-editor-save" type="submit">Guardar</button></footer>
+    </form>
+  </dialog>
+</body>
+</html>

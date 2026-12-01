@@ -29,7 +29,7 @@ with sync_playwright() as automation:
     page.goto(BASE + '/#inicio')
     expect(page.get_by_role('heading', name='Privacidad y cookies')).to_be_visible()
     expect(page.get_by_role('link', name='Necesito atención ahora')).to_be_visible()
-    expect(page.locator('.home-hero a[href="tel:106"]')).to_be_visible()
+    expect(page.locator('.urgent-band a[href="tel:106"]')).to_be_visible()
     assert set(requests) == {urlsplit(BASE).hostname}, requests
     page.get_by_role('button', name='Solo lo necesario').focus()
     page.keyboard.press('Enter')

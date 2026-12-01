@@ -39,10 +39,17 @@
     if(!target){
       const file=location.pathname.split('/').at(-1);
       const pages={
+        alerts:['ciudadania','Ciudadanía'],
         'mi-plan':['ciudadania','Ciudadanía'],
         salud:['inteligencia-territorial','Inteligencia territorial'],
         inteligencia:['inteligencia-territorial','Inteligencia territorial'],
+        sentinel:['inteligencia-territorial','Inteligencia territorial'],
+        'sentinel-admin':['inteligencia-territorial','Inteligencia territorial'],
+        'chira-360':['inteligencia-territorial','Inteligencia territorial'],
         barrio:['participacion-comunitaria','Participación comunitaria'],
+        reporte:['participacion-comunitaria','Participación comunitaria'],
+        'reporte-admin':['instituciones','Instituciones'],
+        connect:['instituciones','Instituciones'],
         colegios:['instituciones','Instituciones'],
         privacidad:['instituciones','Instituciones'],
         terminos:['instituciones','Instituciones'],

@@ -32,14 +32,6 @@ def open_page(browser, *, width=1440, reduced='no-preference', mobile=False):
     page.add_init_script("""
       window.motionStarts = [];
       window.motionTransitions = [];
-      window.coverStarts = [];
-      new MutationObserver(records => {
-        for (const {target} of records) {
-          if (target.matches('.home-photo img') && target.style.transform) {
-            coverStarts.push(target.style.transform);
-          }
-        }
-      }).observe(document,{subtree:true,attributes:true,attributeFilter:['style']});
       addEventListener('animationstart', event => motionStarts.push(event.animationName));
       addEventListener('transitionrun', event => {
         if (event.propertyName === 'transform') motionTransitions.push(event.target.className);
@@ -65,35 +57,27 @@ def tool(page, hub, route, action='click'):
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=CHROMIUM)
     desktop = open_page(browser)
-    photo = desktop.locator('.home-photo img')
-    assert photo.evaluate('img => img.decode().then(() => img.naturalWidth > 0)')
-    desktop.wait_for_function("() => window.gsap?.version && coverStarts.some(transform => transform !== 'none')")
-    expect(desktop.locator('.home-photo figcaption')).to_contain_text('LensOfTime')
+    panel = desktop.locator('.product-dashboard')
+    expect(panel).to_be_visible()
+    assert animation_properties(panel) == []
     desktop.get_by_role('button', name='Evaluar mis síntomas').click()
     expect(desktop.locator('#eval-heading')).to_be_focused()
     assert animation_properties(desktop.locator('.view.active')) == []
     assert desktop.evaluate("routeAnimation?.effect.target.matches('.view.active .page-heading') && routeAnimation.effect.getTiming().duration === 220")
-    marker = desktop.locator('.nav-marker')
-    desktop.wait_for_function("() => motionTransitions.includes('nav-marker')")
     desktop.locator('[data-nav="inicio"]').click()
     expect(desktop.locator('#home-heading')).to_be_focused()
-    desktop.wait_for_function("() => window.gsap.isTweening(document.querySelector('.home-photo img'))")
-    assert not desktop.evaluate("window.gsap.isTweening(document.querySelector('.home-hero-heading'))")
+    assert animation_properties(panel) == []
 
     tool(desktop,'ciudadania','evaluacion','keyboard')
     expect(desktop.locator('#eval-heading')).to_be_focused()
-    assert animation_properties(marker) == []
     assert desktop.evaluate('routeAnimation === null')
-    assert not desktop.evaluate("window.gsap.isTweening(document.querySelector('.home-photo img'))")
-    print('PASS GSAP en la portada, cancelación al salir, retorno por puntero y foco inmediato por teclado')
+    print('PASS inicio y navegación por teclado aparecen sin retraso. La entrada por puntero mantiene el foco.')
 
     resources = open_page(browser)
     discovery = resources.locator('[data-home-jump]')
     discovery.click()
-    resources.wait_for_function("document.documentElement.classList.contains('lenis')")
     expect(resources.locator('#home-resources-title')).to_be_focused()
-    resources.wait_for_function("!document.documentElement.classList.contains('lenis')")
-    assert resources.locator('#home-resources-title').evaluate("node => node.getBoundingClientRect().top < innerHeight * .65")
+    assert resources.locator('#home-resources-title').evaluate("node => node.getBoundingClientRect().top < innerHeight - 90")
     first_tool=resources.locator('.ecosystem-directory .ecosystem-tool').first
     arrow=first_tool.locator('.ecosystem-arrow')
     first_tool.hover()
@@ -102,7 +86,7 @@ with sync_playwright() as playwright:
     first_tool.click()
     expect(resources.locator('#ciudadania-heading')).to_be_focused()
     resources.close()
-    print('PASS Lenis desplaza al título y se detiene al terminar. Respuesta al puntero en el directorio.')
+    print('PASS salto inmediato y foco en el título. Respuesta al puntero en el directorio.')
 
     fever = desktop.locator('input[value="fiebre"]')
     eyes = desktop.locator('input[value="ocular"]')
@@ -174,12 +158,10 @@ with sync_playwright() as playwright:
     print('PASS menú táctil a 320 px, cierre y reapertura rápida, foco y ancho de pantalla')
 
     reduced = open_page(browser, width=390, reduced='reduce', mobile=True)
-    assert animation_properties(reduced.locator('.home-photo img')) == []
-    assert reduced.evaluate('coverStarts.length===0 && window.gsap === undefined')
+    assert animation_properties(reduced.locator('.product-dashboard')) == []
     reduced.locator('[data-home-jump]').click()
     expect(reduced.locator('#home-resources-title')).to_be_focused()
-    assert reduced.locator('html').evaluate("node => !node.classList.contains('lenis')")
-    assert reduced.locator('#home-resources-title').evaluate("node => node.getBoundingClientRect().top < innerHeight * .65")
+    assert reduced.locator('#home-resources-title').evaluate("node => node.getBoundingClientRect().top < innerHeight - 90")
     assert reduced.evaluate('document.documentElement.scrollWidth === visualViewport.width')
     reduced.locator('#mobile-menu').tap()
     expect(reduced.locator('#close-menu')).to_be_focused()

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#153a32">
+  <meta name="description" content="Explora los ocho distritos de Sullana en el atlas de Alerta Chira. Consulta mapas, fuentes oficiales y servicios públicos.">
+  <title>Chira Atlas · Alerta Chira</title>
+  <link rel="icon" href="./icon-192.png">
+  <script src="./tema.js"></script>
+  <link rel="stylesheet" href="./assets/fonts/fonts.css">
+  <link rel="stylesheet" href="./barrio.css">
+  <link rel="stylesheet" href="./tema.css">
+  <link rel="stylesheet" href="./producto.css">
+  <link rel="stylesheet" href="./alerts.css">
+  <script type="module" src="./alerts-nav.mjs"></script>
+  <link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="./atlas.css">
+  <script defer src="./cloud-config.js"></script>
+  <script defer src="./turnstile.js"></script>
+  <script defer src="./cloud.js"></script>
+  <script defer src="./privacidad.js"></script>
+  <script defer src="./salud-datos.js"></script>
+  <script defer src="./salud-semanas.js"></script>
+  <script defer src="./barrio-datos.js"></script>
+  <script defer src="./vendor/leaflet/leaflet.js"></script>
+  <script defer src="./offline.js"></script>
+  <script type="module" src="./atlas.mjs"></script>
+</head>
+<body class="product-page atlas">
+  <a class="skip-link" href="#atlas-list">Saltar a la lista accesible</a>
+  <header class="atlas-header">
+    <div class="atlas-brand">
+      <a href="./index.html#inicio" class="atlas-logo" aria-label="Inicio de Alerta Chira"><img src="./icon-192.png" width="34" height="34" alt=""></a>
+      <div><a class="atlas-crumb" href="./index.html#inteligencia-territorial">Inteligencia territorial</a><h1>Chira Atlas</h1></div>
+    </div>
+    <div class="atlas-header-actions">
+      <div data-theme-control class="atlas-theme"></div>
+      <button class="atlas-button" type="button" id="atlas-share">Compartir<span class="atlas-screen-reader"> el atlas</span></button>
+    </div>
+  </header>
+
+  <main id="atlas-main">
+    <noscript><p>Activa JavaScript para explorar el mapa o consulta los <a href="./chira-360.html">perfiles distritales</a>.</p></noscript>
+    <section id="atlas-viewer" class="atlas-viewer" aria-label="Visor territorial">
+      <div id="atlas-map" class="atlas-map" aria-label="Mapa de la provincia de Sullana" aria-describedby="atlas-map-help" role="region"></div>
+      <p id="atlas-map-help" class="atlas-screen-reader">Usa las teclas de flecha para mover el mapa y los botones de zoom para acercarte o alejarte. Puedes consultar los mismos datos en la lista accesible.</p>
+      <div class="atlas-top-tools">
+        <form id="atlas-search" role="search" class="atlas-search">
+          <label for="atlas-query" class="atlas-screen-reader">Buscar en el atlas</label>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+          <input id="atlas-query" type="search" placeholder="Distrito o lugar público" maxlength="80" enterkeyhint="search" autocomplete="off">
+          <button type="submit" class="atlas-screen-reader">Buscar en el atlas</button>
+        </form>
+        <button class="atlas-button atlas-icon-button" id="atlas-geo" type="button" aria-label="Sugerir distrito con mi ubicación" title="Sugerir distrito con mi ubicación">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg>
+        </button>
+        <button class="atlas-button atlas-icon-button" id="atlas-full" type="button" aria-label="Pantalla completa" aria-pressed="false" title="Pantalla completa">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg>
+        </button>
+      </div>
+
+      <div id="atlas-search-panel" class="atlas-float atlas-search-panel" hidden>
+        <p id="atlas-search-status" role="status"></p>
+        <ul id="atlas-search-results"></ul>
+      </div>
+
+      <div class="atlas-legend-control">
+        <details id="atlas-controls" class="atlas-float">
+          <summary>Capas <span id="atlas-layer-count"></span></summary>
+          <div class="atlas-layer-panel">
+            <div class="atlas-layer-head"><h2>Leyenda y capas</h2><button class="atlas-text-button" id="atlas-close-controls" type="button">Cerrar</button></div>
+            <fieldset id="atlas-layers"><legend class="atlas-screen-reader">Capas visibles</legend></fieldset>
+            <fieldset class="atlas-filters">
+              <legend>Filtros</legend>
+              <label for="atlas-district">Distrito<select id="atlas-district"></select></label>
+              <label for="atlas-category">Categoría<select id="atlas-category"></select></label>
+              <div class="atlas-dates">
+                <label for="atlas-from">Desde<input id="atlas-from" type="date"></label>
+                <label for="atlas-to">Hasta<input id="atlas-to" type="date"></label>
+              </div>
+              <p id="atlas-filter-status" role="status"></p>
+              <button class="atlas-text-button" id="atlas-reset" type="button">Restablecer filtros</button>
+            </fieldset>
+            <div class="atlas-privacy" data-privacy-enable="map" data-privacy-focus="atlas-status" hidden>
+              <button class="atlas-button" type="button" data-enable="Permitir mapa base" data-enabled="Mapa base permitido">Permitir mapa base</button>
+              <small>Las teselas externas reciben el área visible y tu dirección IP.</small>
+            </div>
+          </div>
+        </details>
+        <a class="atlas-button atlas-list-link" id="atlas-list-link" href="#atlas-list">Ver lista</a>
+      </div>
+
+      <div class="atlas-map-context atlas-float" id="atlas-context">
+        <p class="atlas-provenance" id="atlas-context-kind">Mapa territorial</p>
+        <h2 id="atlas-context-title" tabindex="-1">Provincia de Sullana</h2>
+        <div id="atlas-context-body"><p>Selecciona un distrito o un elemento para consultar su fuente.</p></div>
+        <button class="atlas-text-button" type="button" id="atlas-context-close" hidden>Volver a vista general</button>
+      </div>
+      <p class="atlas-map-attribution" id="atlas-attribution"></p>
+      <p class="atlas-global-status" id="atlas-status" role="status" tabindex="-1">Cargando cartografía…</p>
+    </section>
+    <section class="atlas-list" id="atlas-list" aria-labelledby="atlas-list-title" tabindex="-1">
+      <header>
+        <div><h2 id="atlas-list-title">Lista de elementos</h2><p id="atlas-list-status" role="status">Preparando los registros…</p></div>
+        <button class="atlas-button" type="button" id="atlas-return">Volver al mapa</button>
+      </header>
+      <ul id="atlas-rows"></ul>
+      <div class="atlas-pagination" id="atlas-pagination" hidden>
+        <button class="atlas-button" id="atlas-prev" type="button">Anterior</button>
+        <span id="atlas-page" aria-live="polite"></span>
+        <button class="atlas-button" id="atlas-next" type="button">Siguiente</button>
+      </div>
+      <details class="atlas-sources">
+        <summary>Fuentes y disponibilidad</summary>
+        <ul id="atlas-sources-list"></ul>
+        <p><a href="./privacidad.html">Preferencias de privacidad</a></p>
+      </details>
+    </section>
+    <dialog id="atlas-share-dialog" class="atlas-share-dialog" aria-labelledby="atlas-share-title">
+      <form method="dialog"><button class="atlas-button" type="submit" aria-label="Cerrar">Cerrar</button></form>
+      <h2 id="atlas-share-title">Compartir esta vista</h2>
+      <label for="atlas-share-url">Enlace a las capas y filtros<input id="atlas-share-url" type="url" readonly></label>
+      <button class="atlas-button" type="button" id="atlas-copy">Copiar enlace</button>
+      <p id="atlas-share-status" role="status"></p>
+    </dialog>
+  </main>
+</body>
+</html>

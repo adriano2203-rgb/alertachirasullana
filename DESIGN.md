@@ -1,66 +1,53 @@
 # Sistema de diseño de Alerta Chira
 
-Esta guía registra decisiones de diseño propias del proyecto. Se apoya en buenas prácticas descritas por Emil Kowalski y conserva los criterios de prevención médica y accesibilidad de Alerta Chira.
-
 ## Lenguaje visual
 
-- Estética: institucional moderna, calmada, accesible y seria.
-- Verde/teal para identidad y acciones; ámbar/rojo exclusivamente cuando sea apropiado para las advertencias.
-- La calculadora comparativa permanece visible, identificable y con límites clínicos cerca del resultado.
-- No convertir el sitio en un escaparate de efectos: las animaciones ayudan a localizar cambios de estado, no a persuadir médicamente.
+- Usa Manrope y DM Sans para encabezados, controles y lectura. El título de cada módulo debe caber junto a su primera acción en una pantalla de escritorio habitual.
+- Usa el verde para identidad, selección y enlaces. Reserva los tonos de urgencia para señales de alarma y atención inmediata.
+- Presenta el contenido en el orden de las tareas. En Inicio van primero atención y orientación, luego clima, territorio y avisos. Las acciones urgentes conservan una ruta directa y un nombre accesible.
+- Distribuye información y acciones en paneles con tamaños distintos según el contenido. El mapa, la analítica y el formulario tienen composiciones propias.
+- La portada usa cartografía de la provincia con una fuente identificada. Los paneles muestran valores publicados o un estado de disponibilidad.
 
-## Arquitectura de información
+Los componentes compartidos y los tokens de superficie, contraste y movimiento están en `producto.css`. El selector Tema comparte la preferencia entre páginas. El contraste de lectura sigue disponible en Salud fácil.
 
-| Espacio | Herramientas |
+## Navegación y módulos
+
+| Pantalla | Composición |
 | --- | --- |
-| Ciudadanía | Directorio de atención, evaluación de síntomas, seguimiento, plan de salud y cuenta personal |
-| Inteligencia territorial | Mapa, clima, cifras sanitarias y avisos oficiales |
-| Participación comunitaria | Reportes ambientales, propuesta de zonas, brigadas, prevención familiar y Guía del barrio |
-| Educación | Salud fácil en tres idiomas, guías, fuentes y ejercicios |
-| Instituciones | Portal de colegios, administración por roles, metodología, privacidad y términos |
+| Inicio | Acciones sanitarias, pronóstico consentido, cartografía distrital, avisos y accesos directos |
+| Inteligencia | Gráfico y comparación juntos en escritorio, filtros arriba y fuentes en los resultados |
+| Chira 360 | Ficha por UBIGEO con mapa y acceso rápido a las secciones del perfil |
+| Chira Report | Registro y consulta por código en paneles propios. Con el piloto cerrado se ofrece la observación local |
+| Territorio | Lienzo Leaflet con límites MEF/INEI y controles laterales de búsqueda, capas y observaciones |
+| Clima y prevención | Condiciones del modelo, prevención contextual y banda de siete días |
+| Situación sanitaria | Filtros y serie oficial junto a publicaciones de referencia |
+| Orientación | Preguntas guiadas, alarmas inmediatas y resultado educativo con sus límites |
+| Educación | Ejercicio interactivo compartido con Aprende y previene y guías por tarea |
+| Instituciones | Portal privado con acceso y alcance de cada rol. La moderación tiene acceso propio |
 
-La portada ofrece las acciones prioritarias y una entrada a cada espacio. Los espacios muestran herramientas en filas con un nombre y una descripción breve. Las vistas originales conservan su dirección y enlazan de vuelta al espacio correspondiente. El menú lateral en pantallas pequeñas es un diálogo modal con cierre mediante Escape.
+En escritorio, la navegación puede contraerse a una columna de iconos con nombres accesibles. En móvil, la franja inferior permite llegar a inicio, orientación, mapa y clima. El diálogo del menú conserva el foco hasta cerrar. La búsqueda global abre con el botón o con Control+K y Comando+K. El catálogo reutiliza los enlaces ya declarados en `ecosistemas.js`, funciona con y sin tildes y filtra en el navegador.
 
-## Temas
+La portada muestra el comunicado oficial incorporado de alcance más amplio que encabeza el catálogo sanitario. Al pulsar «Consultar avisos vigentes» usa el lector existente, cuyo piloto cubre Sullana y Bellavista. El clima y las teselas conservan sus permisos separados. Los límites distritales se sirven con el artefacto y se comparten entre Inicio, Territorio y Chira 360.
 
-El selector ofrece Sistema, Claro y Oscuro en la navegación principal y en la franja superior de cada página independiente. El navegador conserva solo el nombre de la preferencia y la comparte entre las pestañas del mismo sitio. La opción de contraste de lectura utiliza su propia paleta de alto contraste cuando está activa.
+## Movimiento y revisión
 
-## Portada y movimiento
-
-La portada usa una composición de dos columnas con fondo marfil, texto verde oscuro y títulos en Instrument Serif. Los accesos de atención y evaluación ocupan la primera fila. El plan y la cuenta aparecen debajo. El directorio aparece antes que los datos del distrito en pantallas estrechas.
-
-La fotografía del río Chira conserva el lugar y el crédito en el pie de foto. [Fotografía de LensOfTime en Wikimedia Commons](https://commons.wikimedia.org/wiki/File:R%C3%ADo_Chira.jpg) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-
-| Elemento | Duración | Comportamiento |
+| Antes | Después | Motivo |
 | --- | --- | --- |
-| Portada | 280 ms para el título y 400 ms para la foto | GSAP solapa la entrada del texto con una reducción de escala de la imagen. Al volver por puntero, se mueve solo la foto durante 220 ms. |
-| Explorar los espacios | 320 ms | Lenis desplaza la página ante un clic explícito y enfoca el título del directorio. El teclado y la preferencia de movimiento reducido saltan al recurso inmediatamente. |
-| Filas de herramientas | 110 ms | La flecha acompaña el puntero fino con un desplazamiento de 3 px. |
-| Cambio de sección por puntero | 220 ms | Se mueve la vista entrante. En Evaluación se mueve el encabezado. |
-| Ficha de consulta y reporte por puntero | Entrada de 240 ms y salida de 160 ms | El diálogo y su fondo se mueven a la vez. |
+| Foto de portada con entrada GSAP y desplazamiento Lenis | Paneles visibles desde la primera pintura y salto nativo con foco al título | La consulta de salud empieza de inmediato y se eliminan dos cargas para efectos de entrada |
+| Indicador lateral animado con medidas del DOM | Selección inmediata por color y contraste | Cambiar de vista evita medir la posición de un marcador |
+| Flechas en accesos y diálogos por puntero | Flechas de 140 ms en puntero fino, diálogo interrumpible y foco inmediato | La respuesta al puntero indica qué elemento se activa |
+| Transiciones de barras de orientación | `scaleX` desde el valor que está visible. Las alarmas se muestran al instante | La continuidad visual ayuda a leer el cambio de una comparación educativa |
 
-La navegación cancela la animación anterior y enfoca el encabezado inmediatamente. La portada se mantiene visible durante la carga de scripts. La preferencia de movimiento reducido del sistema o de Alerta Chira desactiva los efectos de portada.
+El teclado abre el buscador de inmediato. Escape cierra y devuelve el foco al botón. La navegación conserva el foco del encabezado y respeta `prefers-reduced-motion` y la preferencia de lectura. No se aplican efectos que demoren la atención urgente.
 
-El clima muestra espacios reservados cuando no hay una lectura disponible y la petición sigue activa. Una actualización conserva la última lectura mientras consulta datos nuevos. El mapa muestra «Cargando mapa base» mientras espera las teselas. Las señales de alarma, los textos urgentes y los accesos de atención aparecen de inmediato.
+## Referencias de diseño
 
-## Experiencia en móvil
+- Jerarquía compacta, selección y bordes suaves. [Linear 2024](https://linear.app/changelog/2024-03-20-new-linear-ui) · [Proceso de diseño de Linear](https://linear.app/now/behind-the-latest-design-refresh) · [Linear 2026](https://linear.app/changelog/2026-03-12-ui-refresh)
+- Navegación por tareas y barra lateral adaptable. [Vercel](https://vercel.com/changelog/dashboard-navigation-redesign-rollout)
+- Módulos de salud con lectura y acción fáciles de localizar. [Apple Health](https://www.apple.com/health/)
+- Lienzo cartográfico junto a las capas, el filtro y el contexto territorial. [WiseTown, página 8](https://wise.town/wp-content/uploads/2024/07/2024_WT_Presentation_ENG.pdf#page=8)
+- Indicadores, notificaciones y gráficos como piezas de una vista de decisión. Se usó la documentación oficial porque el video del encargo no abrió en el entorno. [Stripe Dashboard](https://docs.stripe.com/dashboard/basics)
 
-- Altura `100dvh` para el contenedor y barra lateral; fallback `100vh`.
-- Áreas seguras de notch y barra inferior con `env(safe-area-inset-bottom)`.
-- Campos a 16px en dispositivos táctiles para evitar zoom forzoso al enfocar.
-- Botones con feedback inmediato `:active`; evitar hover pegajoso.
-- Contraste y foco visible; etiquetas largas deben ajustarse sin desbordar.
+## Verificación
 
-## Antipatrones rechazados
-
-- `transition: all` en componentes interactivos; efectos innecesarios en cientos de tarjetas.
-- Demorar señales de alarma por animaciones.
-- Inventar coordenadas GPS de reportes.
-- Mostrar reportes no moderados como casos confirmados.
-- Guardar respuestas de evaluación sin permiso.
-
-## Casos de prueba
-
-`tests/test_ui_emil.py`: 320–1440px, navegación con foco de encabezados, diálogos, movimiento reducido, texto extremo, y cierre del menú móvil. `tests/test_motion.py` verifica el movimiento, la continuidad al recalcular y el foco con Playwright en Chromium. Estas pruebas usan emulación móvil; **las pruebas sobre un teléfono real siguen pendientes**.
-
-`tests/test_ecosistemas.py` verifica la jerarquía nueva, rutas anteriores, menú móvil, enlaces profundos, temas sincronizados y contraste automatizado.
+Compila con `npm run build`, sirve `dist` y ejecuta `tests/test_producto.py`, `tests/test_motion.py` y `tests/test_ecosistemas.py` con Playwright para Python. Se revisan los 12 recorridos principales en 320, 390, 768, 1366 y 1920 px. El buscador se prueba con teclado, resultados vacíos y texto largo. Las pruebas de escritorio y móvil se ejecutan en Chromium. La interacción táctil se comprueba con emulación.

@@ -4,25 +4,35 @@ import { runInNewContext } from 'node:vm';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateEditorial } from '../inteligencia-modelo.mjs';
+import { validateTerritory } from '../chira-360-modelo.mjs';
+import { staticEvents } from '../alerts-fuentes.mjs';
+import { validateRules } from '../sentinel-modelo.mjs';
+import { validateSnapshot } from '../atlas-modelo.mjs';
 
 const source = fileURLToPath(new URL('../',import.meta.url));
 const destination = resolve(source,'dist');
 const files = [
-  "_headers", "app.js", "apple-touch-icon.png", "avisos-admin.js", "avisos-salud.css",
+  "_headers", "_routes.json", "app.js", "alerts.html", "alerts.css", "alerts-modelo.mjs", "alerts-fuentes.mjs",
+  "alerts-client.mjs", "alerts-nav.mjs", "alerts-panel.mjs", "alerts-ui.mjs", "alerts.mjs", "apple-touch-icon.png", "avisos-admin.js", "avisos-salud.css",
   "avisos-salud.js", "barrio-datos.js", "barrio.css", "barrio.html", "barrio.js",
   "cloud-config.js", "cloud.js", "datos-locales.js", "ecosistemas.js", "tema.js", "tema.css", "respaldo-privado.js", "offline.js", "colegios.css", "colegios.html", "colegios.js",
+  "connect.html", "connect.css", "connect.mjs", "connect-modelo.mjs", "connect-ui.mjs", "institucion-auth.js",
   "cuenta-sesion.js", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "index.html",
   "inteligencia.html", "inteligencia.css", "inteligencia.mjs", "inteligencia-modelo.mjs",
   "reporte.html", "reporte-admin.html", "reporte.css", "reporte-api.mjs", "reporte.mjs", "reporte-admin.mjs",
-  "inteligencia-fuentes.mjs", "inteligencia-publica.json",
+  "inteligencia-fuentes.mjs", "inteligencia-ui.mjs", "inteligencia-publica.json",
+  "chira-360.html", "chira-360.css", "chira-360.mjs", "chira-360-modelo.mjs",
+  "sentinel.html", "sentinel.css", "sentinel.mjs", "sentinel-fuentes.mjs", "sentinel-modelo.mjs", "sentinel-reglas.json",
+  "sentinel-admin.html", "sentinel-admin.mjs",
+  "atlas.html", "atlas.css", "atlas.mjs", "atlas-modelo.mjs", "atlas-fuentes.mjs",
   "lectura.css", "lectura.js", "manifest.json", "mi-cuenta.js", "mi-plan.css",
-  "mi-plan.html", "mi-plan.js", "privacidad.css", "privacidad.html", "privacidad.js", "portada.js",
+  "mi-plan.html", "mi-plan.js", "privacidad.css", "privacidad.html", "privacidad.js", "producto.mjs", "producto.css", "cartografia.mjs",
   "salud-datos.js", "salud-facil-en.html", "salud-facil-pt.html", "salud-facil.css", "salud-facil.html",
   "salud-facil.js", "salud-semanas.js", "salud.css", "salud.html", "salud.js",
   "styles.css", "sw.js", "terminos.html", "turnstile.js", "zonas-datos.js",
   "zonas.css", "zonas.js",
-  "registro-reto-worker.js", "assets", "avisos", "vendor/leaflet", "vendor/altcha/index.js", "vendor/altcha/helpers.js", "vendor/altcha/LICENSE",
-  "vendor/gsap/gsap.min.js", "vendor/lenis/lenis.mjs", "vendor/lenis/lenis.css", "vendor/lenis/LICENSE",
+  "registro-reto-worker.js", "avisos", "vendor/leaflet",
+  "assets/barrio/", "assets/fonts/", "assets/salud-facil/", "assets/territorio/", "assets/zonas/", "vendor/altcha/index.js", "vendor/altcha/helpers.js", "vendor/altcha/LICENSE",
   "vendor/supabase/supabase.js", "vendor/supabase/LICENSE",
 ];
 
@@ -58,7 +68,7 @@ async function inventory(path) {
   catalog.set(path,bytes);
 }
 
-for (const path of files) await inventory(['assets','avisos','vendor/leaflet'].includes(path)?path+'/':path);
+for (const path of files) await inventory(['avisos','vendor/leaflet'].includes(path)?path+'/':path);
 function verifySources(path, globalName, collections) {
   const context = {window:{}};
   runInNewContext(catalog.get(path).toString(),context,{timeout:1000});
@@ -75,19 +85,28 @@ function verifySources(path, globalName, collections) {
       }
     }
   }
+  return records;
 }
 
+validateRules(JSON.parse(catalog.get('sentinel-reglas.json')));
 validateEditorial(JSON.parse(catalog.get('inteligencia-publica.json')));
+validateTerritory(JSON.parse(catalog.get('assets/territorio/sullana.json')));
+for (const [layer,categories] of Object.entries({
+  agua:['rio','canal','quebrada','dren','cuerpo'],inundacion:['pluvial','fluvial'],avisos:['lluvias'],
+})) validateSnapshot(JSON.parse(catalog.get('assets/territorio/atlas-'+layer+'.json')),categories);
 
-verifySources('salud-datos.js','ALERTA_CHIRA_SALUD',['notices']);
-verifySources('barrio-datos.js','ALERTA_CHIRA_BARRIO',['events','history','services']);
+const health=verifySources('salud-datos.js','ALERTA_CHIRA_SALUD',['notices']);
+const barrio=verifySources('barrio-datos.js','ALERTA_CHIRA_BARRIO',['events','history','services']);
+const weather=JSON.parse(catalog.get('assets/territorio/atlas-avisos.json')).records;
+const events=await staticEvents(health.notices,barrio.events,weather);
+catalog.set('alerts-publico.json',Buffer.from(JSON.stringify({version:1,events})+'\n'));
 
 const {version}=JSON.parse(await readFile(resolve(source,'package.json'),'utf8'));
 const commit = process.env.CF_PAGES_COMMIT_SHA || process.env.GITHUB_SHA || '';
 const revision = /^[0-9a-f]{40}$/i.test(commit) ? commit : null;
 const audio = [...catalog.keys()].filter(path=>path.endsWith('.mp3'));
 const core = [...catalog.keys()].filter(path=>staticTypes.test(path) && !path.endsWith('.txt') && !audio.includes(path) &&
-  !['cloud-config.js','reporte-admin.html','sw.js','registro-reto-worker.js','vendor/supabase/supabase.js'].includes(path) &&
+  !['_routes.json','connect.html','sentinel-admin.html','sentinel-admin.mjs','cloud-config.js','reporte-admin.html','sw.js','registro-reto-worker.js','vendor/supabase/supabase.js'].includes(path) &&
   !path.startsWith('vendor/altcha/') && !path.startsWith('avisos/'));
 const hash = createHash('sha256');
 for (const [path,bytes] of [...catalog].sort(([a],[b])=>a.localeCompare(b))) hash.update(path+'\0').update(bytes);

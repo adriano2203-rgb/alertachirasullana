@@ -22,8 +22,13 @@
   <script defer src="./salud-datos.js?v=4.12.0"></script>
   <script defer src="./salud-facil.js?v=4.13.0"></script>
   <script defer src="./offline.js"></script>
+  <script defer src="./ecosistemas.js"></script>
+  <link rel="stylesheet" href="./producto.css">
+  <link rel="stylesheet" href="./alerts.css">
+  <script type="module" src="./alerts-nav.mjs"></script>
+  <script type="module" src="./producto.mjs"></script>
 </head>
-<body class="easy">
+<body class="easy product-page">
   <script type="application/json" id="easy-messages">${messages}</script>
   <a class="easy-skip" href="#principal">${skip}</a>
   <header class="easy-header">

@@ -102,7 +102,7 @@ with sync_playwright() as playwright:
     assert page.evaluate('document.documentElement.scrollWidth<=320')
     page.goto(BASE+'/#inicio')
     expect(page.locator('html')).to_have_attribute('data-reading-motion','')
-    assert page.evaluate("document.querySelector('.home-photo img').getAnimations().length")==0
+    assert page.evaluate("document.querySelector('.product-dashboard').getAnimations().length")==0
 
     page.goto(BASE+'/salud-facil.html?distrito=200603')
     page.locator('#senas summary').focus()
