@@ -5,13 +5,15 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateEditorial } from '../inteligencia-modelo.mjs';
 import { validateTerritory } from '../chira-360-modelo.mjs';
+import { staticEvents } from '../alerts-fuentes.mjs';
 import { validateRules } from '../sentinel-modelo.mjs';
 import { validateSnapshot } from '../atlas-modelo.mjs';
 
 const source = fileURLToPath(new URL('../',import.meta.url));
 const destination = resolve(source,'dist');
 const files = [
-  "_headers", "_routes.json", "app.js", "apple-touch-icon.png", "avisos-admin.js", "avisos-salud.css",
+  "_headers", "_routes.json", "app.js", "alerts.html", "alerts.css", "alerts-modelo.mjs", "alerts-fuentes.mjs",
+  "alerts-client.mjs", "alerts-nav.mjs", "alerts-panel.mjs", "alerts-ui.mjs", "alerts.mjs", "apple-touch-icon.png", "avisos-admin.js", "avisos-salud.css",
   "avisos-salud.js", "barrio-datos.js", "barrio.css", "barrio.html", "barrio.js",
   "cloud-config.js", "cloud.js", "datos-locales.js", "ecosistemas.js", "tema.js", "tema.css", "respaldo-privado.js", "offline.js", "colegios.css", "colegios.html", "colegios.js",
   "cuenta-sesion.js", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "index.html",
@@ -82,6 +84,7 @@ function verifySources(path, globalName, collections) {
       }
     }
   }
+  return records;
 }
 
 validateRules(JSON.parse(catalog.get('sentinel-reglas.json')));
@@ -91,8 +94,11 @@ for (const [layer,categories] of Object.entries({
   agua:['rio','canal','quebrada','dren','cuerpo'],inundacion:['pluvial','fluvial'],avisos:['lluvias'],
 })) validateSnapshot(JSON.parse(catalog.get('assets/territorio/atlas-'+layer+'.json')),categories);
 
-verifySources('salud-datos.js','ALERTA_CHIRA_SALUD',['notices']);
-verifySources('barrio-datos.js','ALERTA_CHIRA_BARRIO',['events','history','services']);
+const health=verifySources('salud-datos.js','ALERTA_CHIRA_SALUD',['notices']);
+const barrio=verifySources('barrio-datos.js','ALERTA_CHIRA_BARRIO',['events','history','services']);
+const weather=JSON.parse(catalog.get('assets/territorio/atlas-avisos.json')).records;
+const events=await staticEvents(health.notices,barrio.events,weather);
+catalog.set('alerts-publico.json',Buffer.from(JSON.stringify({version:1,events})+'\n'));
 
 const {version}=JSON.parse(await readFile(resolve(source,'package.json'),'utf8'));
 const commit = process.env.CF_PAGES_COMMIT_SHA || process.env.GITHUB_SHA || '';

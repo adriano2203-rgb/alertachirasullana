@@ -10,6 +10,7 @@
         ['Encontrar un establecimiento','Directorio por distrito, horarios publicados y cómo llegar.','./salud.html#lugares','care'],
         ['Evaluación de síntomas','Identifica señales de alarma y consulta orientación educativa.','#evaluacion'],
         ['Mi seguimiento','Anota temperaturas, prepara una ficha para la consulta y exporta una copia cifrada.','#seguimiento'],
+        ['Chira Alerts','Consulta publicaciones y elige las notificaciones que quieres seguir.','./alerts.html'],
         ['Mi plan de salud','Organiza las tareas de prevención de tu hogar y guarda tu avance.','./mi-plan.html'],
         ['Cuenta personal','Entra con tu usuario o crea una cuenta para sincronizar tu plan.','./mi-plan.html#mi-cuenta'],
       ],

@@ -1,3 +1,10 @@
+## 4.25.0 · Chira Alerts
+
+- Campana global con bandeja reciente, historial filtrable y preferencias por distrito, categoría y horario de silencio en Perú.
+- Reúne avisos publicados, archivo de SENAMHI, agenda preventiva, recordatorios y recomendaciones experimentales de Chira Sentinel.
+- Prepara la entrega Web Push y el seguimiento privado de Chira Report con Supabase, límites de envío, registros técnicos y revocación. Ambos servicios quedan desactivados hasta su verificación real.
+- Conserva la consulta web sin conexión y documenta el flujo de activación en [CHIRA_ALERTS.md](CHIRA_ALERTS.md).
+
 ## 4.24.0 · Chira Sentinel
 
 - Tablero ambiental para los ocho distritos con series meteorológicas, fuentes oficiales y recomendaciones preventivas experimentales explicables.

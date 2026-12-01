@@ -1,0 +1,27 @@
+name: Actualizar Chira Alerts
+on:
+  schedule:
+    - cron: '11,26,41,56 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: chira-alerts-produccion
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    if: github.repository == 'adriano2203-rgb/alertachirasullana' && github.ref == 'refs/heads/main' && vars.CHIRA_ALERTS_JOB_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm run build
+      - name: Actualizar y despachar un lote
+        env:
+          CHIRA_ALERTS_JOB_SECRET: ${{ secrets.CHIRA_ALERTS_JOB_SECRET }}
+        run: node scripts/actualizar-alerts.mjs

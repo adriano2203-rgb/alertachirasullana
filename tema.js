@@ -39,6 +39,7 @@
     if(!target){
       const file=location.pathname.split('/').at(-1);
       const pages={
+        alerts:['ciudadania','Ciudadanía'],
         'mi-plan':['ciudadania','Ciudadanía'],
         salud:['inteligencia-territorial','Inteligencia territorial'],
         inteligencia:['inteligencia-territorial','Inteligencia territorial'],

@@ -3,3 +3,7 @@ project_id = "alerta-chira"
 # Chira Report accepts CAPTCHA for citizens and checks Auth + AAL2 for staff.
 [functions.chira-report]
 verify_jwt = false
+
+# Verifica el usuario con Auth y permite al cron entrar mediante su secreto independiente.
+[functions.chira-alerts]
+verify_jwt = false

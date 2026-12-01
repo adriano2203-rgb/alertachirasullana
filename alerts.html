@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#153a32">
+  <meta name="description" content="Consulta las notificaciones, los avisos oficiales y las publicaciones de Alerta Chira Sullana.">
+  <title>Chira Alerts · Alerta Chira</title>
+  <link rel="icon" href="./icon-192.png">
+  <link rel="manifest" href="./manifest.json">
+  <script src="./tema.js"></script>
+  <link rel="stylesheet" href="./assets/fonts/fonts.css">
+  <link rel="stylesheet" href="./barrio.css">
+  <link rel="stylesheet" href="./tema.css">
+  <link rel="stylesheet" href="./producto.css">
+  <link rel="stylesheet" href="./alerts.css">
+  <script defer src="./cloud-config.js"></script>
+  <script defer src="./cuenta-sesion.js"></script>
+  <script defer src="./ecosistemas.js"></script>
+  <script defer src="./offline.js"></script>
+  <script type="module" src="./producto.mjs"></script>
+  <script type="module" src="./alerts-nav.mjs"></script>
+  <script type="module" src="./alerts.mjs"></script>
+</head>
+<body class="product-page alerts-page">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="masthead">
+    <div class="wrap header-inner">
+      <a class="brand" href="./index.html#inicio"><img src="./icon-192.png" width="36" height="36" alt=""><span>Alerta Chira</span></a>
+    </div>
+  </header>
+  <main class="wrap" id="contenido" tabindex="-1">
+    <header class="alerts-intro">
+      <div><h1>Chira Alerts</h1>
+      <p>Consulta avisos y publicaciones de Sullana en un solo lugar.</p></div>
+      <nav class="alerts-view-nav" aria-label="Chira Alerts">
+        <a href="#historial" aria-current="page">Historial</a>
+        <a href="#preferencias">Preferencias</a>
+      </nav>
+    </header>
+
+    <section id="alerts-history" aria-labelledby="alerts-history-title">
+      <h2 id="alerts-history-title" class="alerts-visually-hidden">Historial de notificaciones</h2>
+      <div class="alerts-workspace">
+        <aside class="alerts-filters" aria-label="Filtros del historial">
+          <label for="alerts-district">Distrito<select id="alerts-district"><option value="">Toda la provincia</option></select></label>
+          <label for="alerts-category">Categoría<select id="alerts-category"><option value="">Todas las categorías</option></select></label>
+          <label for="alerts-state">Estado<select id="alerts-state">
+            <option value="">Todos los estados</option><option value="unread">Sin leer</option>
+            <option value="active">Vigentes</option><option value="archive">Archivo y vencidos</option>
+          </select></label>
+        </aside>
+        <section class="alerts-surface" aria-labelledby="alerts-list-title">
+          <div class="alerts-section-header">
+            <div><h3 id="alerts-list-title">Publicaciones</h3><p id="alerts-result-count" role="status" tabindex="-1">Consultando publicaciones…</p></div>
+            <button type="button" class="alerts-text-button" id="alerts-mark-all" hidden>Marcar como leídas</button>
+          </div>
+          <p class="alerts-status" id="alerts-feed-status" role="status"></p>
+          <ol class="alerts-list" id="alerts-list"></ol>
+          <p class="alerts-empty" id="alerts-empty" hidden>Sin publicaciones para estos filtros.</p>
+        </section>
+      </div>
+    </section>
+
+    <section id="alerts-preferences" aria-labelledby="alerts-settings-title" hidden>
+      <h2 class="alerts-visually-hidden" id="alerts-settings-title">Preferencias de notificaciones</h2>
+      <div class="alerts-workspace alerts-settings">
+        <form class="alerts-surface alerts-form" id="alerts-preferences-form">
+          <div class="alerts-section-header"><div><h3>Tu bandeja</h3><p>Elige el distrito y los temas que quieres seguir.</p></div></div>
+          <div class="alerts-form-body">
+            <label for="alerts-pref-district">Distrito<select id="alerts-pref-district"><option value="">Toda la provincia</option></select></label>
+            <fieldset>
+              <legend>Categorías</legend>
+              <div id="alerts-options"></div>
+            </fieldset>
+            <fieldset class="alerts-quiet">
+              <legend>Horario de silencio</legend>
+              <p>Se aplica al envío al dispositivo. Hora de Perú.</p>
+              <div class="alerts-hours">
+                <label for="alerts-quiet-from">Desde<input type="time" id="alerts-quiet-from"></label>
+                <label for="alerts-quiet-to">Hasta<input type="time" id="alerts-quiet-to"></label>
+              </div>
+            </fieldset>
+            <button class="alerts-primary" id="alerts-save" type="submit">Guardar preferencias</button>
+            <p class="alerts-status" id="alerts-pref-status" role="status"></p>
+          </div>
+        </form>
+
+        <div class="alerts-channels">
+          <section class="alerts-surface alerts-device">
+            <div class="alerts-section-header"><div><h3>En este dispositivo</h3><p>Notificaciones del navegador</p></div></div>
+            <div class="alerts-form-body">
+              <p id="alerts-push-status" role="status">Comprobando disponibilidad…</p>
+              <button id="alerts-subscribe" class="alerts-primary" type="button" hidden>Activar en este dispositivo</button>
+              <button id="alerts-revoke" class="alerts-text-button" type="button" hidden>Desactivar en este dispositivo</button>
+              <p class="alerts-hint">La pantalla bloqueada solo muestra que hay una novedad. Puedes consultar la bandeja desde la web en cualquier dispositivo.</p>
+            </div>
+          </section>
+
+          <section class="alerts-surface alerts-device" aria-labelledby="alerts-watches-title">
+            <div class="alerts-section-header"><div><h3 id="alerts-watches-title">Incidencias privadas</h3><p>Vincula un seguimiento con el código de Chira Report.</p></div></div>
+            <div class="alerts-form-body">
+              <p id="alerts-watch-status" role="status">Comprobando disponibilidad…</p>
+              <a id="alerts-login" href="./mi-plan.html#mi-cuenta" hidden>Ir a mi cuenta</a>
+              <form id="alerts-watch-form" hidden>
+                <label for="alerts-report-code">Código privado<input id="alerts-report-code" type="password" autocomplete="off"
+                  required minlength="32" maxlength="35" placeholder="Código de seguimiento"></label>
+                <button class="alerts-primary" type="submit">Vincular seguimiento</button>
+              </form>
+              <ul id="alerts-watches" class="alerts-watches"></ul>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+    <noscript><p>Activa JavaScript para usar la bandeja. Puedes consultar <a href="./salud.html#avisos">los avisos oficiales</a>.</p></noscript>
+  </main>
+  <footer class="wrap alerts-footer">
+    <a href="./salud.html#avisos">Fuentes oficiales</a>
+    <a href="./privacidad.html#preferencias">Privacidad</a>
+  </footer>
+</body>
+</html>
