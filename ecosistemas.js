@@ -47,6 +47,7 @@
       description:'Aprende sobre dengue y leptospirosis con guías, audios y ejercicios.',
       intro:'Usa materiales de prevención en casa o en el colegio. Puedes leer las guías en español, inglés y portugués.',
       tools:[
+        ['Chira Academy','Cursos breves, actividades, evaluaciones y misiones de brigadas.','./academy.html'],
         ['Salud fácil','Guías con audio, lectura adaptable y orientación por chat.','./salud-facil.html','reading'],
         ['Aprende y previene','Consulta medidas de prevención, fuentes y ejercicios para practicar.','#aprender'],
         ['Guías de prevención para el barrio','Escucha las fichas y consulta las recomendaciones ante lluvias.','./barrio.html'],
@@ -57,6 +58,7 @@
       description:'Consulta Chira Connect, el portal de colegios, y la metodología de la plataforma.',
       intro:'Encuentra el espacio privado de colegios y la información pública sobre el funcionamiento y los datos de la plataforma.',
       tools:[
+        ['Panel docente de Chira Academy','Programa misiones y registra metas colectivas en el espacio del colegio.','./academy-docente.html'],
         ['Chira Connect','Abre el espacio de coordinación institucional por organización y distrito.','./connect.html'],
         ['Moderación de incidencias','Accede a la bandeja de Chira Report con una cuenta autorizada.','./reporte-admin.html'],
         ['Portal de colegios','Accede a las evidencias de tu colegio con tu cuenta institucional.','./colegios.html'],

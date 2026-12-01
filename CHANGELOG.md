@@ -1,3 +1,10 @@
+## 4.27.0 · Chira Academy
+
+- Aula gratuita con siete cursos de prevención, 21 lecciones breves, actividades guiadas, evaluaciones con retroalimentación y referencias oficiales.
+- Dashboard del estudiante con progreso, guías descargables y constancias educativas no oficiales. Las lecciones y evaluaciones funcionan sin conexión tras preparar los recursos.
+- Brigadas escolares con misiones, agenda por mes, metas, evidencias privadas y reconocimientos colectivos. El panel docente reutiliza las cuentas escolares de Supabase y exige verificación en dos pasos.
+- La sincronización de progreso es optativa. La configuración del piloto docente, las pruebas y el tratamiento de datos están en [CHIRA_ACADEMY.md](CHIRA_ACADEMY.md).
+
 ## 4.26.0 · Chira Connect
 
 - Espacio institucional con panorama cartográfico, bandeja de incidencias, agenda preventiva, indicadores y gestión de accesos.

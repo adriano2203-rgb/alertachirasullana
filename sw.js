@@ -147,3 +147,17 @@ self.addEventListener('notificationclick',event=>{
     }else await self.clients.openWindow(destination);
   })());
 });
+
+// The public lessons are part of the release cache. Teacher sessions and evidence are excluded.
+self.addEventListener('message',event=>{
+  if(event.data?.type!=='academy-ready'||!event.ports[0])return;
+  const files=['academy.html','academy.css','academy.mjs','academy-cursos.mjs','academy-modelo.mjs',
+    'academy-ui.mjs','assets/academy/patio-piura.webp','inteligencia-ui.mjs'];
+  event.waitUntil((async()=>{
+    try{
+      const cache=await caches.open(OFFLINE.key);
+      const saved=await Promise.all(files.map(file=>cache.match(urlFor(file))));
+      event.ports[0].postMessage({ready:files.every(file=>core.has(file))&&saved.every(Boolean)});
+    }catch{event.ports[0].postMessage({ready:false});}
+  })());
+});

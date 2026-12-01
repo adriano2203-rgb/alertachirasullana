@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#153a32">
+  <meta name="robots" content="noindex">
+  <title>Panel docente · Chira Academy</title>
+  <link rel="icon" href="./icon-192.png">
+  <script src="./tema.js"></script>
+  <link rel="stylesheet" href="./assets/fonts/fonts.css">
+  <link rel="stylesheet" href="./barrio.css">
+  <link rel="stylesheet" href="./tema.css">
+  <link rel="stylesheet" href="./producto.css">
+  <link rel="stylesheet" href="./alerts.css">
+  <link rel="stylesheet" href="./academy.css">
+  <script defer src="./cloud-config.js"></script>
+  <script defer src="./institucion-auth.js"></script>
+  <script defer src="./turnstile.js"></script>
+  <script defer src="./ecosistemas.js"></script>
+  <script type="module" src="./producto.mjs"></script>
+  <script type="module" src="./alerts-nav.mjs"></script>
+  <script type="module" src="./academy-docente.mjs"></script>
+</head>
+<body class="product-page academy">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="masthead">
+    <div class="wrap header-inner">
+      <a class="brand" href="./academy.html#brigadas"><img src="./icon-192.png" width="36" height="36" alt=""><span>Chira Academy</span></a>
+    </div>
+  </header>
+  <main class="wrap ac-teacher" id="contenido" tabindex="-1">
+    <header class="ac-section-header ac-teacher-head">
+      <div><h1>Panel docente</h1><p>Programa misiones y revisa el avance colectivo de tu colegio.</p></div>
+      <button class="ac-action" id="academy-logout" type="button" hidden>Cerrar sesión</button>
+    </header>
+    <p id="academy-teacher-status" role="status" class="ac-state"></p>
+    <section class="ac-surface ac-teacher-login" id="academy-login-area" aria-labelledby="teacher-login-title">
+      <h2 id="teacher-login-title">Acceso del colegio</h2>
+      <p id="academy-login-help">El piloto docente todavía no está habilitado en este sitio.</p>
+      <form id="academy-teacher-login" hidden>
+        <label for="academy-teacher-email">Correo institucional<input id="academy-teacher-email" type="email" required maxlength="254" autocomplete="username"></label>
+        <label for="academy-teacher-password">Contraseña<input id="academy-teacher-password" type="password" required maxlength="200" autocomplete="current-password"></label>
+        <div id="academy-teacher-captcha"></div>
+        <button class="ac-primary" type="submit">Iniciar sesión</button>
+      </form>
+      <form id="academy-teacher-mfa" hidden>
+        <p id="academy-teacher-setup" hidden>Agrega esta clave a tu aplicación de autenticación. <code id="academy-teacher-secret"></code></p>
+        <label for="academy-teacher-code">Código del autenticador<input id="academy-teacher-code" required pattern="[0-9]{6}" maxlength="6" inputmode="numeric" autocomplete="one-time-code"></label>
+        <button class="ac-primary" type="submit">Verificar identidad</button>
+      </form>
+      <a class="ac-action" href="./colegios.html">Ir al Portal de colegios</a>
+    </section>
+    <section id="academy-teacher-area" hidden aria-labelledby="academy-school-name">
+      <div class="ac-school-head">
+        <div><h2 id="academy-school-name"></h2><p>Registro colectivo del colegio</p></div>
+        <button class="ac-primary" id="academy-new-mission" type="button">Programar misión</button>
+      </div>
+      <div class="ac-study-grid">
+        <section class="ac-surface" aria-labelledby="academy-calendar-title">
+          <div class="ac-inline-head">
+            <h3 id="academy-calendar-title">Calendario de misiones</h3>
+            <div class="ac-calendar-tools">
+              <label for="academy-month">Filtrar por mes<input id="academy-month" type="month"></label>
+              <button type="button" id="academy-calendar-retry" class="ac-action" hidden>Actualizar calendario</button>
+            </div>
+          </div>
+          <ol id="academy-mission-list" class="ac-mission-list"></ol>
+        </section>
+        <section class="ac-surface" aria-labelledby="academy-recognition-title">
+          <h3 id="academy-recognition-title">Reconocimientos del equipo</h3>
+          <div id="academy-recognitions"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+  <dialog id="academy-mission-dialog" class="ac-dialog" aria-labelledby="academy-mission-title">
+    <form id="academy-mission-form">
+      <div class="ac-inline-head"><h2 id="academy-mission-title">Programar misión</h2>
+        <button type="button" class="ac-action" id="academy-mission-close">Cerrar</button></div>
+      <label for="academy-mission-kind">Misión<select id="academy-mission-kind" required></select></label>
+      <label for="academy-mission-day">Fecha<input id="academy-mission-day" type="date" required></label>
+      <div class="ac-quantities">
+        <label for="academy-mission-goal"><span id="academy-goal-label">Meta</span><input id="academy-mission-goal" type="number" min="1" max="1000" required></label>
+        <label for="academy-mission-done">Total realizado<input id="academy-mission-done" type="number" min="0" max="1000" required></label>
+      </div>
+      <label for="academy-mission-evidence">Evidencia del colegio<select id="academy-mission-evidence"></select></label>
+      <p>Usa evidencias sin rostros ni nombres de estudiantes. Puedes cargar fotos de objetos o diagramas desde el <a href="./colegios.html" target="_blank" rel="noopener noreferrer">Portal de colegios</a>.</p>
+      <button id="academy-evidence-reload" type="button" class="ac-action">Actualizar evidencias</button>
+      <p id="academy-evidence-status" role="status"></p>
+      <label class="ac-teacher-check"><input id="academy-mission-reviewed" type="checkbox"> Validé la meta alcanzada por el equipo.</label>
+      <button class="ac-primary" id="academy-mission-save" type="submit">Guardar misión</button>
+      <p id="academy-editor-status" role="status"></p>
+    </form>
+  </dialog>
+</body>
+</html>
