@@ -13,7 +13,7 @@ export async function readEditorial(fetcher=fetch) {
   return validateEditorial(await response.json());
 }
 
-export function forecastRequest(district) {
+export function forecastRequest(district,{pastDays=0}={}) {
   const point=districts.find(([id])=>id===district);
   if(!point)throw new Error('Distrito no disponible.');
   const endpoint=new URL('https://api.open-meteo.com/v1/forecast');
@@ -22,14 +22,15 @@ export function forecastRequest(district) {
     current:'temperature_2m,relative_humidity_2m',
     daily:'precipitation_sum,precipitation_probability_max,temperature_2m_min,temperature_2m_max',
   });
+  if(pastDays)endpoint.searchParams.set('past_days',String(pastDays));
   return endpoint;
 }
 
-export function normalizeForecast(payload) {
+export function normalizeForecast(payload,{maxDays=7}={}) {
   const {current={},daily={}}=payload||{};
   const days=daily?.time;
   if(!limaTime.test(current?.time) || !isoDay(current.time.slice(0,10)) ||
-      !Array.isArray(days)||days.length<1||days.length>7||!days.every(isoDay)||
+      !Array.isArray(days)||days.length<1||days.length>maxDays||!days.every(isoDay)||
       days.some((date,index)=>index>0&&date<=days[index-1]))throw new Error('Pronóstico sin intervalo válido.');
   const result={
     modelTime:current.time,
@@ -48,11 +49,11 @@ export function normalizeForecast(payload) {
   return result;
 }
 
-export async function readForecast(district,{fetcher=fetch,signal}={}) {
+export async function readForecast(district,{fetcher=fetch,signal,pastDays=0}={}) {
   const timeout=AbortSignal.timeout(10000);
-  const response=await fetcher(forecastRequest(district),{signal:signal?AbortSignal.any([timeout,signal]):timeout});
+  const response=await fetcher(forecastRequest(district,{pastDays}),{signal:signal?AbortSignal.any([timeout,signal]):timeout});
   if(!response.ok)throw new Error('Open-Meteo no respondió.');
-  return normalizeForecast(await response.json());
+  return normalizeForecast(await response.json(),{maxDays:7+pastDays});
 }
 
 export function createForecastCache(storage,now=Date.now) {

@@ -1,3 +1,10 @@
+## 4.24.0 · Chira Sentinel
+
+- Tablero ambiental para los ocho distritos con series meteorológicas, fuentes oficiales y recomendaciones preventivas experimentales explicables.
+- Reutiliza Chira Intelligence, Chira 360, Chira Atlas y las estadísticas públicas de Chira Report. Los avisos oficiales se muestran por separado y se mantienen los controles comunitarios existentes.
+- Motor de reglas con controles de antigüedad y coherencia, historial sin activaciones duplicadas y editor de borradores para revisión en GitHub.
+- Actualización meteorológica programada mediante GitHub Actions, con un corte público servido por Cloudflare Pages. Las fuentes, criterios, permisos y pruebas están en [METHODOLOGY_SENTINEL.md](METHODOLOGY_SENTINEL.md).
+
 ## 4.23.0 · Chira Atlas
 
 - Visor provincial con ocho capas temáticas, leyenda interactiva, búsqueda del catálogo, agrupación dinámica, filtros, enlaces y alternativa accesible en lista.

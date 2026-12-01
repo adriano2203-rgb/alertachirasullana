@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#153a32">
+  <meta name="description" content="Consulta condiciones ambientales y recomendaciones preventivas explicadas para los ocho distritos de Sullana.">
+  <title>Chira Sentinel · Alerta Chira</title>
+  <link rel="icon" href="./icon-192.png">
+  <script src="./tema.js"></script>
+  <link rel="stylesheet" href="./assets/fonts/fonts.css">
+  <link rel="stylesheet" href="./barrio.css">
+  <link rel="stylesheet" href="./avisos-salud.css">
+  <link rel="stylesheet" href="./inteligencia.css">
+  <link rel="stylesheet" href="./tema.css">
+  <link rel="stylesheet" href="./producto.css">
+  <link rel="stylesheet" href="./sentinel.css">
+  <script defer src="./cloud-config.js"></script>
+  <script defer src="./turnstile.js"></script>
+  <script defer src="./cloud.js"></script>
+  <script defer src="./privacidad.js"></script>
+  <script defer src="./avisos-salud.js"></script>
+  <script defer src="./salud-datos.js"></script>
+  <script defer src="./salud-semanas.js"></script>
+  <script defer src="./barrio-datos.js"></script>
+  <script defer src="./ecosistemas.js"></script>
+  <script defer src="./offline.js"></script>
+  <script type="module" src="./sentinel.mjs"></script>
+  <script type="module" src="./producto.mjs"></script>
+</head>
+<body class="intel product-page sentinel">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="masthead">
+    <div class="wrap header-inner">
+      <a class="brand" href="./index.html#inicio"><img src="./icon-192.png" width="36" height="36" alt=""><span>Alerta Chira</span></a>
+    </div>
+  </header>
+  <main class="wrap" id="contenido" tabindex="-1">
+    <header class="sentinel-hero">
+      <div>
+        <p class="sentinel-kicker">Vigilancia ambiental · Provincia de Sullana</p>
+        <h1>Chira Sentinel</h1>
+        <p>Consulta el clima de tu distrito y descubre qué condiciones activan cada recomendación preventiva.</p>
+        <p class="sentinel-experimental"><strong>Recomendaciones experimentales</strong><br>Los umbrales son orientativos y carecen de validación clínica. Los avisos emitidos por las autoridades tienen su propio apartado.</p>
+      </div>
+      <div class="sentinel-scope">
+        <label for="sentinel-district">Distrito<select id="sentinel-district" disabled><option>Seleccionar distrito</option></select></label>
+        <div class="sentinel-scope-links">
+          <a id="sentinel-profile" href="./chira-360.html">Perfil Chira 360</a>
+          <a id="sentinel-atlas" href="./atlas.html">Abrir mapa</a>
+        </div>
+      </div>
+    </header>
+    <nav class="sentinel-nav" aria-label="Secciones de Sentinel">
+      <a href="#recomendaciones">Recomendaciones</a><a href="#condiciones">Condiciones</a>
+      <a href="#vigilancia">Datos oficiales</a><a href="#historial">Historial</a>
+    </nav>
+    <noscript><p>Activa JavaScript para consultar el tablero. <a href="./salud.html">Abre la sección de salud</a> para acceder a las guías y el directorio.</p></noscript>
+
+    <div class="sentinel-brief">
+      <section class="sentinel-panel" id="recomendaciones" aria-labelledby="sentinel-recommendations-heading">
+        <p class="intel-kind">Reglas experimentales</p>
+        <h2 id="sentinel-recommendations-heading">Qué puedes hacer</h2>
+        <p id="sentinel-rules-status" class="sentinel-muted">Cargando las reglas públicas…</p>
+        <div id="sentinel-recommendations"></div>
+      </section>
+
+      <section class="sentinel-panel" id="condiciones" aria-labelledby="sentinel-environment-heading">
+        <div class="sentinel-section-top">
+          <div><p class="intel-kind">Estimaciones ambientales</p><h2 id="sentinel-environment-heading">Condiciones meteorológicas</h2></div>
+          <button id="sentinel-refresh" class="button secondary" type="button">Actualizar clima</button>
+        </div>
+        <p id="sentinel-status" class="sentinel-muted" role="status" tabindex="-1">Consultando el corte programado…</p>
+        <div class="sentinel-consent" data-privacy-enable="weather" data-privacy-focus="sentinel-status">
+          <p>Si el corte programado falta o está atrasado, puedes autorizar la consulta directa de Open-Meteo para el punto de referencia distrital.</p>
+          <button class="button secondary" type="button" data-enable="Permitir consulta directa" data-enabled="Consulta directa autorizada">Permitir consulta directa</button>
+        </div>
+        <dl class="sentinel-metrics" id="sentinel-metrics"></dl>
+        <div id="sentinel-rain"></div>
+        <p class="intel-source"><a href="https://open-meteo.com/en/docs">Fuente meteorológica y documentación de Open-Meteo</a></p>
+      </section>
+    </div>
+
+    <section class="sentinel-section" id="vigilancia" aria-labelledby="sentinel-official-heading">
+      <p class="intel-kind">Fuentes oficiales</p>
+      <h2 id="sentinel-official-heading">Vigilancia y avisos</h2>
+      <div class="sentinel-pair">
+        <section class="sentinel-panel" aria-labelledby="sentinel-epi-heading">
+          <h3 id="sentinel-epi-heading">Dengue por semana epidemiológica</h3>
+          <div id="sentinel-epi"><p>Cargando los cortes públicos…</p></div>
+          <details class="intel-disclosure">
+            <summary>Comparar los ocho distritos</summary>
+            <div id="sentinel-comparison"></div>
+          </details>
+          <p class="intel-source"><a id="sentinel-intel" href="./inteligencia.html#vigilancia">Explorar series en Chira Intelligence</a></p>
+        </section>
+        <section class="sentinel-panel" aria-labelledby="sentinel-notices-heading">
+          <h3 id="sentinel-notices-heading">Avisos oficiales</h3>
+          <p>Consulta las fechas y la cobertura en el aviso original.</p>
+          <button class="button secondary" id="sentinel-check-notices" type="button">Consultar avisos sanitarios vigentes</button>
+          <div id="sentinel-live" hidden>
+            <p role="status" tabindex="-1">Comprobando avisos vigentes…</p>
+            <div data-avisos-list class="notice-live-list"></div>
+            <button class="button secondary" type="button" data-avisos-retry hidden>Volver a consultar avisos</button>
+          </div>
+          <div id="sentinel-weather-notices"></div>
+          <ul class="sentinel-sources">
+            <li><a href="https://www.senamhi.gob.pe/?p=avisos-meteorologicos">Avisos meteorológicos de SENAMHI</a></li>
+            <li><a href="./salud.html#avisos">Publicaciones oficiales en Alerta Chira</a></li>
+          </ul>
+        </section>
+      </div>
+    </section>
+
+    <section class="sentinel-section sentinel-panel" aria-labelledby="sentinel-community-heading">
+      <p class="intel-kind">Participación comunitaria</p>
+      <h2 id="sentinel-community-heading">Observaciones moderadas</h2>
+      <p>La muestra refleja la participación ciudadana y el trabajo de moderación. Sentinel usa únicamente recuentos distritales.</p>
+      <button class="button secondary" id="sentinel-check-community" type="button">Consultar datos comunitarios</button>
+      <p id="sentinel-community" class="sentinel-muted" role="status">Consulta pendiente.</p>
+      <p id="sentinel-report-stats" class="sentinel-muted">Los cortes de Chira Report se muestran cuando el servicio publica estadísticas anonimizadas.</p>
+      <a href="./reporte.html">Abrir Chira Report</a>
+    </section>
+
+    <section class="sentinel-section sentinel-panel" id="historial" aria-labelledby="sentinel-history-heading">
+      <p class="intel-kind">Reglas experimentales</p>
+      <h2 id="sentinel-history-heading">Historial de recomendaciones</h2>
+      <p>Últimos 30 días de consultas disponibles. Las fechas indican evaluaciones de Sentinel.</p>
+      <div id="sentinel-history"></div>
+      <button class="button secondary" id="sentinel-clear" type="button" hidden>Borrar historial de este navegador</button>
+      <p id="sentinel-history-status" role="status"></p>
+    </section>
+  </main>
+  <footer class="wrap intel-footer sentinel-footer">
+    <a href="https://github.com/adriano2203-rgb/alertachirasullana/blob/main/METHODOLOGY_SENTINEL.md">Metodología de Sentinel</a>
+    <a href="./sentinel-admin.html">Administración de reglas</a>
+    <a href="./privacidad.html">Preferencias de privacidad</a>
+  </footer>
+</body>
+</html>

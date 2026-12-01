@@ -88,3 +88,20 @@
 /atlas.html
   Cache-Control: no-cache
   Referrer-Policy: no-referrer
+
+/sentinel
+  Cache-Control: no-cache
+
+/sentinel.html
+  Cache-Control: no-cache
+
+/sentinel-reglas.json
+  Cache-Control: no-cache
+
+/sentinel-admin
+  Cache-Control: no-store
+  X-Robots-Tag: noindex
+
+/sentinel-admin.html
+  Cache-Control: no-store
+  X-Robots-Tag: noindex

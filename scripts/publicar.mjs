@@ -5,12 +5,13 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateEditorial } from '../inteligencia-modelo.mjs';
 import { validateTerritory } from '../chira-360-modelo.mjs';
+import { validateRules } from '../sentinel-modelo.mjs';
 import { validateSnapshot } from '../atlas-modelo.mjs';
 
 const source = fileURLToPath(new URL('../',import.meta.url));
 const destination = resolve(source,'dist');
 const files = [
-  "_headers", "app.js", "apple-touch-icon.png", "avisos-admin.js", "avisos-salud.css",
+  "_headers", "_routes.json", "app.js", "apple-touch-icon.png", "avisos-admin.js", "avisos-salud.css",
   "avisos-salud.js", "barrio-datos.js", "barrio.css", "barrio.html", "barrio.js",
   "cloud-config.js", "cloud.js", "datos-locales.js", "ecosistemas.js", "tema.js", "tema.css", "respaldo-privado.js", "offline.js", "colegios.css", "colegios.html", "colegios.js",
   "cuenta-sesion.js", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "index.html",
@@ -18,6 +19,8 @@ const files = [
   "reporte.html", "reporte-admin.html", "reporte.css", "reporte-api.mjs", "reporte.mjs", "reporte-admin.mjs",
   "inteligencia-fuentes.mjs", "inteligencia-ui.mjs", "inteligencia-publica.json",
   "chira-360.html", "chira-360.css", "chira-360.mjs", "chira-360-modelo.mjs",
+  "sentinel.html", "sentinel.css", "sentinel.mjs", "sentinel-fuentes.mjs", "sentinel-modelo.mjs", "sentinel-reglas.json",
+  "sentinel-admin.html", "sentinel-admin.mjs",
   "atlas.html", "atlas.css", "atlas.mjs", "atlas-modelo.mjs", "atlas-fuentes.mjs",
   "lectura.css", "lectura.js", "manifest.json", "mi-cuenta.js", "mi-plan.css",
   "mi-plan.html", "mi-plan.js", "privacidad.css", "privacidad.html", "privacidad.js", "producto.mjs", "producto.css", "cartografia.mjs",
@@ -81,6 +84,7 @@ function verifySources(path, globalName, collections) {
   }
 }
 
+validateRules(JSON.parse(catalog.get('sentinel-reglas.json')));
 validateEditorial(JSON.parse(catalog.get('inteligencia-publica.json')));
 validateTerritory(JSON.parse(catalog.get('assets/territorio/sullana.json')));
 for (const [layer,categories] of Object.entries({
@@ -95,7 +99,7 @@ const commit = process.env.CF_PAGES_COMMIT_SHA || process.env.GITHUB_SHA || '';
 const revision = /^[0-9a-f]{40}$/i.test(commit) ? commit : null;
 const audio = [...catalog.keys()].filter(path=>path.endsWith('.mp3'));
 const core = [...catalog.keys()].filter(path=>staticTypes.test(path) && !path.endsWith('.txt') && !audio.includes(path) &&
-  !['cloud-config.js','reporte-admin.html','sw.js','registro-reto-worker.js','vendor/supabase/supabase.js'].includes(path) &&
+  !['_routes.json','sentinel-admin.html','sentinel-admin.mjs','cloud-config.js','reporte-admin.html','sw.js','registro-reto-worker.js','vendor/supabase/supabase.js'].includes(path) &&
   !path.startsWith('vendor/altcha/') && !path.startsWith('avisos/'));
 const hash = createHash('sha256');
 for (const [path,bytes] of [...catalog].sort(([a],[b])=>a.localeCompare(b))) hash.update(path+'\0').update(bytes);

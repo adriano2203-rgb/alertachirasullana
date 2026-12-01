@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "revision": "2026-11-30.1",
+  "rules": [
+    {"id":"recipientes","enabled":true,"conditions":{"rainRecent":5,"wetRun":2}},
+    {"id":"lluvia-prevista","enabled":true,"conditions":{"rainAhead":10}},
+    {"id":"comunidad","enabled":true,"conditions":{"approvedRecent":5}}
+  ]
+}
