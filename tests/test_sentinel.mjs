@@ -6,7 +6,8 @@ import {cleanHistory,compareWeekly,day,evaluate,hour,inspectCommunity,inspectWea
   shiftDay,snapshotData,validateRules} from '../sentinel-modelo.mjs';
 import {collectSnapshot} from '../scripts/actualizar-sentinel.mjs';
 
-const rules=validateRules(JSON.parse(await readFile(new URL('../sentinel-reglas.json',import.meta.url),'utf8')));
+validateRules(JSON.parse(await readFile(new URL('../sentinel-reglas.json',import.meta.url),'utf8')));
+const rules=validateRules(JSON.parse(await readFile(new URL('./fixtures/sentinel-rules.json',import.meta.url),'utf8')));
 const now=Date.parse('2026-11-30T15:05:00Z');
 const district='200601';
 const {searchParams}=forecastRequest(district,{pastDays:3});

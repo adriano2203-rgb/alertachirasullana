@@ -10,6 +10,7 @@ from browser import CHROMIUM, go_offline
 
 BASE = sys.argv[1].rstrip('/') if len(sys.argv) > 1 else 'http://127.0.0.1:8873'
 AXE = Path(__file__).resolve().parents[1] / 'node_modules/axe-core/axe.min.js'
+RULES = json.loads((Path(__file__).parent / 'fixtures/sentinel-rules.json').read_text())
 
 
 def weather(rain, conflict=False):
@@ -39,6 +40,7 @@ with sync_playwright() as playwright:
     page.add_init_script(path=AXE)
     errors, weather_requests = [], []
     page.on('pageerror', lambda err: errors.append(str(err)))
+    page.route(BASE + '/sentinel-reglas.json', lambda route: route.fulfill(json=RULES))
     page.route(BASE + '/sentinel-snapshot', lambda route: route.fulfill(status=503, json={'status':'unavailable'}))
     fixture = weather([7, 3, 12, 0, 10, 12])
 

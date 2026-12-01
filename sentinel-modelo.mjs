@@ -174,7 +174,7 @@ export function mergeHistory(history,district,revision,issues,now=Date.now()){
     if(issue.status==='active'){
       if(entry){entry.last=now;continue;}
       seen.unshift({district,rule:issue.id,revision,first:now,last:now,closed:false,
-        trigger:issue.checks.map(({variable,threshold,data})=>({variable,threshold,value:data.value,stamp:data.stamp,detail:data.detail}))});
+        trigger:issue.checks.map(({variable,threshold,data})=>({variable,threshold,value:data.value,stamp:data.stamp}))});
     } else if(issue.status==='inactive'&&entry)entry.closed=true;
   }
   return seen.slice(0,140);
@@ -187,10 +187,9 @@ export function cleanHistory(input){
     timestamp(item.first)&&timestamp(item.last)&&item.first<=item.last&&
     typeof item.closed==='boolean'&&Array.isArray(item.trigger)&&item.trigger.length===ruleDefinitions[item.rule].variables.length&&
     item.trigger.every(trigger=>trigger&&ruleDefinitions[item.rule].variables.includes(trigger.variable)&&
-      Number.isFinite(trigger.threshold)&&Number.isFinite(trigger.value)&&timestamp(trigger.stamp)&&
-      typeof trigger.detail==='string'&&trigger.detail.length<350))
+      Number.isFinite(trigger.threshold)&&Number.isFinite(trigger.value)&&timestamp(trigger.stamp)))
     .map(({district,rule,revision,first,last,closed,trigger})=>({district,rule,revision,first,last,closed,
-      trigger:trigger.map(({variable,threshold,value,stamp,detail})=>({variable,threshold,value,stamp,detail}))}));
+      trigger:trigger.map(({variable,threshold,value,stamp})=>({variable,threshold,value,stamp}))}));
 }
 
 export function compareWeekly(series,district,now=Date.now()){
