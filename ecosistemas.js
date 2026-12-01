@@ -19,6 +19,7 @@
       description:'Explora el mapa, el clima y las fuentes de vigilancia de Sullana.',
       intro:'Consulta información por distrito. Los reportes del mapa son observaciones ambientales y las cifras sanitarias se muestran con su fuente y fecha de corte.',
       tools:[
+        ['Chira Atlas','Explora las capas oficiales y el entorno de la provincia en el mapa.','./atlas.html'],
         ['Chira 360','Clima, atención, prevención y avisos en el perfil de tu distrito.','./chira-360.html'],
         ['Chira Intelligence','Compara los distritos y consulta series epidemiológicas, clima y fuentes ambientales.','./inteligencia.html'],
         ['Mapa del territorio','Busca lugares, selecciona zonas y consulta observaciones en el mapa.','#territorio'],

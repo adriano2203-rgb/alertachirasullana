@@ -307,6 +307,7 @@ function choose(code,{persist=false,navigate=false}={}){
   get('profile-name').textContent=name;
   document.title=name+' · Chira 360 · Alerta Chira';
   get('profile-map-link').href=link('index',name,'territorio');
+  get('profile-atlas-link').href='./atlas.html?'+new URLSearchParams({distrito:code});
   get('profile-directory').href=link('salud',code,'lugares');
   get('profile-intel-link').href=link('inteligencia',code,'vigilancia');
   get('profile-agenda').href=link('barrio',code,'agenda');

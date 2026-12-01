@@ -80,3 +80,11 @@
 /reporte-admin
   Cache-Control: no-store
   Referrer-Policy: no-referrer
+
+/atlas
+  Cache-Control: no-cache
+  Referrer-Policy: no-referrer
+
+/atlas.html
+  Cache-Control: no-cache
+  Referrer-Policy: no-referrer

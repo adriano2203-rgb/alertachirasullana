@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateEditorial } from '../inteligencia-modelo.mjs';
 import { validateTerritory } from '../chira-360-modelo.mjs';
+import { validateSnapshot } from '../atlas-modelo.mjs';
 
 const source = fileURLToPath(new URL('../',import.meta.url));
 const destination = resolve(source,'dist');
@@ -17,6 +18,7 @@ const files = [
   "reporte.html", "reporte-admin.html", "reporte.css", "reporte-api.mjs", "reporte.mjs", "reporte-admin.mjs",
   "inteligencia-fuentes.mjs", "inteligencia-ui.mjs", "inteligencia-publica.json",
   "chira-360.html", "chira-360.css", "chira-360.mjs", "chira-360-modelo.mjs",
+  "atlas.html", "atlas.css", "atlas.mjs", "atlas-modelo.mjs", "atlas-fuentes.mjs",
   "lectura.css", "lectura.js", "manifest.json", "mi-cuenta.js", "mi-plan.css",
   "mi-plan.html", "mi-plan.js", "privacidad.css", "privacidad.html", "privacidad.js", "producto.mjs", "producto.css", "cartografia.mjs",
   "salud-datos.js", "salud-facil-en.html", "salud-facil-pt.html", "salud-facil.css", "salud-facil.html",
@@ -81,6 +83,9 @@ function verifySources(path, globalName, collections) {
 
 validateEditorial(JSON.parse(catalog.get('inteligencia-publica.json')));
 validateTerritory(JSON.parse(catalog.get('assets/territorio/sullana.json')));
+for (const [layer,categories] of Object.entries({
+  agua:['rio','canal','quebrada','dren','cuerpo'],inundacion:['pluvial','fluvial'],avisos:['lluvias'],
+})) validateSnapshot(JSON.parse(catalog.get('assets/territorio/atlas-'+layer+'.json')),categories);
 
 verifySources('salud-datos.js','ALERTA_CHIRA_SALUD',['notices']);
 verifySources('barrio-datos.js','ALERTA_CHIRA_BARRIO',['events','history','services']);

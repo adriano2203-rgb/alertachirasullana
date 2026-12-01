@@ -12,25 +12,25 @@ window.ALERTA_CHIRA_SALUD = {
   serviceLabels: {emergencies:'Emergencias', laboratory:'Laboratorio', inpatient:'Internamiento'},
   places: [
     {
-      district:'200601', name:'Hospital de Especialidades Sullana III-1', address:'Los Médanos, Sullana',
+      district:'200601', name:'Hospital de Especialidades Sullana III-1', ipress:'00038493', coordinates:[-4.9063948,-80.7254634], address:'Los Médanos, Sullana',
       quickCare:{ipress:'00038493', service:'emergency', source:'https://www.gob.pe/institucion/has/normas-legales/8361369-0647-2026-has'},
       hours:'24 horas', phone:'073 626690', services:['emergencies','laboratory'],
       servicesSource:'https://www.gob.pe/institucion/has/noticias/1424026-delegacion-de-uruguay-visito-el-hospital-de-especialidades-iii-1-de-sullana'
     },
-    {district:'200601', name:'Centro de Salud Santa Teresita', address:'Calle Pariñas s/n, A. H. Santa Teresita', hours:'24 horas', phone:'945 353 976'},
-    {district:'200601', name:'Centro de Salud El Obrero', address:'A. H. El Obrero', hours:'07:00 a 19:00', phone:'073 490307'},
+    {district:'200601', name:'Centro de Salud Santa Teresita', ipress:'00002011', coordinates:[-4.90039906,-80.67758452], address:'Calle Pariñas s/n, A. H. Santa Teresita', hours:'24 horas', phone:'945 353 976'},
+    {district:'200601', name:'Centro de Salud El Obrero', ipress:'00002014', coordinates:[-4.91041167,-80.68261897], address:'A. H. El Obrero', hours:'07:00 a 19:00', phone:'073 490307'},
     {
-      district:'200602', name:'Centro de Salud Bellavista', address:'Transversal Luciano Castillo Colonna s/n, A. H. Esteban Pauletich',
+      district:'200602', name:'Centro de Salud Bellavista', ipress:'00002001', coordinates:[-4.88467601,-80.67170624], address:'Transversal Luciano Castillo Colonna s/n, A. H. Esteban Pauletich',
       quickCare:{ipress:'00002001', service:'inpatient'},
       hours:'24 horas', phone:'073 318777', services:['inpatient'],
       servicesSource:'https://www.gob.pe/institucion/regionpiura-diresa/normas-legales/7927104-0303-2026-grp-drsp-dedss'
     },
-    {district:'200603', name:'Centro de Salud Ignacio Escudero', address:'Av. Panamericana Norte s/n', hours:'24 horas', phone:'980 688 014'},
-    {district:'200604', name:'Centro de Salud Lancones', address:'Calle San Lucas s/n', hours:'08:00 a 20:00', phone:'968 587 386'},
-    {district:'200605', name:'Centro de Salud Marcavelica', address:'Av. Panamericana Norte s/n', hours:'07:00 a 19:00', phone:'949 602 444'},
-    {district:'200606', name:'Centro de Salud Miguel Checa', address:'José Olaya, Sojo', hours:'08:00 a 20:00', phone:'986 284 706'},
-    {district:'200607', name:'Centro de Salud CLAS Querecotillo', address:'Calle Miguel Grau 525', hours:'24 horas', phone:'073 294084', services:['inpatient']},
-    {district:'200608', name:'Centro de Salud Salitral', address:'Transversal Gálvez con Bolognesi', hours:'08:00 a 20:00', phone:'988 417 084'}
+    {district:'200603', name:'Centro de Salud Ignacio Escudero', ipress:'00002042', coordinates:[-4.84724301,-80.87433155], address:'Av. Panamericana Norte s/n', hours:'24 horas', phone:'980 688 014'},
+    {district:'200604', name:'Centro de Salud Lancones', ipress:'00002060', coordinates:[-4.64084269,-80.54891913], address:'Calle San Lucas s/n', hours:'08:00 a 20:00', phone:'968 587 386'},
+    {district:'200605', name:'Centro de Salud Marcavelica', ipress:'00002032', coordinates:[-4.88225855,-80.70622721], address:'Av. Panamericana Norte s/n', hours:'07:00 a 19:00', phone:'949 602 444'},
+    {district:'200606', name:'Centro de Salud Miguel Checa', ipress:'00002019', coordinates:[-4.90109618,-80.81490418], address:'José Olaya, Sojo', hours:'08:00 a 20:00', phone:'986 284 706'},
+    {district:'200607', name:'Centro de Salud CLAS Querecotillo', ipress:'00002050', coordinates:[-4.83709696,-80.64590892], address:'Calle Miguel Grau 525', hours:'24 horas', phone:'073 294084', services:['inpatient']},
+    {district:'200608', name:'Centro de Salud Salitral', ipress:'00002058', coordinates:[-4.85986553,-80.68317754], address:'Transversal Gálvez con Bolognesi', hours:'08:00 a 20:00', phone:'988 417 084'}
   ],
   notices: [
     {

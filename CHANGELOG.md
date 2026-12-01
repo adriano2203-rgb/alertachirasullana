@@ -1,3 +1,10 @@
+## 4.23.0 · Chira Atlas
+
+- Visor provincial con ocho capas temáticas, leyenda interactiva, búsqueda del catálogo, agrupación dinámica, filtros, enlaces y alternativa accesible en lista.
+- Reutiliza los límites de Chira 360, el directorio RENIPRESS, la Guía del barrio, los cortes de Chira Intelligence y las observaciones públicas moderadas. Incluye hidrografía ODbL, puntos de inundación documentados y avisos fechados de SENAMHI.
+- La geolocalización sugiere un distrito en el dispositivo. Los enlaces solo incluyen filtros. Las observaciones se muestran agregadas y su publicación permanece desactivada por configuración.
+- Se añadieron pruebas de cartografía, accesibilidad, rendimiento, privacidad y funcionamiento sin conexión. Las fuentes, licencias y limitaciones están en [CHIRA_ATLAS.md](CHIRA_ATLAS.md).
+
 ## 4.22.1 · Rediseño de producto
 
 - Inicio reúne atención urgente, orientación, clima, mapa distrital y avisos. La cartografía, las publicaciones y los pronósticos indican su procedencia y disponibilidad.

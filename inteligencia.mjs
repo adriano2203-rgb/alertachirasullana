@@ -34,7 +34,9 @@ district.value=districtNames.has(selected)?selected:
   (districts.find(([,name])=>name===remembered)?.[0]??districts[0][0]);
 get('intel-controls').hidden=false;
 function updateProfileLink(){
-  get('intel-profile-link').href='./chira-360.html?'+new URLSearchParams({distrito:district.value});
+  const query=new URLSearchParams({distrito:district.value});
+  get('intel-profile-link').href='./chira-360.html?'+query;
+  get('intel-atlas-link').href='./atlas.html?'+query+'&capas=limites,epidemiologia';
 }
 updateProfileLink();
 

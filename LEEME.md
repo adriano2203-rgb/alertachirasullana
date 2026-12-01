@@ -2,7 +2,7 @@
 
 [Mi plan de salud y cuentas personales](SALUD.md#mi-plan-de-salud) · [Administrar avisos de salud](SALUD.md#avisos-vigentes-por-distrito) · [Administrar privacidad y términos](PRIVACIDAD.md) · [Salud fácil](SALUD.md#salud-fácil) · [Mapa y moderación de zonas](ZONAS.md) · [Configurar el portal privado de colegios](PORTAL_COLEGIOS.md) · [Mantener la Guía del barrio](GUIA_DEL_BARRIO.md)
 
-Inicio organiza atención, orientación, clima, territorio y avisos en paneles. Usa la barra lateral, los accesos móviles o la búsqueda global para localizar las herramientas de los cinco espacios. La calculadora y las rutas de las herramientas siguen disponibles. El selector Tema aplica el modo claro, oscuro o del sistema en todo el sitio. La publicación gratuita educativa no requiere comprar un dominio. Su módulo comunitario está **DESACTIVADO** hasta completar una configuración auténtica, pruebas RLS y políticas de privacidad.
+Inicio organiza atención, orientación, clima, territorio y avisos en paneles. Usa la barra lateral, los accesos móviles o la búsqueda global para localizar las herramientas de los cinco espacios. [Chira Atlas](CHIRA_ATLAS.md) reúne capas cartográficas, filtros y fuentes de la provincia. La calculadora y las rutas de las herramientas siguen disponibles. El selector Tema aplica el modo claro, oscuro o del sistema en todo el sitio. La publicación gratuita educativa no requiere comprar un dominio. Su módulo comunitario está **DESACTIVADO** hasta completar una configuración auténtica, pruebas RLS y políticas de privacidad.
 
 Chira Intelligence reúne vigilancia oficial, pronóstico y fuentes ambientales en Inteligencia territorial. [Fuentes y configuración](INTELIGENCIA.md)
 
