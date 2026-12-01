@@ -149,6 +149,7 @@ with sync_playwright() as playwright:
     page.get_by_role('button',name='Cerrar sesión').click()
     expect(page.locator('#connect-login')).to_be_visible()
     expect(page.locator('#connect-scope')).to_be_hidden()
+    expect(page.locator('#connect-org option')).to_have_count(0)
     assert not page.evaluate("Object.keys(localStorage).some(x=>x.includes('connect'))")
     context.close()
     print('PASS UI autenticada de prueba, MFA, transiciones, agenda, CSV, cambio de organización y cierre de sesión')

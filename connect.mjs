@@ -203,6 +203,7 @@ async function workspace(preserve=false){
   }catch(error){if(request===scopeVersion){globalStatus.textContent=errorMessage(error);district.disabled=true;}}
 }
 async function openWorkspace(context,focus=true){
+  const generation=epoch;
   accounts=context.organizations||[];
   manager=context.general===true;
   login.hidden=true;
@@ -213,7 +214,7 @@ async function openWorkspace(context,focus=true){
   addOptions(org,accounts.map(item=>[item.id,item.name+(item.active?'':' · Inactiva')]));
   if(accounts.some(item=>item.id===previous))org.value=previous;
   await workspace();
-  if(focus)location.hash=manager&&!accounts.length?'equipo':'panorama';
+  if(focus&&generation===epoch)location.hash=manager&&!accounts.length?'equipo':'panorama';
 }
 
 function openEditor(title,fields,submit,trigger,{readOnly=false}={}){
@@ -308,8 +309,10 @@ editorForm.addEventListener('submit',async event=>{
     const result=await editing(new FormData(editorForm));
     if(generation!==epoch)return;
     editor.close();
-    if(result?.reloadAccess)await openWorkspace(await rpc('context'),false);
-    else await workspace(true);
+    if(result?.reloadAccess){
+      const context=await rpc('context');
+      if(generation===epoch)await openWorkspace(context,false);
+    }else await workspace(true);
     if(generation===epoch){
       globalStatus.textContent='Cambios guardados.';
       globalStatus.focus({preventScroll:true});
@@ -335,7 +338,9 @@ by('connect-export').addEventListener('click',()=>{
 });
 
 async function afterSignIn(){
+  const generation=epoch;
   const context=await rpc('context');
+  if(generation!==epoch)return;
   if(context.access==='staff'){await openWorkspace(context);return;}
   if(context.access!=='mfa'){
     await client.auth.signOut({scope:'local'});
@@ -344,12 +349,14 @@ async function afterSignIn(){
     return;
   }
   const {totp,all}=result(await client.auth.mfa.listFactors());
+  if(generation!==epoch)return;
   const available=totp.find(item=>item.status==='verified');
   let id=available?.id;
   if(!id){
     const pending=all.find(item=>item.status==='unverified'&&item.friendly_name==='Chira Connect'&&item.factor_type==='totp');
     if(pending)result(await client.auth.mfa.unenroll({factorId:pending.id}));
     const entry=result(await client.auth.mfa.enroll({factorType:'totp',friendlyName:'Chira Connect'}));
+    if(generation!==epoch)return;
     id=entry.id;
     by('connect-secret').textContent=entry.totp.secret;
     by('connect-mfa-setup').hidden=false;
@@ -368,7 +375,9 @@ function clearSession(message=''){
   manager=false;
   selected=null;
   data=null;
+  org.replaceChildren();
   district.replaceChildren();
+  by('connect-role').textContent='';
   scope.hidden=true;
   if(editor.open)editor.close();
   by('connect-mfa').hidden=true;
@@ -401,6 +410,7 @@ login.addEventListener('submit',async event=>{
     if(generation!==epoch)return;
     result(await client.auth.signInWithPassword({email:by('connect-email').value.trim(),password:by('connect-password').value,
       options:{captchaToken}}));
+    if(generation!==epoch){await client.auth.signOut({scope:'local'});return;}
     by('connect-logout').hidden=false;
     await afterSignIn();
   }catch(error){if(generation===epoch)authStatus.textContent=errorMessage(error);}
@@ -412,12 +422,14 @@ by('connect-mfa').addEventListener('submit',async event=>{
   const button=event.currentTarget.querySelector('button');
   if(button.disabled)return;
   button.disabled=true;
+  const generation=epoch;
   try{
     result(await client.auth.mfa.challengeAndVerify({factorId:factor,code:by('connect-code').value}));
+    if(generation!==epoch)return;
     by('connect-secret').textContent='';
     by('connect-mfa-setup').hidden=true;
     await afterSignIn();
-  }catch(error){authStatus.textContent=errorMessage(error);}
+  }catch(error){if(generation===epoch)authStatus.textContent=errorMessage(error);}
   finally{by('connect-code').value='';button.disabled=false;}
 });
 addOptions(by('connect-map-district'),[['','Toda la provincia'],...[...districtNames]]);
