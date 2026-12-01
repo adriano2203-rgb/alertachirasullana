@@ -82,7 +82,10 @@ with sync_playwright() as p:
     assert 'Fuentes oficiales' in Path(event.value.path()).read_text()
     page.locator('#academy-nav').get_by_role('link', name='Mi progreso').click()
     expect(page.get_by_text('3 de 3 actividades · Completado')).to_be_visible()
-    page.wait_for_function('navigator.serviceWorker.controller !== null',timeout=20000)
+    assert page.evaluate("""() => Promise.race([
+      navigator.serviceWorker.ready.then(()=>true),
+      new Promise(resolve=>setTimeout(()=>resolve(false),20000))
+    ])"""), 'El service worker no llegó a activarse'
     page.get_by_role('button',name='Preparar sin conexión').click()
     expect(page.get_by_text('Lecciones y actividades listas.',exact=False)).to_be_visible()
     go_offline(context,page)
