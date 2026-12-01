@@ -49,6 +49,9 @@ with sync_playwright() as p:
     expect(page.get_by_text('Completa las tres actividades del curso', exact=False)).to_be_visible()
     page.get_by_role('link', name='Continuar curso').click()
     expect(page.get_by_role('heading', name='Cómo se transmite el dengue')).to_be_focused()
+    page.get_by_role('link',name='Saltar al contenido').press('Enter')
+    expect(page.get_by_role('main')).to_be_focused()
+    assert page.evaluate('location.hash')=='#leccion/dengue/1'
     page.get_by_role('combobox',name='Tema').select_option('dark')
     accessible(page,390)
     page.get_by_text('Fuentes oficiales',exact=True).click()

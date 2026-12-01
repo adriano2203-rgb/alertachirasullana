@@ -326,10 +326,11 @@ function renderProgressRows(){
     const state=status(work,course.id);
     const item=element('li');
     const name=element('div');
-    name.append(element('a',course.title,{href:'#curso/'+course.id}),element('p',state.count+' de 3 actividades · '+
+    name.append(element('a',course.title,{href:!state.count||state.complete?'#curso/'+course.id:nextStep(work,course.id)}),
+      element('p',state.count+' de 3 actividades · '+
       (state.complete?'Completado':state.best?'Evaluación '+state.best+' de 3':'Evaluación pendiente')));
-    item.append(iconBadge(course.art,course.tone),name,progress(state.count,3,'Lecciones de '+course.title),
-      state.complete?button('Constancia',()=>certificate(course)):link(state.count?'Continuar':'Empezar',nextStep(work,course.id)));
+    item.append(iconBadge(course.art,course.tone),name,progress(state.count,3,'Lecciones de '+course.title));
+    if(state.complete)item.append(button('Constancia',()=>certificate(course)));
     return item;
   }));
 }
@@ -417,6 +418,12 @@ function render(focus=false){
     title.focus();
   }
 }
+document.querySelector('.skip-link').addEventListener('click',event=>{
+  const main=document.getElementById('contenido');
+  event.preventDefault();
+  main.focus({preventScroll:true});
+  main.scrollIntoView({block:'start'});
+});
 for(const node of navigation)node.prepend(icon(node.dataset.icon));
 window.addEventListener('hashchange',()=>render(true));
 window.addEventListener('storage',event=>{

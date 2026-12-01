@@ -7,7 +7,7 @@ const residuos=['MINAM · Separación y reciclaje desde casa','https://www.gob.p
 const higiene=['MINSA · Pasos del lavado de manos','https://www.gob.pe/es/30106-7-pasos-del-lavado-de-manos'];
 const lluvia=['INDECI · Preparación ante lluvias intensas','https://www.gob.pe/institucion/indeci/campa%C3%B1as/6555-preparados-ante-lluvias-intensas'];
 const aniego=['MINSA · Medidas ante inundaciones','https://www.gob.pe/44122-medidas-de-preparacion-en-casos-de-inundacion-por-lluvias-y-huaicos'];
-const vigilancia=['CDC Perú · Sala situacional de dengue','https://app7.dge.gob.pe/maps2/sala_diaria_dengue.html'];
+const vigilancia=['CDC Perú · Salas situacionales de dengue','https://www.dge.gob.pe/portalnuevo/sala-de-situacion/'];
 const boletines=['Subregión de Salud Luciano Castillo Colonna · Boletines','https://www.gob.pe/institucion/regionpiura-dsrslcc/colecciones/4765-salas-situacionales-dsrslcc'];
 
 const question=(prompt,choices,answer,explanation)=>({prompt,choices,answer,explanation});
