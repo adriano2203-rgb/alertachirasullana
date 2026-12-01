@@ -3,11 +3,13 @@ import {healthEvents,sentinelEvents,storedPreferences} from './alerts-fuentes.mj
 
 const prefsKey='alerta-chira-v2:alerts-preferences';
 const seenKey='alerta-chira-v2:alerts-read';
+const publicHistoryKey='alerta-chira-v2:alerts-public-history';
 let setting,readState;
 let localFeed;
 let currentAccount=null;
 let capability;
 let live=[];
+let archived=[];
 let lastUpdate=0;
 let run;
 export const config=window.ALERTA_CHIRA_SUPABASE||{};
@@ -94,6 +96,16 @@ function publicItems(){
   }).catch(error=>{localFeed=null;throw error;});
   return localFeed;
 }
+function retainPublicHistory(recent){
+  const previous=local(publicHistoryKey);
+  const cutoff=Date.now()-90*86400000;
+  const known=mergeEvents(archived,Array.isArray(previous)?previous.map(item=>normalizeEvent(item)):[],recent)
+    .filter(item=>['health','environment'].includes(item.category)&&item.expires>cutoff).slice(0,120);
+  const historical=known.map(item=>({...item,archive:true}));
+  if(recent.length||previous?.length)local(publicHistoryKey,historical);
+  return historical;
+}
+
 export async function feed({refresh=false,privateData=null}={}){
   const official=await publicItems().then(items=>({items,error:false}),()=>({items:[],error:true}));
   if(navigator.onLine&&(refresh||Date.now()-lastUpdate>=60000)){
@@ -105,6 +117,7 @@ export async function feed({refresh=false,privateData=null}={}){
       }),
     ]).then(values=>{
       live=values.flatMap(value=>value.status==='fulfilled'?value.value:[]);
+      archived=retainPublicHistory(live);
       lastUpdate=Date.now();
       return values[0].status==='rejected';
     }).finally(()=>{run=null;});
@@ -113,9 +126,10 @@ export async function feed({refresh=false,privateData=null}={}){
   }
   const daily=reminder();
   const recent=navigator.onLine?live:[];
+  const history=archived.length?archived:retainPublicHistory([]);
   const catalogue=official.items.filter(item=>!recent.some(newer=>item.archive&&newer.source===item.source&&newer.category===item.category&&
     newer.start===item.start&&newer.districts.join(',')===item.districts.join(',')));
-  return {items:mergeEvents(catalogue,recent,[daily],(privateData?.events||[]).map(row=>normalizeEvent(row,{privateOK:true}))),
+  return {items:mergeEvents(catalogue,history,recent,[daily],(privateData?.events||[]).map(row=>normalizeEvent(row,{privateOK:true}))),
     unavailable:official.error||!navigator.onLine};
 }
 
