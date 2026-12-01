@@ -54,9 +54,10 @@
     },
     {
       id:'instituciones', title:'Instituciones', icon:'shield',
-      description:'Entra al portal de colegios y consulta la metodología y la privacidad.',
+      description:'Consulta Chira Connect, el portal de colegios, y la metodología de la plataforma.',
       intro:'Encuentra el espacio privado de colegios y la información pública sobre el funcionamiento y los datos de la plataforma.',
       tools:[
+        ['Chira Connect','Abre el espacio de coordinación institucional por organización y distrito.','./connect.html'],
         ['Moderación de incidencias','Accede a la bandeja de Chira Report con una cuenta autorizada.','./reporte-admin.html'],
         ['Portal de colegios','Accede a las evidencias de tu colegio con tu cuenta institucional.','./colegios.html'],
         ['Administración','Gestiona colegios, evidencias, avisos y moderación según tu rol.','./colegios.html#avisos-admin'],

@@ -49,6 +49,7 @@
         barrio:['participacion-comunitaria','Participación comunitaria'],
         reporte:['participacion-comunitaria','Participación comunitaria'],
         'reporte-admin':['instituciones','Instituciones'],
+        connect:['instituciones','Instituciones'],
         colegios:['instituciones','Instituciones'],
         privacidad:['instituciones','Instituciones'],
         terminos:['instituciones','Instituciones'],

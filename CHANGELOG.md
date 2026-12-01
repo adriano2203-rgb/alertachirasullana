@@ -1,3 +1,10 @@
+## 4.26.0 · Chira Connect
+
+- Espacio institucional con panorama cartográfico, bandeja de incidencias, agenda preventiva, indicadores y gestión de accesos.
+- Control por organización, distrito, rol y recurso con verificación en dos pasos, activos y auditoría. Reutiliza Supabase Auth, el Portal de colegios y la operación de Chira Report.
+- Las referencias de resolución se conservan por folio. Los investigadores consultan únicamente cortes agregados publicados.
+- El despliegue deja el acceso institucional desactivado hasta completar el piloto descrito en [CHIRA_CONNECT.md](CHIRA_CONNECT.md).
+
 ## 4.25.0 · Chira Alerts
 
 - Campana global con bandeja reciente, historial filtrable y preferencias por distrito, categoría y horario de silencio en Perú.

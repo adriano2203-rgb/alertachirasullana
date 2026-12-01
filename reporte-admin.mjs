@@ -257,23 +257,12 @@ byId('staff-exit').addEventListener('click',async ()=>{
   byId('staff-email').focus();
 });
 
-function loadAuth(){
-  return new Promise((resolve,reject)=>{
-    const script=element('script',undefined,{src:'./vendor/supabase/supabase.js'});
-    script.addEventListener('load',resolve,{once:true});
-    script.addEventListener('error',reject,{once:true});
-    document.head.append(script);
-  });
-}
 async function start(){
   if(!configured)return;
   try{
     const modes=await api({action:'status'});
     if(!modes.intake)return;
-    if(!window.supabase)await loadAuth();
-    client=window.supabase.createClient(config.url,config.publishableKey,{
-      auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'chira-report-staff'},
-    });
+    client=await window.AlertaChiraInstitucion.open('reporte');
     client.auth.onAuthStateChange(event=>{
       if(event==='SIGNED_OUT')queueMicrotask(()=>{reset();status.textContent='Sesión cerrada.';});
     });

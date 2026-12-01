@@ -2,6 +2,7 @@
    Solo activar communityEnabled tras pasar el checklist de LANZAMIENTO.md.
    NUNCA escribir claves secretas ni service_role aquí. */
 window.ALERTA_CHIRA_SUPABASE = Object.freeze({
+  chiraConnectEnabled: false, // Habilitar tras la validación institucional de CHIRA_CONNECT.md.
   chiraAlertsEnabled: false, // Activar después de verificar CHIRA_ALERTS.md.
   communityEnabled: false,
   chiraReportPilotEnabled: false, // Piloto privado, después de verificar CHIRA_REPORT.md.

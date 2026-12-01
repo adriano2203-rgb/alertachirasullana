@@ -84,9 +84,7 @@ function clearSession() {
 }
 
 function createClient() {
-  const database = window.supabase.createClient(baseUrl, publicKey, {
-    auth: { persistSession:false, autoRefreshToken:true, detectSessionInUrl:false, storageKey:'chira-colegios-auth' },
-  });
+  const database = window.AlertaChiraInstitucion.use('colegios');
   ({data:{subscription:authSubscription}} = database.auth.onAuthStateChange(event => {
     if (event !== 'SIGNED_OUT') return;
     queueMicrotask(() => {

@@ -114,3 +114,9 @@
 
 /alerts-publico.json
   Cache-Control: no-cache
+
+/connect
+  Cache-Control: no-store
+
+/connect.html
+  Cache-Control: no-store
