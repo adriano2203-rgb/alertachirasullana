@@ -3,11 +3,6 @@ import {element} from './inteligencia-ui.mjs';
 const selector='.topbar-actions,.atlas-header-actions,body > header .header-inner,body > header .portal-inner,body > header .easy-bar,body > header.portal-bar';
 const header=document.querySelector(selector);
 if(header){
-  if(window.ALERTA_CHIRA_SUPABASE?.chiraAlertsEnabled&&!window.AlertaChiraCuenta){
-    const accountScript=document.createElement('script');
-    accountScript.src='./cuenta-sesion.js';
-    document.head.append(accountScript);
-  }
   const slot=element('div',undefined,{className:'alerts-slot'});
   const button=element('button',undefined,{type:'button',className:'alerts-icon alerts-trigger'});
   button.setAttribute('aria-label','Notificaciones');

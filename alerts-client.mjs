@@ -12,7 +12,31 @@ let live=[];
 let archived=[];
 let lastUpdate=0;
 let run;
-export const config=window.ALERTA_CHIRA_SUPABASE||{};
+export let config=window.ALERTA_CHIRA_SUPABASE||{};
+let loadingConfig;
+let loadingAccount;
+
+function script(path){
+  return new Promise((resolve,reject)=>{
+    const node=document.createElement('script');
+    node.src=path;
+    const timeout=setTimeout(()=>{node.remove();reject(new Error('Tiempo de espera agotado.'));},6000);
+    node.onload=()=>{clearTimeout(timeout);resolve();};
+    node.onerror=()=>{clearTimeout(timeout);node.remove();reject(new Error('Recurso no disponible.'));};
+    document.head.append(node);
+  });
+}
+async function cloudConfiguration(){
+  if(window.ALERTA_CHIRA_SUPABASE){
+    config=window.ALERTA_CHIRA_SUPABASE;
+  }else if(navigator.onLine){
+    // cloud-config.js intentionally stays out of the precache.
+    loadingConfig??=script('./cloud-config.js').then(()=>{
+      config=window.ALERTA_CHIRA_SUPABASE||{};
+    }).catch(()=>{}).finally(()=>{loadingConfig=null;});
+    await loadingConfig;
+  }
+}
 
 function local(key,value){
   try {return value===undefined?JSON.parse(localStorage.getItem(key)):localStorage.setItem(key,JSON.stringify(value));}
@@ -43,7 +67,12 @@ const messages={session:'Inicia sesión con tu cuenta personal.',conflict:'No se
   quota:'Alcanzaste el límite temporal. Inténtalo más tarde.',disabled:'El servicio todavía está desactivado.',
   invalid:'Revisa los datos del formulario.',unavailable:'El servicio no pudo responder. Inténtalo con conexión.'};
 async function session(){
-  if(!backend()||!window.AlertaChiraCuenta)return null;
+  if(!backend())return null;
+  if(!window.AlertaChiraCuenta){
+    loadingAccount??=script('./cuenta-sesion.js').catch(()=>{}).finally(()=>{loadingAccount=null;});
+    await loadingAccount;
+  }
+  if(!window.AlertaChiraCuenta)return null;
   const provider=window.AlertaChiraCuenta;
   const client=await provider.getClient();
   if(currentAccount!==client){
@@ -70,6 +99,7 @@ export async function request(action,payload={},user){
   return result;
 }
 export async function account(){
+  await cloudConfiguration();
   if(!backend())return {modes:available,user:null,data:null,error:''};
   try{
     capability=await request('status');
@@ -109,6 +139,7 @@ function retainPublicHistory(recent){
 export async function feed({refresh=false,privateData=null}={}){
   const official=await publicItems().then(items=>({items,error:false}),()=>({items:[],error:true}));
   if(navigator.onLine&&(refresh||Date.now()-lastUpdate>=60000)){
+    await cloudConfiguration();
     run??=Promise.allSettled([
       healthEvents(config),
       fetch('./sentinel-snapshot',{credentials:'omit',signal:AbortSignal.timeout(5000)}).then(async response=>{
