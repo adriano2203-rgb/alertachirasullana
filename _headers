@@ -120,3 +120,17 @@
 
 /connect.html
   Cache-Control: no-store
+
+/academy
+  Cache-Control: no-cache
+
+/academy.html
+  Cache-Control: no-cache
+
+/academy-docente
+  Cache-Control: no-store
+  X-Robots-Tag: noindex
+
+/academy-docente.html
+  Cache-Control: no-store
+  X-Robots-Tag: noindex

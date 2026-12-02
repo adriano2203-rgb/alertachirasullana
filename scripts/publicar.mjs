@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { validateEditorial } from '../inteligencia-modelo.mjs';
 import { validateTerritory } from '../chira-360-modelo.mjs';
 import { staticEvents } from '../alerts-fuentes.mjs';
+import { checkCurriculum } from '../academy-modelo.mjs';
 import { validateRules } from '../sentinel-modelo.mjs';
 import { validateSnapshot } from '../atlas-modelo.mjs';
 
@@ -16,6 +17,7 @@ const files = [
   "alerts-client.mjs", "alerts-nav.mjs", "alerts-panel.mjs", "alerts-ui.mjs", "alerts.mjs", "apple-touch-icon.png", "avisos-admin.js", "avisos-salud.css",
   "avisos-salud.js", "barrio-datos.js", "barrio.css", "barrio.html", "barrio.js",
   "cloud-config.js", "cloud.js", "datos-locales.js", "ecosistemas.js", "tema.js", "tema.css", "respaldo-privado.js", "offline.js", "colegios.css", "colegios.html", "colegios.js",
+  "academy.html", "academy-docente.html", "academy.css", "academy.mjs", "academy-cursos.mjs", "academy-modelo.mjs", "academy-ui.mjs", "academy-docente.mjs", "assets/academy/",
   "connect.html", "connect.css", "connect.mjs", "connect-modelo.mjs", "connect-ui.mjs", "institucion-auth.js",
   "cuenta-sesion.js", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "index.html",
   "inteligencia.html", "inteligencia.css", "inteligencia.mjs", "inteligencia-modelo.mjs",
@@ -88,6 +90,7 @@ function verifySources(path, globalName, collections) {
   return records;
 }
 
+checkCurriculum();
 validateRules(JSON.parse(catalog.get('sentinel-reglas.json')));
 validateEditorial(JSON.parse(catalog.get('inteligencia-publica.json')));
 validateTerritory(JSON.parse(catalog.get('assets/territorio/sullana.json')));
@@ -106,7 +109,7 @@ const commit = process.env.CF_PAGES_COMMIT_SHA || process.env.GITHUB_SHA || '';
 const revision = /^[0-9a-f]{40}$/i.test(commit) ? commit : null;
 const audio = [...catalog.keys()].filter(path=>path.endsWith('.mp3'));
 const core = [...catalog.keys()].filter(path=>staticTypes.test(path) && !path.endsWith('.txt') && !audio.includes(path) &&
-  !['_routes.json','connect.html','sentinel-admin.html','sentinel-admin.mjs','cloud-config.js','reporte-admin.html','sw.js','registro-reto-worker.js','vendor/supabase/supabase.js'].includes(path) &&
+  !['_routes.json','academy-docente.html','academy-docente.mjs','connect.html','sentinel-admin.html','sentinel-admin.mjs','cloud-config.js','reporte-admin.html','sw.js','registro-reto-worker.js','vendor/supabase/supabase.js'].includes(path) &&
   !path.startsWith('vendor/altcha/') && !path.startsWith('avisos/'));
 const hash = createHash('sha256');
 for (const [path,bytes] of [...catalog].sort(([a],[b])=>a.localeCompare(b))) hash.update(path+'\0').update(bytes);

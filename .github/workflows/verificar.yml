@@ -32,6 +32,7 @@ jobs:
           node tests/test_sentinel.mjs
           node tests/test_alerts.mjs
           node tests/test_connect.mjs
+          node tests/test_academy.mjs
           node tests/test_chira_report_edge.mjs
       - name: Regresiones de navegador
         run: |
@@ -74,3 +75,9 @@ jobs:
           docker exec -i "$REPORT_DATABASE_CONTAINER" psql -v ON_ERROR_STOP=1 -U postgres < tests/fixtures/connect-auth.sql
           docker exec -i "$REPORT_DATABASE_CONTAINER" psql -v ON_ERROR_STOP=1 -U postgres < supabase/migrations/*_chira_connect.sql
           docker exec -i "$REPORT_DATABASE_CONTAINER" psql -v ON_ERROR_STOP=1 -U postgres < tests/test_connect.sql
+          docker exec -i "$REPORT_DATABASE_CONTAINER" psql -v ON_ERROR_STOP=1 -U postgres < tests/fixtures/academy-storage.sql
+          docker exec -i "$REPORT_DATABASE_CONTAINER" psql -v ON_ERROR_STOP=1 -U postgres < supabase/04-portal-colegios.sql
+          docker exec -i "$REPORT_DATABASE_CONTAINER" psql -v ON_ERROR_STOP=1 -U postgres < supabase/09-colegios-mfa.sql
+          docker exec -i "$REPORT_DATABASE_CONTAINER" psql -v ON_ERROR_STOP=1 -U postgres < supabase/11-evidencias-verificadas.sql
+          docker exec -i "$REPORT_DATABASE_CONTAINER" psql -v ON_ERROR_STOP=1 -U postgres < supabase/migrations/*_chira_academy.sql
+          docker exec -i "$REPORT_DATABASE_CONTAINER" psql -v ON_ERROR_STOP=1 -U postgres < tests/test_academy.sql
