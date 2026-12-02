@@ -269,8 +269,14 @@ function mountHome(){
       featured.hidden=false;
     }
     const art=document.querySelector('[data-standard-art][data-src]');
-    if(window.AlertaChiraMode?.value!=='standard')return;
-    if(art)art.src=art.dataset.src;
+    if(window.AlertaChiraMode?.value!=='standard'||window.AlertaChiraMode.local){
+      art?.remove();
+      return;
+    }
+    if(art){
+      art.addEventListener('error',()=>art.remove(),{once:true});
+      art.src=art.dataset.src;
+    }
     import('./cartografia.mjs').then(async ({territoryData,mapPaths})=>{
       data=await territoryData();
       for(const [code,shape] of mapPaths(data.districts)){

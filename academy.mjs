@@ -174,8 +174,14 @@ function home(){
     link(resumed.complete?'Revisar curso':resumed.count?'Continuar curso':active.id==='dengue'?'Empezar por dengue':'Empezar curso',
       nextStep(work,active.id),true));
   hero.append(message);
-  if(!window.AlertaChiraMode||window.AlertaChiraMode.value==='standard'){
-    const photo=element('img',undefined,{src:'./assets/academy/patio-piura.webp',alt:'Ilustración de un patio con un depósito de agua tapado.',width:900,height:600});
+  if(navigator.onLine&&(!window.AlertaChiraMode||window.AlertaChiraMode.value==='standard')){
+    const photo=element('img',undefined,{alt:'Ilustración de un patio con un depósito de agua tapado.',width:900,height:600,loading:'lazy',decoding:'async'});
+    hero.classList.add('ac-hero-with-art');
+    photo.addEventListener('error',()=>{
+      photo.remove();
+      hero.classList.remove('ac-hero-with-art');
+    },{once:true});
+    photo.src='./assets/academy/patio-piura.webp';
     hero.append(photo);
   }
   const overview=element('div',undefined,{className:'ac-overview'});

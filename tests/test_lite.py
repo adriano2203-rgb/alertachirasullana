@@ -77,6 +77,17 @@ with sync_playwright() as pw:
     expect(academy_two.get_by_role('link',name='Abrir')).to_be_visible()
     expect(page.locator('#lite-usage')).not_to_have_text('0 KB guardados en paquetes.')
     screenshot(page,'03-centro-descargas.png')
+    current_mode=page.get_by_role('radio',name='Estándar',exact=False)
+    current_mode.check()
+    page.get_by_role('button',name='Aplicar modo').click()
+    expect(page.locator('#lite-connection')).to_have_text('Con conexión · Estándar')
+    go_offline(ctx,page)
+    page.goto(BASE+'/academy.html')
+    expect(page.get_by_role('heading',name='Aprende a prevenir')).to_be_visible()
+    expect(page.locator('.ac-hero img')).to_have_count(0)
+    go_online(ctx,page)
+    page.goto(BASE+'/offline-centro.html')
+    saved(academy)
 
     worker=ctx.service_workers[0]
     worker.evaluate("""() => {
