@@ -118,7 +118,7 @@ with sync_playwright() as playwright:
     expect(page.get_by_role('heading',name='Registrar una incidencia')).to_be_visible()
     expect(page.get_by_role('caption')).to_contain_text('2026-09')
     page.locator('#report-district').select_option('200601')
-    page.get_by_label('Tipo de problema',exact=True).select_option('residuos')
+    page.locator('#report-submit').get_by_label('Tipo de problema').select_option('residuos')
     page.get_by_label('Descripción',exact=True).fill('Se observan residuos acumulados al costado de un canal.')
     page.get_by_role('button',name='Usar mi ubicación').click()
     expect(page.locator('#report-location-status')).to_contain_text('aproximada')

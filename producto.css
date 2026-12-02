@@ -476,6 +476,8 @@ body.product-page { min-height:100dvh; }
   .chira-bento :is(.local-weather,.home-notices,.chira-surveillance) { grid-column:span 4; }
   .chira-bento .chira-prevention { grid-column:span 5; }
   .chira-bento .chira-education { grid-column:span 7; }
+  html:is([data-chira-mode="lite"],[data-chira-mode="offline"]) .chira-bento
+    :is(.care-overview,.territorial-overview,.chira-prevention,.chira-education) { grid-column:span 6; }
 }
 @media (min-width:1091px) { .chira-search-control .product-search { padding-inline-end:54px; } }
 @media (max-width:1090px) { .chira-utilities kbd { display:none; } }

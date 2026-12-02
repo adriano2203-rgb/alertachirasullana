@@ -67,10 +67,6 @@ function mutate(id,operation){
   });
 }
 
-export function clearReportDrafts(){
-  return change('readwrite',store=>{store.clear();});
-}
-
 export function mountDrafts(canSubmit,onReceipt){
   const form=byId('report-draft-form');
   const district=byId('draft-district');

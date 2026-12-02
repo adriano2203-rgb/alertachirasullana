@@ -316,8 +316,9 @@ function mountOfflineStatus(){
   callout.append(state,' · ',element('a','Datos y descargas',{href:'./offline-centro.html'}));
   target.after(callout);
   function update(){
-    callout.hidden=navigator.onLine&&!window.AlertaChiraMode?.local;
-    state.textContent=navigator.onLine?'Modo sin conexión':'Sin conexión';
+    const mode=window.AlertaChiraMode?.value;
+    callout.hidden=navigator.onLine&&mode!=='offline'&&mode!=='lite';
+    state.textContent=!navigator.onLine?'Sin conexión':mode==='offline'?'Modo sin conexión':'Modo Lite';
   }
   for(const event of ['online','offline','chira-mode-change'])addEventListener(event,update);
   update();

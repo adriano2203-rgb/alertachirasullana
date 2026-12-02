@@ -68,6 +68,7 @@ function render(){
       item.savedAt?'Disponible sin conexión':'Sin guardar';
     info.append(el('h3',item.title),el('p',bytes(item.bytes)+' aprox. · Edición '+day(item.edition)),
       el('p',label+(item.savedAt?' · guardado '+day(item.savedAt):'')));
+    if(item.update)info.append(el('p','Edición guardada '+day(item.savedEdition)));
     const actions=el('div',undefined,{className:'lite-pack-actions'});
     if(item.savedAt)actions.append(el('a','Abrir',{href:'./'+item.href}));
     if(operation?.id===item.id&&operation.type==='lite-load'){

@@ -13,14 +13,14 @@
     root.dataset.chiraMode=modes.includes(value)?value:'standard';
     dispatchEvent(new Event('chira-mode-change'));
   }
-  applyMode(modes.includes(override)?override:preferredMode());
+  applyMode(preferredMode()==='offline'?'offline':override==='lite'?'lite':preferredMode());
   window.AlertaChiraMode=Object.freeze({
     get value(){return root.dataset.chiraMode;},
     get local(){return this.value==='offline'||!navigator.onLine;},
     set(value){
       if(!modes.includes(value))return false;
       try{localStorage.setItem(modeKey,value);}catch{return false;}
-      if(modes.includes(override)){
+      if(override==='lite'){
         const url=new URL(location.href);url.searchParams.delete('modo');history.replaceState(null,'',url);
       }
       applyMode(value);

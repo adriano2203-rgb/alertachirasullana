@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {runInNewContext} from 'node:vm';
+import {createContext,runInContext} from 'node:vm';
 import {active,mergeEvents,normalizeEvent,preferences,reminder,visible} from '../alerts-modelo.mjs';
 import {staticEvents} from '../alerts-fuentes.mjs';
 import {classifyProvider,createHandler,endpointURL,subscription} from '../supabase/functions/chira-alerts/handler.mjs';
@@ -99,7 +99,13 @@ const mock={URL,Response,Date,
   caches:{async open(){return {async match(key){return stored.get(key);},async put(key,value){stored.set(key,value);},async keys(){return [...stored.keys()];}};}},
 };
 const worker=(await readFile(new URL('../sw.js',import.meta.url),'utf8')).replace('/* BUILD_OFFLINE */ null', '{"core":[],"audio":[]}');
-runInNewContext(worker,mock);
+const publicDownloads=await readFile(new URL('../lite-packs.js',import.meta.url),'utf8');
+const context=createContext(mock);
+mock.importScripts=path=>{
+  assert.equal(path,'./lite-packs.js');
+  runInContext(publicDownloads,context);
+};
+runInContext(worker,context);
 function push(payload){
   return new Promise((resolve,reject)=>listeners.get('push')({data:{json:()=>payload},waitUntil:p=>p.then(resolve,reject)}));
 }

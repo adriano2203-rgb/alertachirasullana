@@ -110,7 +110,7 @@ async function publicData(path,request,local){
   if(!local){
     try{
       const response=await fetch(key,{credentials:'omit',signal:AbortSignal.timeout(4500)});
-      if(response.ok&&response.headers.get('Content-Type')?.includes('application/json')){
+      if(cacheable(response,path)&&response.headers.get('Content-Type')?.includes('application/json')){
         const body=await response.clone().arrayBuffer();
         if(body.byteLength<=262144){
           const headers=new Headers({'Content-Type':'application/json','X-Chira-Fetched-At':new Date().toISOString()});
