@@ -50,6 +50,7 @@ export const displayDate=timestamp=>Number.isFinite(Date.parse(timestamp))?date.
 export const messageFor=error=>messages[error?.code]||messages.unavailable;
 
 export async function api(payload,token){
+  if(window.AlertaChiraMode?.local)throw Object.assign(new Error('Conexión requerida'),{code:'unavailable'});
   const headers={apikey:config.publishableKey,'Content-Type':'application/json'};
   if(token)headers.Authorization='Bearer '+token;
   const response=await fetch(config.url+'/functions/v1/chira-report',{

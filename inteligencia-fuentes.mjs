@@ -115,8 +115,12 @@ export function createDistrictWeather({currentDistrict,storage,render}) {
     const id=currentDistrict();
     const saved=cache.get(id);
     const ready='Pronóstico disponible para '+districts.find(([district])=>district===id)?.[1]+'.';
-    if(!navigator.onLine){
+    if(!navigator.onLine||window.AlertaChiraMode?.local){
       show(saved?'Sin conexión. Mostrando la última consulta guardada.':'Sin conexión y sin una consulta reciente para este distrito.',saved);
+      return;
+    }
+    if(!force&&window.AlertaChiraMode?.value==='lite'){
+      show(saved?'Copia de la última consulta.':'Pulsa Actualizar clima para consultar el pronóstico.',saved);
       return;
     }
     if(!force&&saved?.fresh){show(ready,saved);return;}
@@ -142,7 +146,8 @@ export function createDistrictWeather({currentDistrict,storage,render}) {
         Date.now()-lastAttempt>=weatherTTL && !cache.get(currentDistrict())?.fresh)void update();
   }
   window.addEventListener('chira-privacy-change',()=>void update());
-  window.addEventListener('online',()=>void update({force:true}));
+  window.addEventListener('online',()=>void update({force:window.AlertaChiraMode?.value!=='lite'}));
+  window.addEventListener('chira-mode-change',()=>void update());
   window.addEventListener('offline',()=>void update());
   document.addEventListener('visibilitychange',refreshVisible);
   setInterval(refreshVisible,60000);

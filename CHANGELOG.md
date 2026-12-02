@@ -1,3 +1,11 @@
+## 4.29.0 · Chira Lite
+
+- Añade preferencias persistentes de Estándar, Lite y Sin conexión. Lite aligera la portada, prioriza las listas de Atlas y carga el mapa a petición.
+- Incorpora un centro de descargas con gestión de espacio, cancelación, actualización y selección de distrito. El service worker instala 44 archivos iniciales y conserva los paquetes entre revisiones.
+- Permite preparar cursos de Academy y guías sanitarias, abrir perfiles territoriales guardados y consultar antecedentes de Sentinel y cortes públicos fechados.
+- Añade borradores ambientales en el dispositivo, reintentos manuales con Turnstile y acuse confirmado por el servidor. Las operaciones privadas siguen sujetas a conexión y permisos.
+- Registra los modos, pruebas, métricas y límites en [CHIRA_LITE.md](CHIRA_LITE.md).
+
 ## 4.28.0 · Rediseño de navegación y espacios
 
 - Sustituye la barra lateral pública por una navegación horizontal y una barra táctil inferior con el menú Más. Mantiene los enlaces existentes y el contexto de distrito.

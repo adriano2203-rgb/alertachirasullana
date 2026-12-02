@@ -23,3 +23,12 @@ def go_online(context, page):
       delete navigator.onLine;
       window.dispatchEvent(new Event('online'));
     }""")
+
+
+def download_pack(page, package):
+    """Exercise the same worker channel as the download center."""
+    result = page.evaluate("""async id => {
+      const {packageAction}=await import('/lite-client.mjs');
+      return packageAction('lite-load',{id});
+    }""", package)
+    assert any(row['id']==package and row['savedAt'] for row in result['packages']), package

@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 from playwright.sync_api import expect, sync_playwright
-from browser import CHROMIUM, go_offline, go_online
+from browser import download_pack, CHROMIUM, go_offline, go_online
 
 BASE = (sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8771').rstrip('/')
 CSP = re.search(r'Content-Security-Policy: ([^\n]+)',(Path(__file__).resolve().parents[1]/'_headers').read_text())[1]
@@ -133,6 +133,7 @@ with sync_playwright() as p:
     page.wait_for_function('() => !!navigator.serviceWorker.controller')
     page.unroute(BASE+'/',enforce_csp)
     page.unroute(BASE+'/salud.html*',enforce_csp)
+    download_pack(page,'directorios')
     go_offline(context,page)
     response=page.reload()
     assert response.from_service_worker

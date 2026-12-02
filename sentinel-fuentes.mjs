@@ -15,7 +15,11 @@ export async function getRules(){
 export async function scheduled(signal){
   const result=await fetch('./sentinel-snapshot',{credentials:'omit',signal:AbortSignal.any([signal,AbortSignal.timeout(6500)])});
   if(!result.ok)throw new Error('Corte programado no disponible.');
-  return snapshotData(await result.json());
+  const cached=result.headers.get('X-Chira-Offline')==='1';
+  const cachedAt=result.headers.get('X-Chira-Fetched-At');
+  const stamp=Date.parse(cachedAt);
+  if(cached&&(!Number.isFinite(stamp)||Date.now()-stamp>30*86400000))throw Error('Copia demasiado antigua.');
+  return {...snapshotData(await result.json(),cached?stamp:Date.now()),cached,cachedAt};
 }
 
 export async function moderated(){

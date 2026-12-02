@@ -1,3 +1,4 @@
+import {mountDrafts} from './report-drafts.mjs';
 import {districts,categories,statuses,configured,api,captcha,byId,element,options,messageFor,displayDate} from './reporte-api.mjs';
 
 const form=byId('report-submit');
@@ -99,9 +100,20 @@ picker.addEventListener('change',async ()=>{
 const randomId=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),byte=>byte.toString(16).padStart(2,'0')).join('');
 const formatCode=code=>code.match(/.{1,8}/g).join('-');
 
+function showReceipt(code){
+  receipt=formatCode(code);
+  byId('report-code').textContent=receipt;
+  byId('report-track-code').value=receipt;
+  byId('report-receipt').hidden=false;
+  byId('receipt-title').focus();
+}
+const canConnect=()=>navigator.onLine&&!window.AlertaChiraMode?.local;
+let intake=false,generation=0;
+const updateDrafts=mountDrafts(()=>intake&&canConnect(),showReceipt);
+
 form.addEventListener('submit',async event=>{
   event.preventDefault();
-  if(submit.disabled)return;
+  if(submit.disabled||!canConnect())return;
   const status=byId('report-submit-status');
   const payload={district:Number(district.value),category:kind.value,description:byId('report-description').value.trim(),
     grid,photo:camera};
@@ -116,11 +128,7 @@ form.addEventListener('submit',async event=>{
     status.textContent='Enviando la incidencia…';
     const result=await api({action:'submit',nonce,...payload,captcha:token});
     if(!/^[a-f0-9]{32}$/.test(result?.code))throw Error('response');
-    receipt=formatCode(result.code);
-    byId('report-code').textContent=receipt;
-    byId('report-track-code').value=receipt;
-    byId('report-receipt').hidden=false;
-    byId('receipt-title').focus();
+    showReceipt(result.code);
     status.textContent='';
     lastPayload='';
     nonce='';
@@ -158,7 +166,7 @@ function drawTimeline(data){
 byId('report-track').addEventListener('submit',async event=>{
   event.preventDefault();
   const button=byId('report-track-button');
-  if(button.disabled)return;
+  if(button.disabled||!canConnect())return;
   const status=byId('report-track-status');
   const code=byId('report-track-code').value.trim().replaceAll('-','');
   byId('report-timeline').replaceChildren();
@@ -202,11 +210,23 @@ function showStats(months){
 }
 
 async function start(){
-  if(!configured)return;
+  const epoch=++generation;
+  intake=false;
+  if(!configured||!canConnect()){
+    byId('report-active').hidden=true;
+    byId('report-local').hidden=false;
+    byId('report-availability').hidden=false;
+    if(!canConnect())byId('report-availability').textContent='Sin conexión para el servicio. Los borradores siguen disponibles.';
+    if(configured)void updateDrafts();
+    return;
+  }
   const availability=byId('report-availability');
   try {
     const modes=await api({action:'status'});
+    if(epoch!==generation||!canConnect())return;
     if(!modes.intake)return;
+    intake=true;
+    void updateDrafts();
     availability.hidden=true;
     byId('report-local').hidden=true;
     byId('report-active').hidden=false;
@@ -233,5 +253,6 @@ window.addEventListener('pagehide',()=>{
   photoRevision++;photoBusy=false;
   clearImage();
 });
+for(const event of ['online','offline','chira-mode-change'])window.addEventListener(event,()=>void start());
 window.addEventListener('pageshow',event=>{if(event.persisted)void start();});
 void start();

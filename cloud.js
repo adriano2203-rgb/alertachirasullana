@@ -29,7 +29,7 @@
   }
   async function getClient(){
     if(!configured && !zonesConfigured)throw new Error('Comunidad desactivada: falta configuración y revisión de lanzamiento');
-    if(!navigator.onLine)throw new Error('Sin conexión a Internet');
+    if(!navigator.onLine||window.AlertaChiraMode?.local)throw new Error('Sin conexión a Internet');
     if(client)return client;
     if(!sdkPromise)sdkPromise=inject(SDK,'SDK Supabase',()=>!!window.supabase?.createClient).catch(e=>{sdkPromise=null;throw e;});
     await sdkPromise;
@@ -153,7 +153,7 @@
     return unwrapZone(await db.rpc('zonas_borrar_mis_propuestas'));
   }
   window.AlertaChiraCloud=Object.freeze({
-    configured,zonesConfigured,zoneSubmissionsEnabled,ready:()=>configured&&navigator.onLine,reason:()=>errorReason,
+    configured,zonesConfigured,zoneSubmissionsEnabled,ready:()=>configured&&navigator.onLine&&!window.AlertaChiraMode?.local,reason:()=>errorReason,
     beginIdentity,currentIdentity,submit,deleteMine,deleteAllMine,signOut,myStatuses,publicReports,
     publicZones,sendZone,myZones,deleteMyZones
   });

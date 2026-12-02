@@ -45,3 +45,12 @@ html.reading-page[data-reading-contrast] { color-scheme:light; }
   :root:is([data-theme],[data-reading-contrast]) { color-scheme:light; }
   .page-utility,[data-theme-control] { display:none; }
 }
+
+
+html:is([data-chira-mode="lite"],[data-chira-mode="offline"]) { scroll-behavior:auto; }
+html:is([data-chira-mode="lite"],[data-chira-mode="offline"]) * { font-family:system-ui,sans-serif!important; }
+html:is([data-chira-mode="lite"],[data-chira-mode="offline"]) :is(*,*::before,*::after) {
+  animation:none!important; transition:none!important; scroll-behavior:auto!important;
+}
+html:is([data-chira-mode="lite"],[data-chira-mode="offline"]) :is(.chira-education,.academy .ac-hero,.chira-bento .territorial-overview) { grid-template-columns:minmax(0,1fr); }
+html:is([data-chira-mode="lite"],[data-chira-mode="offline"]) [data-standard-art] { display:none!important; }

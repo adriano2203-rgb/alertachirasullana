@@ -3,7 +3,7 @@ import csv
 import sys
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
-from browser import CHROMIUM
+from browser import download_pack, CHROMIUM
 
 BASE = sys.argv[1].rstrip('/') if len(sys.argv) > 1 else 'http://127.0.0.1:8842'
 AXE = Path(__file__).resolve().parents[1] / 'node_modules/axe-core/axe.min.js'
@@ -120,6 +120,7 @@ with sync_playwright() as playwright:
     cached=offline.new_page()
     cached.goto(BASE+'/inteligencia.html?distrito=200604')
     cached.wait_for_function("Boolean(navigator.serviceWorker.controller)",timeout=20000)
+    download_pack(cached,'intelligence')
     offline.set_offline(True)
     cached.reload()
     expect(cached.locator('#intel-district')).to_have_value('200604')

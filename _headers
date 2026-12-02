@@ -116,10 +116,10 @@
   Cache-Control: no-cache
 
 /connect
-  Cache-Control: no-store
+  Cache-Control: no-cache
 
 /connect.html
-  Cache-Control: no-store
+  Cache-Control: no-cache
 
 /academy
   Cache-Control: no-cache
@@ -134,3 +134,9 @@
 /academy-docente.html
   Cache-Control: no-store
   X-Robots-Tag: noindex
+
+/offline-centro
+  Cache-Control: no-cache
+
+/offline-centro.html
+  Cache-Control: no-cache

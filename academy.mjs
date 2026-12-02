@@ -41,7 +41,7 @@ function refreshSyncMessage(){
 }
 async function synchronize(){
   if(!syncUser||syncing||!pending)return;
-  if(!navigator.onLine){syncMessage='El avance permanece en el dispositivo. Se sincronizará al volver la conexión.';refreshSyncMessage();return;}
+  if(!navigator.onLine||window.AlertaChiraMode?.local){syncMessage='El avance permanece en el dispositivo. Se sincronizará al volver la conexión.';refreshSyncMessage();return;}
   const owner=syncUser;
   syncing=true;
   let completed=false;
@@ -68,6 +68,9 @@ async function synchronize(){
   }
 }
 async function requestSync(control){
+  if(!navigator.onLine||window.AlertaChiraMode?.local){
+    syncMessage='Conéctate y sal del modo sin conexión para activar la sincronización.';refreshSyncMessage();return;
+  }
   const provider=window.AlertaChiraCuenta;
   if(!provider){
     syncMessage='Abre tu cuenta en Mi plan y vuelve a esta página.';
@@ -170,9 +173,17 @@ function home(){
   message.append(element('h1','Aprende a prevenir'),element('p','Lecciones breves para cuidar tu casa, tu colegio y tu comunidad en Sullana.'),
     link(resumed.complete?'Revisar curso':resumed.count?'Continuar curso':active.id==='dengue'?'Empezar por dengue':'Empezar curso',
       nextStep(work,active.id),true));
-  const photo=element('img',undefined,{src:'./assets/academy/patio-piura.webp',alt:'Ilustración de un patio con un depósito de agua tapado.',width:900,height:600});
-  photo.fetchPriority='high';
-  hero.append(message,photo);
+  hero.append(message);
+  if(navigator.onLine&&(!window.AlertaChiraMode||window.AlertaChiraMode.value==='standard')){
+    const photo=element('img',undefined,{alt:'Ilustración de un patio con un depósito de agua tapado.',width:900,height:600,loading:'lazy',decoding:'async'});
+    hero.classList.add('ac-hero-with-art');
+    photo.addEventListener('error',()=>{
+      photo.remove();
+      hero.classList.remove('ac-hero-with-art');
+    },{once:true});
+    photo.src='./assets/academy/patio-piura.webp';
+    hero.append(photo);
+  }
   const overview=element('div',undefined,{className:'ac-overview'});
   const featured=element('section',undefined,{className:'ac-featured'});
   featured.append(listHeading('Cursos',link('Ver los 7 cursos','#cursos')),courseGrid(courses.slice(0,3)));
@@ -348,20 +359,12 @@ async function offlineReady(buttonNode,message){
   if(!('serviceWorker' in navigator)){message.textContent='Este navegador permite descargar guías de lectura desde cada curso.';return;}
   buttonNode.disabled=true;
   message.textContent='Comprobando recursos sin conexión…';
-  let channel,timer;
   try{
-    const registration=await navigator.serviceWorker.getRegistration();
-    if(!registration?.active)throw new Error();
-    channel=new MessageChannel();
-    const result=await new Promise((resolve,reject)=>{
-      timer=setTimeout(()=>reject(new Error()),6500);
-      channel.port1.onmessage=event=>resolve(event.data);
-      registration.active.postMessage({type:'academy-ready'},[channel.port2]);
-    });
-    message.textContent=result?.ready?'Lecciones y actividades listas. Puedes volver a abrir Chira Academy sin conexión.':
-      'La primera descarga aún no terminó. Mantén esta página abierta e inténtalo de nuevo.';
+    const {packageAction}=await import('./lite-client.mjs');
+    await packageAction('lite-load',{id:'academy'});
+    message.textContent='Lecciones y actividades listas. Puedes volver a abrir Chira Academy sin conexión.';
   }catch{message.textContent='No se pudieron comprobar los recursos. Las guías de lectura se pueden descargar desde cada curso.';}
-  finally{clearTimeout(timer);channel?.port1.close();buttonNode.disabled=false;}
+  finally{buttonNode.disabled=false;}
 }
 function progressPage(){
   const list=element('ul',undefined,{id:'academy-progress-list',className:'ac-progress-list'});

@@ -61,6 +61,7 @@ with sync_playwright() as p:
     expect(page.locator('main h1')).to_be_visible()
     offline.set_offline(False)
     page.reload()
+    page.get_by_role('button',name='Guardar audios para usar sin conexión').click()
     expect(page.get_by_text('Audios disponibles sin conexión.')).to_be_visible()
     offline.set_offline(True)
     response=page.evaluate("""async()=>{const res=await fetch('./assets/salud-facil/alarmas.mp3',{headers:{Range:'bytes=0-127'}});

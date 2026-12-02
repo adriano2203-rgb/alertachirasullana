@@ -160,7 +160,7 @@
   .ac-courses-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @media(min-width:690px) {
-  .ac-hero { grid-template-columns:minmax(0,1.08fr) minmax(0,1fr); }
+  .ac-hero-with-art { grid-template-columns:minmax(0,1.08fr) minmax(0,1fr); }
   .ac-hero img { height:100%; max-height:285px; }
   .ac-home-grid { grid-template-columns:minmax(0,1fr) minmax(185px,.32fr); }
   .ac-advance { margin-top:52px; }

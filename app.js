@@ -154,7 +154,7 @@ let navigationHasMounted=false;
 let pointerRoute = null;
 let routeAnimation = null;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const motionReduced = () => reducedMotion.matches || document.documentElement.hasAttribute('data-reading-motion');
+const motionReduced = () => reducedMotion.matches || document.documentElement.hasAttribute('data-reading-motion') || ['lite','offline'].includes(window.AlertaChiraMode?.value);
 
 function animateRoute(incoming, previous) {
   const name = incoming.dataset.view;
@@ -296,7 +296,7 @@ function setDistrict(name){
   getWeather();
   window.dispatchEvent(new Event('chira-district-change'));
 }
-function handleConnection(){const online=navigator.onLine;$('#connection-label').textContent=online?'Con conexión':'Sin conexión';$('.status-dot').classList.toggle('offline',!online);}
+function handleConnection(){const online=navigator.onLine&&!window.AlertaChiraMode?.local;$('#connection-label').textContent=online?'Con conexión':'Sin conexión';$('.status-dot').classList.toggle('offline',!online);}
 
 function renderChecks(items,id,kind){$(id).innerHTML=items.map(item=>`<label class="choice"><input type="checkbox" data-kind="${kind}" value="${esc(item.id)}"><span>${esc(item.name)}</span></label>`).join('');}
 function evalChoices(){const selected=new Set($$('input[data-kind]:checked').map(el=>el.value));return selected;}
@@ -554,7 +554,14 @@ function setMapPoint(point, showPopup = false){
 }
 
 let leafletRequest;
-async function initMap(){
+async function initMap(force=false){
+  const launch=$('#lite-load-territory');
+  if(!force&&['lite','offline'].includes(window.AlertaChiraMode?.value)&&!map&&!leafletRequest){
+    if(launch)launch.hidden=window.AlertaChiraMode.local;
+    $('#map-status').textContent='Consulta los distritos en el listado de Chira Atlas o carga el mapa cuando lo necesites.';
+    return;
+  }
+  if(launch)launch.hidden=true;
   const el = $('#territory-map');
   if(!el.clientWidth)return;
   if(map){
@@ -568,10 +575,13 @@ async function initMap(){
     el.setAttribute('aria-busy','true');
     try {
       leafletRequest ??= new Promise((resolve,reject)=>{
+        const style=document.createElement('link');
+        style.rel='stylesheet';style.href='./vendor/leaflet/leaflet.css';
+        document.head.append(style);
         const script=document.createElement('script');
         script.src='./vendor/leaflet/leaflet.js';
         script.onload=resolve;
-        script.onerror=()=>{script.remove();reject(new Error('Leaflet no disponible'));};
+        script.onerror=()=>{script.remove();style.remove();reject(new Error('Leaflet no disponible'));};
         document.head.append(script);
       });
       await leafletRequest;
@@ -936,6 +946,7 @@ function showWeather(){
     :`<p class="empty-text">${allowed?'No hay pronóstico vigente. Actualiza con conexión.':'Puedes permitir el clima para consultar el pronóstico.'}</p>`;
 }
 async function getWeather(force=false){
+  if(window.AlertaChiraMode?.local||(!force&&window.AlertaChiraMode?.value==='lite')){showWeather();return;}
   if(!window.AlertaChiraPrivacy?.allows('weather')){showWeather();return;}
   const name = district;
   if(weatherInFlight?.name===name)return;
@@ -1265,7 +1276,7 @@ async function deleteAll(){
  toast(remoteConfigured?'Datos locales borrados, sesión cerrada y eliminación remota verificada.':'Datos locales borrados; las copias remotas no son verificables en modo local.');
 }
 
-function bind(){bindHealth();window.addEventListener('hashchange',linkNavigation);bindMobileMenu();
+function bind(){bindHealth();$('#lite-load-territory')?.addEventListener('click',()=>void initMap(true));window.addEventListener('hashchange',linkNavigation);bindMobileMenu();
  document.addEventListener('click',event=>{
    const link=event.target.closest?.('a[href^="#"]');
    const name=link?.hash.slice(1).split('?')[0];
@@ -1279,10 +1290,11 @@ function bind(){bindHealth();window.addEventListener('hashchange',linkNavigation
  };
  reducedMotion.addEventListener('change',stopMotion);
  window.addEventListener('chira-reading-change',stopMotion);
+ window.addEventListener('chira-mode-change',()=>{stopMotion();handleConnection();if(window.AlertaChiraMode.local)weatherInFlight?.controller.abort();});
  window.addEventListener('chira-language-change',updateCareLinks);
  window.addEventListener('chira-privacy-change',updateWeatherPrivacy);
  window.addEventListener('pageshow',updateCareLinks);
- window.addEventListener('online',()=>{handleConnection();getWeather(true);syncPendingReports();loadCommunityReports();});window.addEventListener('offline',()=>{handleConnection();showWeather();});$$('[data-goto]').forEach(control => control.addEventListener('click', event => {
+ window.addEventListener('online',()=>{handleConnection();getWeather(window.AlertaChiraMode?.value!=='lite');syncPendingReports();loadCommunityReports();});window.addEventListener('offline',()=>{handleConnection();showWeather();});$$('[data-goto]').forEach(control => control.addEventListener('click', event => {
    const route = control.dataset.goto;
    if (event.detail > 0 && location.hash !== `#${route}`) pointerRoute = route;
    location.hash = route;

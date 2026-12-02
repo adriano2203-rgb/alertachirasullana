@@ -165,6 +165,8 @@ with sync_playwright() as playwright:
     cached=offline.new_page()
     cached.goto(BASE+'/atlas.html?distrito=200604&capas=limites,agua')
     cached.wait_for_function('() => Boolean(navigator.serviceWorker.controller)',timeout=24000)
+    cached.reload(wait_until='networkidle')
+    expect(cached.locator('#atlas-rows')).to_contain_text('Lancones')
     go_offline(offline,cached)
     cached.reload()
     expect(cached.locator('#atlas-district')).to_have_value('200604')

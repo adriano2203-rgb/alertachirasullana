@@ -203,3 +203,12 @@
   #atlas-share { padding:0; }
   #atlas-share span { display:none; }
 }
+
+.atlas-viewer[data-lite] { height:auto; min-height:0; padding:10px 12px; display:grid; gap:7px; background:var(--product-surface); }
+.atlas-viewer[data-lite] :is(.atlas-top-tools,.atlas-legend-control,.atlas-global-status,.atlas-search-panel) { position:static; width:auto; max-width:none; }
+.atlas-viewer[data-lite] .atlas-search-panel { grid-row:3; }
+.atlas-viewer[data-lite] .atlas-map-context { position:static; width:auto; max-height:none; padding:8px 0; border:0; box-shadow:none; display:none; }
+.atlas-viewer[data-lite] .atlas-map-context:has(#atlas-context-close:not([hidden])) { display:block; }
+.atlas-viewer[data-lite] .atlas-legend-control { flex-wrap:wrap; }
+.atlas-viewer[data-lite] .atlas-map-attribution { display:none; }
+.atlas-viewer[data-lite] #atlas-load-map { justify-self:start; }

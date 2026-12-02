@@ -36,6 +36,7 @@ const errorMessage=error=>({
 })[error?.code]||'No fue posible completar la solicitud. Vuelve a intentarlo.';
 
 async function rpc(name,params={}){
+  if(!navigator.onLine||window.AlertaChiraMode?.local)throw Error('Conexión requerida.');
   const {data:result,error}=await client.rpc('chira_connect_'+name,params).abortSignal(AbortSignal.timeout(12000));
   if(error)throw error;
   if(result?.error)throw Object.assign(new Error('Respuesta institucional'),{code:result.error});
@@ -386,7 +387,7 @@ function clearSession(message=''){
   by('connect-code').value='';
   by('connect-logout').hidden=true;
   login.reset();
-  login.hidden=config.chiraConnectEnabled!==true;
+  login.hidden=config.chiraConnectEnabled!==true||!navigator.onLine||window.AlertaChiraMode?.local;
   authStatus.textContent=message;
   globalStatus.textContent='';
   redraw();
@@ -394,7 +395,7 @@ function clearSession(message=''){
 login.addEventListener('submit',async event=>{
   event.preventDefault();
   const submit=login.querySelector('button');
-  if(submit.disabled||config.chiraConnectEnabled!==true)return;
+  if(submit.disabled||config.chiraConnectEnabled!==true||!navigator.onLine||window.AlertaChiraMode?.local)return;
   submit.disabled=true;
   authStatus.textContent='Comprobando la cuenta…';
   const generation=epoch;
@@ -418,7 +419,7 @@ login.addEventListener('submit',async event=>{
 });
 by('connect-mfa').addEventListener('submit',async event=>{
   event.preventDefault();
-  if(!factor)return;
+  if(!factor||!navigator.onLine||window.AlertaChiraMode?.local)return;
   const button=event.currentTarget.querySelector('button');
   if(button.disabled)return;
   button.disabled=true;
@@ -444,6 +445,13 @@ window.addEventListener('pagehide',()=>{
   clearSession();
   void client.auth.signOut({scope:'local'}).catch(()=>{});
 });
+function connectionState(){
+  if(!navigator.onLine||window.AlertaChiraMode?.local){
+    clearSession('Las operaciones institucionales requieren conexión y una sesión vigente.');
+    void client?.auth.signOut({scope:'local'}).catch(()=>{});
+  }else login.hidden=config.chiraConnectEnabled!==true;
+}
+for(const event of ['online','offline','chira-mode-change'])addEventListener(event,connectionState);
 window.addEventListener('hashchange',()=>renderNavigation(true));
 org.addEventListener('change',()=>void workspace());
 district.addEventListener('change',()=>void workspace(true));
@@ -452,6 +460,6 @@ navIcons();
 addOptions(state,[['','Todos los estados'],...Object.entries(statuses)]);
 authStatus.textContent=config.chiraConnectEnabled===true?
   'Ingresa con la cuenta que tu organización haya vinculado.':'El acceso al piloto institucional aún no está habilitado.';
-login.hidden=config.chiraConnectEnabled!==true;
+connectionState();
 renderNavigation();
 void loadMap();

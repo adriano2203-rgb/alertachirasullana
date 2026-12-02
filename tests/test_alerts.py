@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
-from browser import CHROMIUM, go_offline, go_online
+from browser import download_pack, CHROMIUM, go_offline, go_online
 
 BASE = sys.argv[1].rstrip('/') if len(sys.argv) > 1 else 'http://127.0.0.1:8874'
 AXE = Path(__file__).resolve().parents[1] / 'node_modules/axe-core/axe.min.js'
@@ -108,6 +108,7 @@ with sync_playwright() as playwright:
     live = page.locator('#alerts-list li').filter(has_text=notice['titulo'])
     expect(live).to_contain_text('Vigente')
     page.wait_for_function('() => Boolean(navigator.serviceWorker.controller)', timeout=20000)
+    download_pack(page,'alerts')
     go_offline(context,page)
     reload=page.reload()
     assert reload.ok and reload.from_service_worker

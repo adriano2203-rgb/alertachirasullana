@@ -6,7 +6,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from playwright.sync_api import expect, sync_playwright
-from browser import CHROMIUM, go_offline
+from browser import download_pack, CHROMIUM, go_offline
 
 BASE = sys.argv[1].rstrip('/') if len(sys.argv) > 1 else 'http://127.0.0.1:8873'
 AXE = Path(__file__).resolve().parents[1] / 'node_modules/axe-core/axe.min.js'
@@ -112,6 +112,7 @@ with sync_playwright() as playwright:
     page = context.new_page()
     page.goto(BASE + '/sentinel.html', wait_until='networkidle')
     page.wait_for_function('navigator.serviceWorker.controller', timeout=20000)
+    download_pack(page,'sentinel')
     go_offline(context, page)
     page.reload()
     expect(page.get_by_role('heading', name='Chira Sentinel', exact=True)).to_be_visible()

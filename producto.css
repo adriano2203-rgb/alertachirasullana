@@ -453,6 +453,7 @@ body.product-page { min-height:100dvh; }
 .chira-education { display:grid; grid-template-columns:minmax(0,1fr) minmax(90px,.52fr); gap:10px; align-items:center; }
 .chira-education img { display:block; width:100%; height:100%; min-height:120px; max-height:172px; object-fit:cover; border-radius:8px; }
 .chira-education p { margin:0; }
+.chira-education > div:only-child { grid-column:1/-1; }
 .chira-community-note { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px 15px; margin-top:18px; padding:13px 0; border-top:1px solid var(--product-line); }
 .chira-community-note :is(h2,p) { margin:0; }
 .chira-community-note h2 { font-size:1.05rem; }
@@ -476,6 +477,8 @@ body.product-page { min-height:100dvh; }
   .chira-bento :is(.local-weather,.home-notices,.chira-surveillance) { grid-column:span 4; }
   .chira-bento .chira-prevention { grid-column:span 5; }
   .chira-bento .chira-education { grid-column:span 7; }
+  html:is([data-chira-mode="lite"],[data-chira-mode="offline"]) .chira-bento
+    :is(.care-overview,.territorial-overview,.chira-prevention,.chira-education) { grid-column:span 6; }
 }
 @media (min-width:1091px) { .chira-search-control .product-search { padding-inline-end:54px; } }
 @media (max-width:1090px) { .chira-utilities kbd { display:none; } }
@@ -567,3 +570,7 @@ body.product-page { min-height:100dvh; }
   .chira-context-care span { display:none; }
   .chira-context-actions { gap:0; }
 }
+
+.chira-local-status { margin:0; padding:5px 14px; text-align:center; color:var(--product-muted); background:var(--product-tint); font-size:.83rem; }
+.chira-local-status[hidden] { display:none; }
+.chira-local-status a { display:inline-flex; align-items:center; min-height:44px; color:var(--product-accent); text-decoration:underline; }

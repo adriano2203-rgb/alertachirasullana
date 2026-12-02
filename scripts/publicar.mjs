@@ -9,10 +9,12 @@ import { staticEvents } from '../alerts-fuentes.mjs';
 import { checkCurriculum } from '../academy-modelo.mjs';
 import { validateRules } from '../sentinel-modelo.mjs';
 import { validateSnapshot } from '../atlas-modelo.mjs';
+import { cacheInventory } from './paquetes.mjs';
 
 const source = fileURLToPath(new URL('../',import.meta.url));
 const destination = resolve(source,'dist');
 const files = [
+  "offline-centro.html", "lite.css", "lite.mjs", "lite-client.mjs", "lite-packs.js",
   "_headers", "_routes.json", "app.js", "alerts.html", "alerts.css", "alerts-modelo.mjs", "alerts-fuentes.mjs",
   "alerts-client.mjs", "alerts-nav.mjs", "alerts-panel.mjs", "alerts-ui.mjs", "alerts.mjs", "apple-touch-icon.png", "avisos-admin.js", "avisos-salud.css",
   "avisos-salud.js", "barrio-datos.js", "barrio.css", "barrio.html", "barrio.js",
@@ -21,7 +23,7 @@ const files = [
   "connect.html", "connect.css", "connect.mjs", "connect-modelo.mjs", "connect-ui.mjs", "institucion-auth.js",
   "cuenta-sesion.js", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "index.html",
   "inteligencia.html", "inteligencia.css", "inteligencia.mjs", "inteligencia-modelo.mjs",
-  "reporte.html", "reporte-admin.html", "reporte.css", "reporte-api.mjs", "reporte.mjs", "reporte-admin.mjs",
+  "reporte.html", "report-drafts.mjs", "reporte-admin.html", "reporte.css", "reporte-api.mjs", "reporte.mjs", "reporte-admin.mjs",
   "inteligencia-fuentes.mjs", "inteligencia-ui.mjs", "inteligencia-publica.json",
   "chira-360.html", "chira-360.css", "chira-360.mjs", "chira-360-modelo.mjs",
   "sentinel.html", "sentinel.css", "sentinel.mjs", "sentinel-fuentes.mjs", "sentinel-modelo.mjs", "sentinel-reglas.json",
@@ -109,12 +111,13 @@ const commit = process.env.CF_PAGES_COMMIT_SHA || process.env.GITHUB_SHA || '';
 const revision = /^[0-9a-f]{40}$/i.test(commit) ? commit : null;
 const audio = [...catalog.keys()].filter(path=>path.endsWith('.mp3'));
 const core = [...catalog.keys()].filter(path=>staticTypes.test(path) && !path.endsWith('.txt') && !audio.includes(path) &&
-  !['_routes.json','academy-docente.html','academy-docente.mjs','connect.html','sentinel-admin.html','sentinel-admin.mjs','cloud-config.js','reporte-admin.html','sw.js','registro-reto-worker.js','vendor/supabase/supabase.js'].includes(path) &&
+  !['_routes.json','academy-docente.html','academy-docente.mjs','colegios.html','mi-plan.html','sentinel-admin.html','sentinel-admin.mjs','cloud-config.js','reporte-admin.html','sw.js','registro-reto-worker.js','vendor/supabase/supabase.js'].includes(path) &&
   !path.startsWith('vendor/altcha/') && !path.startsWith('avisos/'));
 const hash = createHash('sha256');
 for (const [path,bytes] of [...catalog].sort(([a],[b])=>a.localeCompare(b))) hash.update(path+'\0').update(bytes);
 const build = hash.digest('hex').slice(0,12);
-const precache = {key:`alerta-chira-v${version}-${build}`,core,audio};
+const inventoryData=cacheInventory(catalog,core,audio,build);
+const precache = {...inventoryData,key:`alerta-chira-v${version}-${build}`,core,audio};
 catalog.set('release.json',Buffer.from(JSON.stringify({version, revision, build})+'\n'));
 const worker=catalog.get('sw.js').toString().replace('/* BUILD_OFFLINE */ null',JSON.stringify(precache));
 if (worker===catalog.get('sw.js').toString()) throw new Error('Falta el marcador de caché');
@@ -127,4 +130,4 @@ for (const [path,bytes] of catalog) {
   await mkdir(resolve(destination,...directories),{recursive:true});
   await writeFile(resolve(destination,path),bytes);
 }
-console.log(`Publicación ${version} en dist. ${core.length} recursos iniciales y ${audio.length} audios bajo demanda.`);
+console.log(`Publicación ${version} en dist. ${inventoryData.boot.length} recursos iniciales y ${audio.length} audios bajo demanda.`);
