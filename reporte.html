@@ -41,6 +41,29 @@
       <a class="button" href="./index.html#territorio?accion=reporte">Guardar una observación local</a>
       <a class="report-map-link" href="./index.html#territorio">Explorar el mapa</a>
     </section>
+    <details class="report-section" id="report-drafts">
+      <summary>Borradores de incidencias</summary>
+      <p>Guarda una descripción ambiental en este dispositivo. Evita nombres, domicilios, teléfonos y datos de salud. Queda pendiente hasta que confirmes el envío.</p>
+      <form id="report-draft-form" class="report-form">
+        <div class="report-row">
+          <label for="draft-district">Distrito del borrador<select id="draft-district" required></select></label>
+          <label for="draft-category">Tipo de problema del borrador<select id="draft-category" required></select></label>
+        </div>
+        <label for="draft-description">Descripción del borrador<textarea id="draft-description" minlength="20" maxlength="1000" rows="3" required></textarea></label>
+        <div><button type="submit" class="button secondary">Guardar borrador</button></div>
+      </form>
+      <ul id="draft-list" class="report-list"></ul>
+      <div id="draft-captcha" class="report-captcha" role="region" aria-label="Verificación del borrador" tabindex="-1" hidden></div>
+      <p id="draft-status" role="status"></p>
+    </details>
+        <section id="report-receipt" class="report-note" aria-labelledby="receipt-title" hidden>
+          <h3 id="receipt-title" tabindex="-1">Incidencia registrada</h3>
+          <p>Guarda este código en un lugar seguro. Permite consultar el historial.</p>
+          <p><code id="report-code"></code></p>
+          <button type="button" class="button secondary" id="report-copy">Copiar código</button>
+          <a href="#seguir" id="report-to-track">Ir al seguimiento</a>
+          <p id="report-copy-status" role="status"></p>
+        </section>
     <div id="report-active" hidden>
       <nav class="report-links" aria-label="Acciones de Chira Report"><a href="#registrar">Registrar incidencia</a><a href="#seguir">Consultar código</a></nav>
 
@@ -73,14 +96,6 @@
           <div><button id="report-submit-button" type="submit" class="button">Enviar incidencia</button></div>
           <p id="report-submit-status" role="status"></p>
         </form>
-        <section id="report-receipt" class="report-note" aria-labelledby="receipt-title" hidden>
-          <h3 id="receipt-title" tabindex="-1">Incidencia registrada</h3>
-          <p>Guarda este código en un lugar seguro. Permite consultar el historial.</p>
-          <p><code id="report-code"></code></p>
-          <button type="button" class="button secondary" id="report-copy">Copiar código</button>
-          <a href="#seguir" id="report-to-track">Ir al seguimiento</a>
-          <p id="report-copy-status" role="status"></p>
-        </section>
       </section>
 
       <section id="seguir" class="report-section" aria-labelledby="report-track-title">

@@ -567,3 +567,7 @@ body.product-page { min-height:100dvh; }
   .chira-context-care span { display:none; }
   .chira-context-actions { gap:0; }
 }
+
+.chira-local-status { margin:0; padding:5px 14px; text-align:center; color:var(--product-muted); background:var(--product-tint); font-size:.83rem; }
+.chira-local-status[hidden] { display:none; }
+.chira-local-status a { display:inline-flex; align-items:center; min-height:44px; color:var(--product-accent); text-decoration:underline; }

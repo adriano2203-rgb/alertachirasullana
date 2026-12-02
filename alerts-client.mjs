@@ -85,6 +85,7 @@ async function session(){
   return provider.personal(data.session)?data.session:null;
 }
 export async function request(action,payload={},user){
+  if(window.AlertaChiraMode?.local)throw new Error(messages.unavailable);
   if(!backend())throw new Error(messages.disabled);
   const headers={apikey:config.publishableKey,'Content-Type':'application/json'};
   if(action!=='status'){
@@ -99,6 +100,7 @@ export async function request(action,payload={},user){
   return result;
 }
 export async function account(){
+  if(window.AlertaChiraMode?.local)return {modes:available,user:null,data:null,error:''};
   await cloudConfiguration();
   if(!backend())return {modes:available,user:null,data:null,error:''};
   try{
@@ -138,7 +140,7 @@ function retainPublicHistory(recent){
 
 export async function feed({refresh=false,privateData=null}={}){
   const official=await publicItems().then(items=>({items,error:false}),()=>({items:[],error:true}));
-  if(navigator.onLine&&(refresh||Date.now()-lastUpdate>=60000)){
+  if(navigator.onLine&&!window.AlertaChiraMode?.local&&(refresh||Date.now()-lastUpdate>=60000)){
     await cloudConfiguration();
     run??=Promise.allSettled([
       healthEvents(config),
@@ -156,12 +158,12 @@ export async function feed({refresh=false,privateData=null}={}){
     official.error||=error;
   }
   const daily=reminder();
-  const recent=navigator.onLine?live:[];
+  const recent=navigator.onLine&&!window.AlertaChiraMode?.local?live:[];
   const history=archived.length?archived:retainPublicHistory([]);
   const catalogue=official.items.filter(item=>!recent.some(newer=>item.archive&&newer.source===item.source&&newer.category===item.category&&
     newer.start===item.start&&newer.districts.join(',')===item.districts.join(',')));
   return {items:mergeEvents(catalogue,history,recent,[daily],(privateData?.events||[]).map(row=>normalizeEvent(row,{privateOK:true}))),
-    unavailable:official.error||!navigator.onLine};
+    unavailable:official.error||!navigator.onLine||window.AlertaChiraMode?.local===true};
 }
 
 export const supportsPush=()=>isSecureContext&&'Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window;

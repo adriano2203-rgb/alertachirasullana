@@ -3,6 +3,31 @@
 
   const root=document.documentElement;
   const key='alerta-chira-v2:tema';
+  const modeKey='alerta-chira-v2:mode';
+  const modes=['standard','lite','offline'];
+  const override=new URLSearchParams(location.search).get('modo');
+  function preferredMode(){
+    try{return localStorage.getItem(modeKey);}catch{return null;}
+  }
+  function applyMode(value){
+    root.dataset.chiraMode=modes.includes(value)?value:'standard';
+    dispatchEvent(new Event('chira-mode-change'));
+  }
+  applyMode(modes.includes(override)?override:preferredMode());
+  window.AlertaChiraMode=Object.freeze({
+    get value(){return root.dataset.chiraMode;},
+    get local(){return this.value==='offline'||!navigator.onLine;},
+    set(value){
+      if(!modes.includes(value))return false;
+      try{localStorage.setItem(modeKey,value);}catch{return false;}
+      if(modes.includes(override)){
+        const url=new URL(location.href);url.searchParams.delete('modo');history.replaceState(null,'',url);
+      }
+      applyMode(value);
+      return true;
+    },
+  });
+  addEventListener('storage',event=>{if(event.key===modeKey||event.key===null)applyMode(preferredMode());});
   const system=matchMedia('(prefers-color-scheme: dark)');
   const themeColor=document.querySelector('meta[name="theme-color"]');
   const originalColor=themeColor?.content;

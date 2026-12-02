@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#18362f">
+  <meta name="description" content="Administra el consumo de datos y descarga recursos públicos de Alerta Chira Sullana.">
+  <title>Uso de datos y descargas · Alerta Chira</title>
+  <link rel="icon" href="./icon-192.png">
+  <link rel="manifest" href="./manifest.json">
+  <script src="./tema.js"></script>
+  <link rel="stylesheet" href="./tema.css">
+  <link rel="stylesheet" href="./lite.css">
+  <script defer src="./offline.js"></script>
+  <script type="module" src="./lite.mjs"></script>
+</head>
+<body class="lite-center">
+  <a class="lite-skip" href="#contenido">Saltar al contenido</a>
+  <header class="lite-header">
+    <a href="./index.html#inicio"><img src="./icon-192.png" alt="" width="32" height="32"><span>Alerta Chira</span></a>
+    <div data-theme-control></div>
+  </header>
+  <main id="contenido">
+    <div class="lite-intro">
+      <h1>Datos y descargas</h1>
+      <p>Reduce el consumo de datos y guarda las guías que quieras consultar sin conexión.</p>
+      <p class="lite-network" id="lite-connection" role="status">Comprobando conexión…</p>
+    </div>
+    <div class="lite-layout">
+      <aside class="lite-settings">
+        <form id="lite-mode-form" class="lite-panel">
+          <fieldset>
+            <legend>Cómo usar Alerta Chira</legend>
+            <label><input type="radio" name="mode" value="standard"><span><strong>Estándar</strong><small>Mapas, imágenes y gráficos completos.</small></span></label>
+            <label><input type="radio" name="mode" value="lite"><span><strong>Lite</strong><small>Listas y texto. Los mapas se abren cuando los pides.</small></span></label>
+            <label><input type="radio" name="mode" value="offline"><span><strong>Sin conexión</strong><small>Consulta lo que guardaste. Para enviar o actualizar, cambia de modo.</small></span></label>
+          </fieldset>
+          <button type="submit" class="lite-primary">Aplicar modo</button>
+          <p id="lite-mode-result" role="status"></p>
+        </form>
+        <section class="lite-panel lite-storage" aria-labelledby="lite-storage-title">
+          <h2 id="lite-storage-title">Espacio de descargas</h2>
+          <p id="lite-usage">Consultando almacenamiento…</p>
+          <p class="lite-muted" id="lite-browser-usage"></p>
+        </section>
+      </aside>
+      <section class="lite-library" aria-labelledby="lite-library-title">
+        <div class="lite-library-head"><h2 id="lite-library-title">Disponibles para guardar</h2>
+          <label for="lite-filter">Contenido<select id="lite-filter"><option value="">Todos</option><option>Salud</option><option>Educación</option><option>Territorio</option><option>Servicios</option></select></label>
+        </div>
+        <p id="lite-status" class="lite-muted" role="status">Preparando el catálogo…</p>
+        <ul id="lite-packs"></ul>
+        <noscript><p>Activa JavaScript para gestionar las descargas. Si necesitas atención urgente en Piura, llama al <a href="tel:106">106 (SAMU)</a>.</p></noscript>
+      </section>
+    </div>
+  </main>
+  <footer class="lite-footer"><a href="./privacidad.html#preferencias">Privacidad y servicios externos</a><a href="./salud-facil.html#atencion-ahora">Atención urgente</a></footer>
+</body>
+</html>

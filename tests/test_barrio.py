@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 from playwright.sync_api import expect, sync_playwright
-from browser import CHROMIUM, go_offline
+from browser import download_pack, CHROMIUM, go_offline
 
 BASE = (sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8769').rstrip('/')
 CSP = re.search(r'Content-Security-Policy: ([^\n]+)',(Path(__file__).resolve().parents[1]/'_headers').read_text())[1]
@@ -72,6 +72,8 @@ with sync_playwright() as pw:
     if not page.evaluate('Boolean(navigator.serviceWorker.controller)'):
         page.reload(wait_until='domcontentloaded')
     page.wait_for_function('() => !!navigator.serviceWorker.controller')
+    download_pack(page,'barrio')
+    page.get_by_role('button',name='Guardar audios para usar sin conexión').click()
     expect(page.get_by_text('Audios disponibles sin conexión.')).to_be_visible()
     page.unroute(BASE+'/barrio.html*')
     go_offline(context,page)

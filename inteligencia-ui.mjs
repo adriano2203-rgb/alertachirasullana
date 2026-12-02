@@ -43,7 +43,8 @@ export function buildTable(caption,headings,rows) {
 
 // Pointer interaction has a native select counterpart for touch, keyboard and assistive technology.
 export function drawPlot(target,{title,records,selectLabel,read}) {
-  const max=Math.max(0,...records.map(record=>record.value??0));
+  const light=window.AlertaChiraMode&&window.AlertaChiraMode.value!=='standard';
+  const max=light?0:Math.max(0,...records.map(record=>record.value??0));
   const figure=element('figure',undefined,{className:'intel-chart'});
   const bars=element('div',undefined,{className:'intel-bars'});
   bars.setAttribute('aria-hidden','true');
@@ -57,7 +58,7 @@ export function drawPlot(target,{title,records,selectLabel,read}) {
   const result=element('div',undefined,{className:'intel-plot-reading'});
   result.setAttribute('role','status');
   addOptions(select,records.map((record,index)=>[index,record.label]));
-  const columns=records.map((record,index)=>{
+  const columns=light?[]:records.map((record,index)=>{
     const column=element('span',undefined,{className:'intel-bar'});
     column.dataset.index=String(index);
     column.title=record.label+' · '+record.valueLabel;
@@ -69,7 +70,7 @@ export function drawPlot(target,{title,records,selectLabel,read}) {
   function show(index){
     columns[active]?.removeAttribute('data-selected');
     active=index;
-    columns[active].toggleAttribute('data-selected',true);
+    columns[active]?.toggleAttribute('data-selected',true);
     select.value=String(index);
     const record=records[index];
     result.replaceChildren(element('span',record.label+' · '+record.valueLabel));
@@ -83,7 +84,9 @@ export function drawPlot(target,{title,records,selectLabel,read}) {
   select.addEventListener('change',()=>show(Number(select.value)));
   label.append(select);
   controls.append(label,result);
-  figure.append(element('figcaption',title+(max?' · escala de 0 a '+number.format(max):'')),bars,axis,controls);
+  figure.append(element('figcaption',title+(max?' · escala de 0 a '+number.format(max):'')));
+  if(!light)figure.append(bars,axis);
+  figure.append(controls);
   target.replaceChildren(figure);
   const initial=records.findLastIndex(record=>record.value!==null);
   show(Math.max(0,initial));

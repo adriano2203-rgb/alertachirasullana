@@ -46,9 +46,7 @@
       worker.postMessage({type:'prepare-audio',files:audioSources},[channel.port2]);
     }
     button.addEventListener('click',prepare);
-    navigator.serviceWorker.register('./sw.js').then(()=>{
-      if(navigator.onLine && !navigator.connection?.saveData) void prepare();
-    }).catch(()=>{status.textContent=failed;button.disabled=true;});
+    navigator.serviceWorker.register('./sw.js').catch(()=>{status.textContent=failed;button.disabled=true;});
     return;
   }
   navigator.serviceWorker.register('./sw.js').catch(()=>{});

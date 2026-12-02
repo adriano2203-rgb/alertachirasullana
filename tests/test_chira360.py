@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 from urllib.parse import parse_qs, urlparse
 from playwright.sync_api import expect, sync_playwright
-from browser import CHROMIUM, go_offline
+from browser import download_pack, CHROMIUM, go_offline
 
 BASE = sys.argv[1].rstrip('/') if len(sys.argv) > 1 else 'http://127.0.0.1:8862'
 ROOT = Path(__file__).resolve().parents[1]
@@ -179,6 +179,7 @@ with sync_playwright() as playwright:
     cached = offline.new_page()
     cached.goto(profile('200607'))
     cached.wait_for_function('Boolean(navigator.serviceWorker.controller)',timeout=20000)
+    download_pack(cached,'perfil-200607')
     go_offline(offline,cached)
     cached.reload()
     expect(cached.locator('#profile-name')).to_have_text('Querecotillo')

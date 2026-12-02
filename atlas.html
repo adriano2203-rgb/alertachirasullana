@@ -16,7 +16,6 @@
   <script defer src="./ecosistemas.js"></script>
   <script type="module" src="./alerts-nav.mjs"></script>
   <script type="module" src="./producto.mjs"></script>
-  <link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="./atlas.css">
   <script defer src="./cloud-config.js"></script>
   <script defer src="./turnstile.js"></script>
@@ -25,7 +24,6 @@
   <script defer src="./salud-datos.js"></script>
   <script defer src="./salud-semanas.js"></script>
   <script defer src="./barrio-datos.js"></script>
-  <script defer src="./vendor/leaflet/leaflet.js"></script>
   <script defer src="./offline.js"></script>
   <script type="module" src="./atlas.mjs"></script>
 </head>
@@ -48,6 +46,7 @@
     <section id="atlas-viewer" class="atlas-viewer" aria-label="Visor territorial">
       <div id="atlas-map" class="atlas-map" aria-label="Mapa de la provincia de Sullana" aria-describedby="atlas-map-help" role="region"></div>
       <p id="atlas-map-help" class="atlas-screen-reader">Usa las teclas de flecha para mover el mapa y los botones de zoom para acercarte o alejarte. Puedes consultar los mismos datos en la lista accesible.</p>
+      <button type="button" class="atlas-button" id="atlas-load-map" hidden>Cargar mapa interactivo</button>
       <div class="atlas-top-tools">
         <form id="atlas-search" role="search" class="atlas-search">
           <label for="atlas-query" class="atlas-screen-reader">Buscar en el atlas</label>

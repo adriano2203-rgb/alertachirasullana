@@ -126,7 +126,8 @@ function viewWeather({record=false}={}){
   const communityMetric=inspectCommunity(community,code,now);
   const issues=rules?evaluate(rules,{...weather,approvedRecent:communityMetric}):[];
   const summary=entry?'Consulta '+route+' · '+age(weather.temperature.stamp,now)+'.':'Corte meteorológico no disponible.';
-  status.textContent=(request?'Actualizando… ':navigator.onLine?'':'Sin conexión. ')+summary;
+  const copy=snapshot?.cached&&snapshot.cachedAt?'Copia guardada · '+age(Date.parse(snapshot.cachedAt),now)+'. ':'';
+  status.textContent=(request?'Actualizando… ':window.AlertaChiraMode?.local||!navigator.onLine?'Sin conexión. ':'')+copy+summary;
   get('sentinel-rules-status').textContent=rules?
     (issues.length?'Revisión '+rules.revision+' · '+issues.filter(issue=>issue.status==='active').length+' activas.':'Todas las reglas están desactivadas.'):
     'Reglas no disponibles. Los datos se muestran a título informativo.';
@@ -217,8 +218,13 @@ function renderReport(){
 
 async function update(){
   request?.abort();
-  if(!navigator.onLine){
+  if(window.AlertaChiraMode?.local||!navigator.onLine){
     request=null;
+    if(navigator.serviceWorker?.controller){
+      const controller=new AbortController();
+      const stored=await scheduled(controller.signal).catch(()=>null);
+      if(stored?.cached)snapshot=stored;
+    }
     viewWeather();
     return;
   }
@@ -234,7 +240,7 @@ async function update(){
     snapshot=saved||snapshot;
     const condition=inspectWeather(saved?.weather[code]);
     const complete=['temperature','humidity','rainRecent','rainAhead'].every(key=>condition[key].status==='ready');
-    if(!complete&&allowDirect()){
+    if(!complete&&allowDirect()&&window.AlertaChiraMode?.value!=='lite'){
       try {
         const data=await readForecast(code,{signal:controller.signal,pastDays:recentDays});
         if(!controller.signal.aborted)forecastByDistrict.set(code,{data,fetchedAt:date()});
@@ -313,6 +319,7 @@ window.addEventListener('offline',()=>{
   viewWeather();
 });
 window.addEventListener('online',()=>void update());
+window.addEventListener('chira-mode-change',()=>void update());
 function refreshVisible(){
   if(!document.hidden&&navigator.onLine&&!request&&date()-lastRefresh>=weatherTTL)void update();
 }

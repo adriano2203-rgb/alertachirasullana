@@ -141,6 +141,7 @@ with sync_playwright() as playwright:
     assert all(page.locator('audio').nth(i).get_attribute('autoplay') is None for i in range(3))
     page.evaluate('navigator.serviceWorker.ready')
     page.wait_for_function('() => !!navigator.serviceWorker.controller')
+    page.get_by_role('button',name='Salvar áudios para ouvir offline').click()
     expect(page.get_by_text('Áudios disponíveis offline.')).to_be_visible()
     page.unroute(pattern,enforce_csp)
     context.set_offline(True)

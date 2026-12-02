@@ -5,7 +5,7 @@ from pathlib import Path
 from threading import Thread
 from urllib.parse import urlsplit, urlunsplit
 from playwright.sync_api import expect, sync_playwright
-from browser import CHROMIUM, go_offline
+from browser import download_pack, CHROMIUM, go_offline
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / 'dist'
@@ -49,8 +49,11 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(PagesRoutes,directory=DIST)) as
             assert page.evaluate("""async () => {
               const [name]=await caches.keys();
               const cache=await caches.open(name);
-              return (await cache.match('/index.html')).redirected && (await cache.match('/chira-360.html')).redirected;
+              return (await cache.match('/index.html')).redirected && (await cache.match('/offline-centro.html')).redirected;
             }""")
+            download_pack(page,'perfil-200605')
+            page.reload(wait_until='networkidle')
+            expect(page.locator('#territory-map .leaflet-district-boundaries-pane path')).to_have_count(8)
             go_offline(context,page)
             response = page.reload()
             assert response.ok and response.headers['content-security-policy']==CSP

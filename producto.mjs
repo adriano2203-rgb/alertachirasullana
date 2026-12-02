@@ -99,7 +99,7 @@ function mountSearch(){
   modal.append(title,row,status,list,clear);
   document.body.append(modal);
 
-  const records=catalogue.map(searchRecord);
+  const records=[...catalogue,{title:'Datos y descargas',description:'Modo Lite y recursos sin conexión',href:'./offline-centro.html',group:'Preferencias'}].map(searchRecord);
   const known=new Map(records.map(record=>[record.href,record]));
   let loadingCourses;
   function history(){
@@ -268,6 +268,9 @@ function mountHome(){
       featured.replaceChildren(element('p',publication.scope+' · '+dateLabel(publication.date)),link);
       featured.hidden=false;
     }
+    const art=document.querySelector('[data-standard-art][data-src]');
+    if(window.AlertaChiraMode?.value!=='standard')return;
+    if(art)art.src=art.dataset.src;
     import('./cartografia.mjs').then(async ({territoryData,mapPaths})=>{
       data=await territoryData();
       for(const [code,shape] of mapPaths(data.districts)){
@@ -304,5 +307,22 @@ function mountHome(){
   syncView(document.querySelector('.view.active').dataset.view);
 }
 
+function mountOfflineStatus(){
+  const target=shell?document.querySelector('.chira-context'):document.querySelector('body > header');
+  if(!target)return;
+  const callout=element('p',undefined,{className:'chira-local-status',hidden:true});
+  const state=element('span','Sin conexión');
+  state.setAttribute('role','status');
+  callout.append(state,' · ',element('a','Datos y descargas',{href:'./offline-centro.html'}));
+  target.after(callout);
+  function update(){
+    callout.hidden=navigator.onLine&&!window.AlertaChiraMode?.local;
+    state.textContent=navigator.onLine?'Modo sin conexión':'Sin conexión';
+  }
+  for(const event of ['online','offline','chira-mode-change'])addEventListener(event,update);
+  update();
+}
+
 mountSearch();
+mountOfflineStatus();
 if(shell){mountDisclosures();mountHome();}

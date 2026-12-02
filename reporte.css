@@ -40,3 +40,10 @@
 @media (min-width:560px) {
   .report-row { grid-template-columns:1fr 1fr; }
 }
+
+#report-drafts > summary { display:flex; min-height:44px; align-items:center; cursor:pointer; font-weight:800; }
+#report-drafts > summary::before { content:""; width:7px; height:7px; flex:none; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(-45deg); margin-inline:3px 10px; }
+#report-drafts[open] > summary::before { transform:rotate(45deg); margin-inline:3px 10px; }
+#draft-list details { min-height:44px; margin-top:5px; overflow-wrap:anywhere; }
+#draft-list summary { cursor:pointer; min-height:44px; padding-top:9px; }
+.draft-actions { display:flex; flex-wrap:wrap; gap:5px; }

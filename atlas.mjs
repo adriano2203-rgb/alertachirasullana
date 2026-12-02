@@ -25,7 +25,9 @@ let preference;
 try {
   if(localStorage.getItem(districtPreference))preference=districtFrom(location.href,localStorage);
 } catch {}
+const light=window.AlertaChiraMode?.value!=='standard';
 let state=stateFrom(location.href,preference);
+if(light&&!new URL(location.href).searchParams.has('capas'))state.visible.delete('agua');
 let map,tiles,vectorGroup,pointGroup,baseMap,renderedShapes;
 let entrySelection=null,page=0,records=[],previousFocus=null,geoRevision=0;
 
@@ -106,7 +108,7 @@ function statuses(){
   }
   get('atlas-filter-status').textContent=invalidDates(state)?'La fecha inicial debe ser anterior o igual a la final.':'';
   const warnings=[...state.visible].map(key=>messages.get(key)).filter(Boolean);
-  status.textContent=!map?'Mapa interactivo no disponible. Usa la lista.':warnings.includes('Cargando')?'Cargando capas…':
+  status.textContent=!map?(viewer.hasAttribute('data-lite')?'Vista en lista. Usa los filtros para explorar.':'Mapa interactivo no disponible. Usa la lista.'):warnings.includes('Cargando')?'Cargando capas…':
     warnings.find(item=>item!=='Cargando')||'';
 }
 
@@ -458,10 +460,50 @@ get('atlas-copy').addEventListener('click',async()=>{
 });
 shareDialog.addEventListener('close',()=>previousFocus?.focus());
 
+async function loadMap(){
+  const button=get('atlas-load-map');
+  button.disabled=true;
+  try{
+    if(!window.L){
+      const style=document.createElement('link');
+      style.rel='stylesheet';style.href='./vendor/leaflet/leaflet.css';
+      document.head.append(style);
+      await new Promise((resolve,reject)=>{
+        const script=document.createElement('script');
+        script.src='./vendor/leaflet/leaflet.js';
+        script.onload=resolve;
+        script.onerror=()=>{script.remove();style.remove();reject(new Error());};
+        document.head.append(script);
+      });
+    }
+    viewer.removeAttribute('data-lite');
+    mapElement.hidden=false;
+    get('atlas-full').hidden=false;
+    button.hidden=true;
+    makeMap();
+    fitDistrict();
+    update({reset:false});
+    if(light)mapElement.focus({preventScroll:true});
+  }catch{
+    status.textContent='No se pudo abrir el mapa. La lista sigue disponible.';
+    viewer.setAttribute('data-lite','');
+    mapElement.hidden=true;
+    get('atlas-full').hidden=true;
+    button.hidden=false;
+  }finally{button.disabled=false;}
+}
+
 mountControls();
 syncControls();
 renderSources();
-makeMap();
+if(light){
+  viewer.setAttribute('data-lite','');
+  mapElement.hidden=true;
+  get('atlas-full').hidden=true;
+  get('atlas-load-map').hidden=window.AlertaChiraMode?.local===true;
+  get('atlas-load-map').addEventListener('click',()=>void loadMap());
+  addEventListener('online',()=>{if(!map&&!window.AlertaChiraMode?.local)get('atlas-load-map').hidden=false;});
+}else void loadMap();
 for(const key of new Set([...defaults.filter(key=>key!=='agua'),...state.visible]))void load(key);
 source.map().then(data=>{baseMap=data;fitDistrict();}).catch(()=>{status.textContent='No se pudo cargar el límite provincial.';});
 new MutationObserver(()=>update({reset:false})).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
