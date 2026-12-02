@@ -16,7 +16,10 @@ CSP = re.search(r'Content-Security-Policy: ([^\n]+)',(ROOT/'_headers').read_text
 def open_controls(page):
     controls=page.locator('#atlas-controls')
     if not controls.evaluate('node => node.open'):
-        controls.locator('summary').click()
+        controls.locator(':scope > summary').click()
+    filters=page.locator('.atlas-filter-disclosure')
+    if not filters.evaluate('node => node.open'):
+        filters.locator('summary').click()
 
 
 def fixture_headers(route):
@@ -45,6 +48,10 @@ with sync_playwright() as playwright:
     page.goto(BASE+'/#inteligencia-territorial')
     page.get_by_role('link',name='Chira Atlas').first.press('Enter')
     expect(page.get_by_role('heading',name='Chira Atlas')).to_be_visible()
+    page.keyboard.press('Control+k')
+    expect(page.get_by_role('dialog',name='Buscar herramientas')).to_be_visible()
+    page.keyboard.press('Escape')
+    expect(page.get_by_role('button',name='Buscar herramientas')).to_be_focused()
     expect(page.locator('#atlas-list-status')).to_contain_text(re.compile(r'\d+ elementos'))
     expect(page.locator('#atlas-map.leaflet-container')).to_be_visible()
     expect(page.locator('[data-cluster]').first).to_be_visible()

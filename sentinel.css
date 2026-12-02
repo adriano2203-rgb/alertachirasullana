@@ -79,3 +79,23 @@
 @media(prefers-reduced-motion:reduce) {
   .sentinel *, .sentinel *::before, .sentinel *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
 }
+
+.sentinel .sentinel-hero {
+  color:var(--product-ink); background:var(--product-surface); padding:clamp(15px,2.6vw,26px);
+  border:1px solid var(--product-line); border-radius:var(--product-radius); margin-bottom:15px;
+}
+.sentinel .sentinel-hero h1 { font-size:clamp(1.95rem,4vw,3.25rem); letter-spacing:-.046em; margin-bottom:9px; }
+.sentinel .sentinel-hero .sentinel-experimental { color:var(--product-muted); border:0; margin-top:12px; padding:9px 11px; background:var(--product-tint); border-radius:8px; }
+.sentinel .sentinel-hero :focus-visible { outline-color:var(--product-accent); }
+.sentinel .sentinel-hero a { color:var(--product-accent); }
+.sentinel-scope { border-color:var(--product-line); background:var(--product-raised); }
+.sentinel-scope select { color:var(--product-ink); background:var(--product-surface); border-color:var(--product-line); }
+.sentinel-workbench .sentinel-nav a { color:var(--product-accent); }
+.sentinel-workbench .sentinel-panel h2 { font-size:clamp(1.24rem,2.1vw,1.6rem); }
+@media(min-width:1000px) {
+  .sentinel-workbench .sentinel-nav { margin:0; }
+  .sentinel-workbench .sentinel-nav a { border-bottom:1px solid var(--product-line); }
+}
+@media (min-width:1000px) and (max-width:1200px) {
+  .sentinel-workbench .sentinel-brief { grid-template-columns:minmax(0,1fr); }
+}

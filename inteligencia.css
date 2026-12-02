@@ -81,3 +81,27 @@
   .intel-comparison meter { grid-column:2; grid-row:1; }
   .intel-weather-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
 }
+
+.chira-analytics main { max-width:1290px; padding-top:clamp(21px,4vw,38px); }
+.chira-analytics .intel-intro h1 { font-size:clamp(1.95rem,4.3vw,3.35rem); letter-spacing:-.044em; }
+.chira-analytics .intel-controls nav a { color:var(--product-accent); }
+.chira-analytics .intel-section {
+  background:var(--product-surface); padding:clamp(14px,2.2vw,22px); margin-top:16px;
+  border:1px solid var(--product-line); border-radius:var(--product-radius);
+}
+.chira-analytics .intel-section:first-child { margin-top:0; }
+.chira-analytics .intel-section h2 { font-size:clamp(1.32rem,2.4vw,1.85rem); }
+.chira-analytics .intel-filters { background:var(--product-raised); border-radius:9px; padding:10px; }
+.chira-analytics .intel-callout { border:1px solid var(--product-line); border-radius:8px; }
+.chira-analytics .analysis-grid { margin-top:12px; }
+.chira-analytics .analysis-plot,.chira-analytics .analysis-ranking { padding:12px; border-radius:10px; min-width:0; }
+.chira-analytics .intel-community { border-radius:var(--product-radius); }
+
+@media(min-width:1000px) {
+  .chira-analytics .intel-controls > label { min-width:0; }
+  .chira-analytics .intel-controls nav { display:grid; gap:0; }
+  .chira-analytics .intel-controls nav a { border-bottom:1px solid var(--product-line); }
+}
+@media (min-width:1024px) and (max-width:1210px) {
+  .chira-analytics .analysis-grid { grid-template-columns:minmax(0,1fr); }
+}

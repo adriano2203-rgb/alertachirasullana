@@ -107,22 +107,37 @@
   }
 
   function render(){
-    const sidebar=document.querySelector('[data-ecosystem-nav]');
-    const directory=document.querySelector('[data-ecosystem-index]');
+    const navigation=document.querySelector('[data-ecosystem-nav]');
     const views=document.querySelector('[data-ecosystem-views]');
-    if(!sidebar||!directory||!views)return;
+    if(!navigation||!views)return;
+    const labels={ciudadania:'Salud','inteligencia-territorial':'Territorio','participacion-comunitaria':'Comunidad',educacion:'Educación'};
+    const secondary={
+      ciudadania:['#seguimiento','./mi-plan.html'],
+      'inteligencia-territorial':['#territorio','./sentinel.html','./chira-360.html'],
+      'participacion-comunitaria':['#comunidad','#territorio?accion=reporte','./barrio.html'],
+      educacion:['#aprender','./salud-facil.html'],
+    };
     for(const group of groups){
-      const entry=document.createElement('a');
-      entry.href='#'+group.id;
-      entry.dataset.nav=group.id;
-      entry.append(icon(group.icon),textElement('span',group.title));
-      sidebar.append(entry);
-
-      const row=document.createElement('li');
-      const entryLink=link([group.title,group.description,'#'+group.id]);
-      entryLink.prepend(icon(group.icon,'ico ecosystem-symbol'));
-      row.append(entryLink);
-      directory.append(row);
+      if(labels[group.id]){
+        const slot=textElement('div',undefined,'chira-nav-item');
+        const entry=textElement('a',labels[group.id]);
+        entry.href='#'+group.id;
+        entry.dataset.nav=group.id;
+        const more=textElement('details',undefined,'chira-disclosure');
+        const toggle=document.createElement('summary');
+        toggle.setAttribute('aria-label','Herramientas de '+labels[group.id]);
+        toggle.append(icon('down'));
+        const options=textElement('div',undefined,'chira-dropdown');
+        for(const [title,,href] of group.tools){
+          if(!secondary[group.id].includes(href))continue;
+          const shortcut=textElement('a',title);
+          shortcut.href=href;
+          options.append(shortcut);
+        }
+        more.append(toggle,options);
+        slot.append(entry,more);
+        navigation.append(slot);
+      }
 
       const section=document.createElement('section');
       section.className='view ecosystem-view';
@@ -135,8 +150,7 @@
       heading.id=group.id+'-heading';
       copy.append(heading,textElement('p',group.intro));
       header.append(icon(group.icon,'ico ecosystem-heading-icon'),copy);
-      const list=document.createElement('ul');
-      list.className='ecosystem-tools';
+      const list=textElement('ul',undefined,'ecosystem-tools');
       for(const tool of group.tools){
         const item=document.createElement('li');
         item.append(link(tool));
@@ -164,6 +178,7 @@
   }
 
   const catalogue=[
+    ...groups.map(group=>({title:group.title,description:group.description,href:'#'+group.id,group:group.title})),
     ...groups.flatMap(group=>group.tools.map(([title,description,href])=>({title,description,href,group:group.title}))),
     {title:'Atención urgente',description:'Emergencias, signos de alarma y SAMU 106',href:'./salud-facil.html#atencion-ahora',group:'Ciudadanía'},
   ];

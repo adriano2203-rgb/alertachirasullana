@@ -40,7 +40,6 @@
   <main class="wrap" id="contenido" tabindex="-1">
     <header class="sentinel-hero">
       <div>
-        <p class="sentinel-kicker">Vigilancia ambiental · Provincia de Sullana</p>
         <h1>Chira Sentinel</h1>
         <p>Consulta el clima de tu distrito y descubre qué condiciones activan cada recomendación preventiva.</p>
         <p class="sentinel-experimental"><strong>Recomendaciones experimentales</strong><br>Los umbrales son orientativos y carecen de validación clínica. Los avisos emitidos por las autoridades tienen su propio apartado.</p>
@@ -53,12 +52,14 @@
         </div>
       </div>
     </header>
+    <div class="chira-dashboard-grid sentinel-workbench">
     <nav class="sentinel-nav" aria-label="Secciones de Sentinel">
       <a href="#recomendaciones">Recomendaciones</a><a href="#condiciones">Condiciones</a>
       <a href="#vigilancia">Datos oficiales</a><a href="#historial">Historial</a>
     </nav>
     <noscript><p>Activa JavaScript para consultar el tablero. <a href="./salud.html">Abre la sección de salud</a> para acceder a las guías y el directorio.</p></noscript>
 
+    <div class="chira-dashboard-workspace">
     <div class="sentinel-brief">
       <section class="sentinel-panel" id="recomendaciones" aria-labelledby="sentinel-recommendations-heading">
         <p class="intel-kind">Reglas experimentales</p>
@@ -132,6 +133,8 @@
       <button class="button secondary" id="sentinel-clear" type="button" hidden>Borrar historial de este navegador</button>
       <p id="sentinel-history-status" role="status"></p>
     </section>
+    </div>
+    </div>
   </main>
   <footer class="wrap intel-footer sentinel-footer">
     <a href="https://github.com/adriano2203-rgb/alertachirasullana/blob/main/METHODOLOGY_SENTINEL.md">Metodología de Sentinel</a>

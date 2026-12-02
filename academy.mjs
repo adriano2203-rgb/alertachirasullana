@@ -115,6 +115,7 @@ function card(course){
   const row=status(work,course.id);
   const node=element('article',undefined,{className:'ac-course'});
   const meta=element('p',course.topic+' · '+course.minutes+' min',{className:'ac-meta'});
+  node.dataset.study=row.complete?'complete':row.count?'started':'new';
   const title=element('h3');
   const target=element('a',course.title,{href:'#curso/'+course.id});
   title.append(target);
@@ -172,8 +173,8 @@ function home(){
   const photo=element('img',undefined,{src:'./assets/academy/patio-piura.webp',alt:'Ilustración de un patio con un depósito de agua tapado.',width:900,height:600});
   photo.fetchPriority='high';
   hero.append(message,photo);
-  const lower=element('div',undefined,{className:'ac-home-grid'});
-  const featured=element('section');
+  const overview=element('div',undefined,{className:'ac-overview'});
+  const featured=element('section',undefined,{className:'ac-featured'});
   featured.append(listHeading('Cursos',link('Ver los 7 cursos','#cursos')),courseGrid(courses.slice(0,3)));
   const total=courses.reduce((sum,course)=>sum+status(work,course.id).count,0);
   const done=courses.filter(course=>status(work,course.id).complete).length;
@@ -181,8 +182,8 @@ function home(){
   sidebar.append(element('h2','Tu avance'),element('strong',done+' de '+courses.length+' cursos completados',{className:'ac-stat'}),
     progress(total,21,'Lecciones completadas'),element('p',total+' de 21 lecciones'),
     link('Ver mi progreso','#progreso'));
-  lower.append(featured,sidebar);
-  return [hero,lower];
+  overview.append(hero,sidebar);
+  return [overview,featured];
 }
 function catalogue(){
   const title=heading('Cursos','Elige un tema y pon en práctica una medida de prevención.');
@@ -258,7 +259,7 @@ function questionForm(question,onGrade,{canRetry=false}={}){
 }
 function lessonView(course,index){
   const lesson=course.lessons[index];
-  const layout=element('div',undefined,{className:'ac-study-grid'});
+  const layout=element('div',undefined,{className:'ac-study-grid ac-lesson-grid'});
   const overview=surface(element('p',lesson.summary,{className:'ac-lesson-intro'}));
   const visual=element('ol',undefined,{className:'ac-steps'});
   for(const [index,step] of lesson.steps.entries()){
@@ -281,13 +282,22 @@ function lessonView(course,index){
     }
   },{canRetry:true}));
   const next=link(index<2?'Siguiente lección':row.mask===allLessons?'Ir a la evaluación':'Volver al curso',
-    index<2?'#leccion/'+course.id+'/'+(index+2):'#curso/'+course.id,true);
+    index<2?'#leccion/'+course.id+'/'+(index+2):row.mask===allLessons?'#evaluacion/'+course.id:'#curso/'+course.id,true);
   next.hidden=!(row.mask&(1<<index));
   activity.append(next);
   layout.append(overview,activity);
   const title=heading(lesson.title,'Lección '+(index+1)+' de 3');
   title.prepend(iconBadge(course.art,course.tone));
-  return [back(course.title,'#curso/'+course.id),title,layout];
+  const steps=element('nav',undefined,{className:'ac-lesson-steps'});
+  steps.setAttribute('aria-label','Lecciones de '+course.title);
+  for(const [position,item] of course.lessons.entries()){
+    const step=element('a','Lección '+(position+1),{href:'#leccion/'+course.id+'/'+(position+1)});
+    step.setAttribute('aria-label','Lección '+(position+1)+': '+item.title+
+      (row.mask&(1<<position)?' · Actividad completada':''));
+    if(position===index)step.setAttribute('aria-current','step');
+    steps.append(step);
+  }
+  return [back(course.title,'#curso/'+course.id),title,steps,layout];
 }
 function assessment(course){
   const row=status(work,course.id);

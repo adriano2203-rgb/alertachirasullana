@@ -43,8 +43,10 @@ with sync_playwright() as playwright:
     expect(page.get_by_role('heading', name='Salud y prevención en Sullana')).to_be_visible()
     expect(view(page, 'inicio').get_by_role('link', name='Necesito atención ahora')).to_have_attribute('href', './salud-facil.html?distrito=Sullana#atencion-ahora')
     expect(view(page, 'inicio').get_by_role('button', name='Evaluar mis síntomas')).to_be_visible()
-    expect(page.locator('.ecosystem-directory li')).to_have_count(5)
+    expect(page.locator('.chira-bento > section')).to_have_count(7)
     for hub, links in HUBS.items():
+        if hub=='instituciones':
+            page.get_by_label('Cuenta y preferencias').press('Enter')
         page.locator(f'[data-nav="{hub}"]').press('Enter')
         expect(view(page, hub).get_by_role('heading', level=1)).to_be_focused()
         expect(page.locator(f'[data-nav="{hub}"]')).to_have_attribute('aria-current', 'page')
@@ -111,6 +113,7 @@ with sync_playwright() as playwright:
     page.goto(BASE+'/#inicio')
     page.emulate_media(color_scheme='dark')
     expect(page.locator('html')).to_have_attribute('data-theme','dark')
+    page.get_by_label('Cuenta y preferencias').press('Enter')
     theme = page.get_by_label('Tema')
     theme.select_option('light')
     other = page.context.new_page()

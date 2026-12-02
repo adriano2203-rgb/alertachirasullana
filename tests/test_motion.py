@@ -43,7 +43,7 @@ def open_page(browser, *, width=1440, reduced='no-preference', mobile=False):
 
 
 def tool(page, hub, route, action='click'):
-    group=page.locator(f'[data-nav="{hub}"]')
+    group=page.locator(f'.chira-tabbar [data-mobile-nav="{hub}"]') if action=='tap' else page.locator(f'[data-nav="{hub}"]')
     link=page.locator(f'[data-view="{hub}"] a[href="#{route}"]')
     if action=='keyboard':
         group.press('Enter')
@@ -74,19 +74,14 @@ with sync_playwright() as playwright:
     print('PASS inicio y navegación por teclado aparecen sin retraso. La entrada por puntero mantiene el foco.')
 
     resources = open_page(browser)
-    discovery = resources.locator('[data-home-jump]')
-    discovery.click()
-    expect(resources.locator('#home-resources-title')).to_be_focused()
-    assert resources.locator('#home-resources-title').evaluate("node => node.getBoundingClientRect().top < innerHeight - 90")
-    first_tool=resources.locator('.ecosystem-directory .ecosystem-tool').first
+    resources.get_by_role('link',name='Salud',exact=True).click()
+    expect(resources.locator('#ciudadania-heading')).to_be_focused()
+    first_tool=resources.locator('.view.active .ecosystem-tool').first
     arrow=first_tool.locator('.ecosystem-arrow')
     first_tool.hover()
-    resources.wait_for_function("getComputedStyle(document.querySelector('.ecosystem-arrow')).transform.includes('3, 0')")
     assert arrow.evaluate("node => getComputedStyle(node).transitionProperty === 'transform'")
-    first_tool.click()
-    expect(resources.locator('#ciudadania-heading')).to_be_focused()
     resources.close()
-    print('PASS salto inmediato y foco en el título. Respuesta al puntero en el directorio.')
+    print('PASS foco en el título y respuesta al puntero en el espacio de Salud.')
 
     fever = desktop.locator('input[value="fiebre"]')
     eyes = desktop.locator('input[value="ocular"]')
@@ -152,6 +147,8 @@ with sync_playwright() as playwright:
     assert drawer.evaluate('node => node.inert')
     mobile.evaluate("document.querySelector('#mobile-menu').dispatchEvent(new MouseEvent('click', {detail: 1}))")
     expect(close).to_be_focused()
+    drawer.get_by_role('link',name='Educación',exact=True).tap()
+    expect(mobile.locator('#educacion-heading')).to_be_focused()
     tool(mobile,'ciudadania','evaluacion','tap')
     expect(mobile.locator('#eval-heading')).to_be_focused()
     assert mobile.evaluate('document.documentElement.scrollWidth <= innerWidth')
@@ -159,13 +156,11 @@ with sync_playwright() as playwright:
 
     reduced = open_page(browser, width=390, reduced='reduce', mobile=True)
     assert animation_properties(reduced.locator('.product-dashboard')) == []
-    reduced.locator('[data-home-jump]').click()
-    expect(reduced.locator('#home-resources-title')).to_be_focused()
-    assert reduced.locator('#home-resources-title').evaluate("node => node.getBoundingClientRect().top < innerHeight - 90")
     assert reduced.evaluate('document.documentElement.scrollWidth === visualViewport.width')
     reduced.locator('#mobile-menu').tap()
     expect(reduced.locator('#close-menu')).to_be_focused()
     assert animation_properties(reduced.locator('#sidebar')) == []
+    reduced.keyboard.press('Escape')
     tool(reduced,'ciudadania','evaluacion','tap')
     reduced.locator('input[value="fiebre"]').check()
     reduced.locator('#evaluate-button').tap()

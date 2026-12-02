@@ -13,7 +13,9 @@
   <link rel="stylesheet" href="./tema.css">
   <link rel="stylesheet" href="./producto.css">
   <link rel="stylesheet" href="./alerts.css">
+  <script defer src="./ecosistemas.js"></script>
   <script type="module" src="./alerts-nav.mjs"></script>
+  <script type="module" src="./producto.mjs"></script>
   <link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="./atlas.css">
   <script defer src="./cloud-config.js"></script>
@@ -36,7 +38,8 @@
     </div>
     <div class="atlas-header-actions">
       <div data-theme-control class="atlas-theme"></div>
-      <button class="atlas-button" type="button" id="atlas-share">Compartir<span class="atlas-screen-reader"> el atlas</span></button>
+      <button class="atlas-button" type="button" id="atlas-share" aria-label="Compartir el atlas">
+        <svg class="atlas-share-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M5 11H3v10h18V11h-2"/></svg><span>Compartir</span></button>
     </div>
   </header>
 
@@ -67,12 +70,14 @@
 
       <div class="atlas-legend-control">
         <details id="atlas-controls" class="atlas-float">
-          <summary>Capas <span id="atlas-layer-count"></span></summary>
+          <summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg> Capas <span id="atlas-layer-count"></span></summary>
           <div class="atlas-layer-panel">
             <div class="atlas-layer-head"><h2>Leyenda y capas</h2><button class="atlas-text-button" id="atlas-close-controls" type="button">Cerrar</button></div>
             <fieldset id="atlas-layers"><legend class="atlas-screen-reader">Capas visibles</legend></fieldset>
+            <details class="atlas-filter-disclosure">
+              <summary>Filtros del mapa</summary>
             <fieldset class="atlas-filters">
-              <legend>Filtros</legend>
+              <legend class="atlas-screen-reader">Filtros</legend>
               <label for="atlas-district">Distrito<select id="atlas-district"></select></label>
               <label for="atlas-category">Categoría<select id="atlas-category"></select></label>
               <div class="atlas-dates">
@@ -82,6 +87,7 @@
               <p id="atlas-filter-status" role="status"></p>
               <button class="atlas-text-button" id="atlas-reset" type="button">Restablecer filtros</button>
             </fieldset>
+            </details>
             <div class="atlas-privacy" data-privacy-enable="map" data-privacy-focus="atlas-status" hidden>
               <button class="atlas-button" type="button" data-enable="Permitir mapa base" data-enabled="Mapa base permitido">Permitir mapa base</button>
               <small>Las teselas externas reciben el área visible y tu dirección IP.</small>

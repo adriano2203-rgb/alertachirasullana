@@ -169,14 +169,14 @@ function animateRoute(incoming, previous) {
   );
 }
 
-const compactNavigation = window.matchMedia('(max-width: 950px)');
+const compactNavigation = window.matchMedia('(max-width: 850px)');
 function setMobileMenu(open, restoreFocus = false, pointer = false) {
   const sidebar = $('#sidebar');
   const toggle = $('#mobile-menu');
   sidebar.toggleAttribute('data-motion', pointer);
   $('#sidebar-mask').toggleAttribute('data-motion', pointer);
   sidebar.classList.toggle('open', open);
-  sidebar.inert = compactNavigation.matches && !open;
+  sidebar.inert = !open;
   if (open) {
     sidebar.setAttribute('role','dialog');
     sidebar.setAttribute('aria-modal','true');
@@ -188,12 +188,18 @@ function setMobileMenu(open, restoreFocus = false, pointer = false) {
   toggle.setAttribute('aria-expanded', String(open));
   $('.workspace').inert = open;
   $('.skip-link').inert = open;
-  if (open) $('#close-menu').focus({preventScroll:true});
+  if (open) {
+    const close=$('#close-menu');
+    close.focus({preventScroll:true});
+    if(document.activeElement!==close)requestAnimationFrame(()=>{
+      if(sidebar.classList.contains('open'))close.focus({preventScroll:true});
+    });
+  }
   if (restoreFocus) toggle.focus({preventScroll:true});
 }
 function bindMobileMenu() {
   const sidebar = $('#sidebar');
-  sidebar.inert = compactNavigation.matches;
+  sidebar.inert = true;
   $('#mobile-menu').addEventListener('click', event => setMobileMenu(true, false, event.detail > 0));
   $('#close-menu').addEventListener('click', event => setMobileMenu(false, true, event.detail > 0));
   $('#sidebar-mask').addEventListener('click', event => setMobileMenu(false, true, event.detail > 0));
@@ -209,7 +215,7 @@ function bindMobileMenu() {
   });
   compactNavigation.addEventListener('change', event => {
     if (!event.matches && sidebar.classList.contains('open')) setMobileMenu(false);
-    sidebar.inert = event.matches && !sidebar.classList.contains('open');
+    sidebar.inert = !sidebar.classList.contains('open');
   });
   sidebar.addEventListener('click', event => {
     const link = event.target.closest('a[href^="#"]');
@@ -246,6 +252,7 @@ function linkNavigation(){
     if (active || containingView) link.setAttribute('aria-current', active?'page':'location');
     else link.removeAttribute('aria-current');
   });
+  $('#care-link').hidden = view==='inicio';
   $('#crumb-title').textContent = parent ? `${ROUTES[parent]} · ${ROUTES[view]}` : ROUTES[view];
   document.title = `${ROUTES[view]} · Alerta Chira`;
   if ($('#sidebar').classList.contains('open')) setMobileMenu(false, false, pointer);
@@ -258,7 +265,7 @@ function linkNavigation(){
   if (!motionReduced() && pointer && view !== 'inicio') animateRoute(incoming, previous);
   navigationHasMounted = true;
   window.dispatchEvent(new CustomEvent('chira-view-change',{
-    detail:{view},
+    detail:{view,pointer},
   }));
   if(view==='territorio'){
     if(openReport)$('#open-report').click();
@@ -1039,7 +1046,7 @@ function exportTracker(){
  return downloadPrivateBackup({project:'Alerta Chira',version:5,scope:'health',tracker,carePlan});
 }
 
-function renderPrevention(){const el=$('#prevention-options');el.innerHTML=precautions.map((p,i)=>`<label class="prevention-item"><input type="checkbox" data-prevent-index="${i}" ${prevention[i]?'checked':''}><span><strong>${esc(p.name)}</strong><small>${esc(p.detail)}</small></span></label>`).join('');const count=prevention.filter(Boolean).length;const percent=Math.round(100*count/6);$('#prevention-percent').textContent=`${percent}%`;$('#prevention-progress').style.width=`${percent}%`;$('#prevention-counter').textContent=`${count} de 6 acciones completadas`;}
+function renderPrevention(){const el=$('#prevention-options');el.innerHTML=precautions.map((p,i)=>`<label class="prevention-item"><input type="checkbox" data-prevent-index="${i}" ${prevention[i]?'checked':''}><span><strong>${esc(p.name)}</strong><small>${esc(p.detail)}</small></span></label>`).join('');const count=prevention.filter(Boolean).length;const percent=Math.round(100*count/6);$('#prevention-percent').textContent=`${percent}%`;$('#prevention-progress').style.width=`${percent}%`;$('#prevention-counter').textContent=`${count} de 6 acciones completadas`;$('#home-prevention-meter').value=count;$('#home-prevention-count').textContent=`${count} de 6 acciones marcadas en este equipo`;}
 function renderBrigades(){const el=$('#brigade-list');if(!brigades.length){el.innerHTML='<div class="empty-state"><strong>Sin actividades registradas</strong><p>Agrega una actividad de brigada para iniciar la bitácora.</p></div>';return;}el.innerHTML=[...brigades].reverse().map(b=>`<div class="brigade-entry"><div><strong>${esc(b.team)}</strong><small>${esc(b.date)} · ${Number(b.homes)} viviendas orientadas · ${Number(b.containers)} recipientes protegidos</small></div><button type="button" data-delete-brigade="${esc(b.id)}" aria-label="Eliminar actividad">${icon('trash')}</button></div>`).join('');}
 async function saveBrigade(event) {
   event.preventDefault();
@@ -1254,6 +1261,7 @@ async function deleteAll(){
  if(map){map.setView(cities[district],13,{animate:false});drawDistrictMarker();}
  window.AlertaChiraZones?.reset();
  renderReports();renderTracker();renderCarePlan();renderPrevention();renderBrigades();renderCommunityReports();clearEval();showWeather();
+ window.dispatchEvent(new Event('chira-district-change'));
  toast(remoteConfigured?'Datos locales borrados, sesión cerrada y eliminación remota verificada.':'Datos locales borrados; las copias remotas no son verificables en modo local.');
 }
 
