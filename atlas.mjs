@@ -195,6 +195,19 @@ function showContext(item,{focus=false}={}){
     body.replaceChildren(element('p',area?'Límite de referencia del distrito seleccionado.':
       'Explora el territorio o activa capas para consultar sus fuentes.'));
     if(area)body.append(...districtLinks(state.district));
+    else {
+      const districts=element('ul',undefined,{className:'atlas-district-shortcuts'});
+      for(const [code,name] of districtNames){
+        const row=element('li');
+        const shortcut=element('button',name,{type:'button'});
+        shortcut.addEventListener('click',()=>{
+          selectArea(code);
+          heading.focus({preventScroll:true});
+        });
+        row.append(shortcut);districts.append(row);
+      }
+      body.append(districts);
+    }
   }
   get('atlas-context-close').hidden=!item;
   if(focus){heading.focus({preventScroll:true});}
@@ -305,10 +318,19 @@ function drawGeometry(shapes){
 
 function pointIcon(group){
   const first=group[0];
-  const icon=element('span',group.length>1?String(group.length):{salud:'+',infraestructura:'◆',inundacion:'!' }[first.layer],
-    {className:'atlas-feature-icon'});
+  const icon=element('span',group.length>1?String(group.length):undefined,{className:'atlas-feature-icon'});
+  icon.setAttribute('aria-hidden','true');
   icon.dataset.layer=first.layer;
   if(group.length>1)icon.setAttribute('data-cluster','');
+  else {
+    const ns='http://www.w3.org/2000/svg';
+    const glyph=document.createElementNS(ns,'svg');
+    glyph.setAttribute('viewBox','0 0 24 24');
+    const mark=document.createElementNS(ns,'path');
+    const paths={salud:'M12 5v14M5 12h14',infraestructura:'m3 9 9-5 9 5M5 10v9m5-9v9m4-9v9m5-9v9M3 20h18',inundacion:'M2 9c3 3 5-3 8 0s5-3 8 0 3 0 4 0M2 15c3 3 5-3 8 0s5-3 8 0 3 0 4 0'};
+    mark.setAttribute('d',paths[first.layer]||'M9 12h6');
+    glyph.append(mark);icon.append(glyph);
+  }
   return L.divIcon({className:'atlas-pin',html:icon,iconSize:[32,32],iconAnchor:[16,16]});
 }
 

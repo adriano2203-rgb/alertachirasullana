@@ -1,3 +1,11 @@
+## 4.28.0 · Rediseño de navegación y espacios
+
+- Sustituye la barra lateral pública por una navegación horizontal y una barra táctil inferior con el menú Más. Mantiene los enlaces existentes y el contexto de distrito.
+- Portada de siete paneles con atención sanitaria, cartografía oficial, clima, avisos, corte epidemiológico fechado, progreso preventivo y Academy.
+- Búsqueda aproximada de herramientas y lecciones, resultados agrupados, accesos rápidos e historial local de enlaces abiertos.
+- Atlas abre el detalle al lado del mapa en escritorio y compacta los controles en móvil. Los tableros organizan sus filtros y navegación contextual según cada tarea.
+- Academy pone el progreso junto al acceso al curso y añade navegación entre las lecciones. Los orígenes y verificaciones se documentan en [DESIGN.md](DESIGN.md).
+
 ## 4.27.0 · Chira Academy
 
 - Aula gratuita con siete cursos de prevención, 21 lecciones breves, actividades guiadas, evaluaciones con retroalimentación y referencias oficiales.

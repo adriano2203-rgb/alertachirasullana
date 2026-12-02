@@ -9,7 +9,8 @@ AXE = Path(__file__).resolve().parents[1] / 'node_modules/axe-core/axe.min.js'
 ROUTES = (
     '/#inicio', '/#evaluacion', '/#territorio', '/#clima', '/#educacion', '/#instituciones',
     '/inteligencia.html', '/reporte.html', '/chira-360.html?distrito=200605', '/salud.html#situacion',
-    '/colegios.html', '/salud-facil.html',
+    '/colegios.html', '/salud-facil.html', '/atlas.html', '/sentinel.html', '/connect.html',
+    '/academy.html', '/academy.html#leccion/dengue/1', '/reporte-admin.html',
 )
 CSP = next(line.strip().split(': ',1)[1] for line in (AXE.parents[2]/'_headers').read_text().splitlines()
            if 'Content-Security-Policy:' in line)
@@ -35,20 +36,21 @@ with sync_playwright() as playwright:
     expect(desktop.locator('#product-map [data-active]')).to_have_attribute('data-district','200604')
     expect(desktop.locator('#product-profile-link')).to_have_attribute('href','./chira-360.html?distrito=200604')
 
-    toggle = desktop.get_by_role('button',name='Contraer navegación')
-    toggle.click()
-    expect(desktop.locator('body')).to_have_attribute('data-rail','collapsed')
-    expect(desktop.get_by_role('button',name='Expandir navegación')).to_be_focused()
-    assert desktop.locator('#sidebar').bounding_box()['width'] < 80
-    desktop.reload()
-    expect(desktop.locator('body')).to_have_attribute('data-rail','collapsed')
-    desktop.get_by_role('button',name='Expandir navegación').click()
+    expect(desktop.locator('#sidebar')).to_be_hidden()
+    menu = desktop.get_by_label('Herramientas de Territorio')
+    menu.press('Enter')
+    expect(desktop.locator('.chira-dropdown').get_by_role('link',name='Chira Sentinel')).to_be_visible()
+    desktop.keyboard.press('Escape')
+    expect(menu).to_be_focused()
+    expect(desktop.locator('.chira-dropdown').get_by_role('link',name='Chira Sentinel')).to_be_hidden()
+    expect(desktop.locator('#home-epidemiology')).to_contain_text('6')
+    expect(desktop.locator('#home-epidemiology')).to_contain_text('SE 44')
 
     desktop.keyboard.press('Control+k')
     dialog = desktop.get_by_role('dialog',name='Buscar herramientas')
     field = dialog.get_by_role('searchbox')
     expect(field).to_be_focused()
-    field.fill('epIdemiologica')
+    field.fill('epIdemiolgica')
     expect(dialog.get_by_role('link',name='Chira Intelligence')).to_be_visible()
     field.fill('🧪' * 35)
     expect(dialog.get_by_role('status')).to_contain_text('Sin coincidencias')
@@ -62,6 +64,14 @@ with sync_playwright() as playwright:
     field.fill('mapa del territorio')
     field.press('Enter')
     expect(desktop.locator('#territory-heading')).to_be_focused()
+    assert desktop.evaluate("JSON.parse(localStorage.getItem('alerta-chira-v2:tool-history'))")==['#territorio']
+    desktop.keyboard.press('Control+k')
+    expect(dialog.get_by_role('heading',name='Abiertos recientemente')).to_be_visible()
+    dialog.get_by_role('button',name='Borrar historial').click()
+    expect(field).to_be_focused()
+    field.fill('Como se transmite el denge')
+    expect(dialog.get_by_role('link',name='Cómo se transmite el dengue')).to_be_visible()
+    desktop.keyboard.press('Escape')
     borders = desktop.get_by_label('Límites distritales')
     expect(borders).to_be_enabled()
     expect(desktop.locator('#territory-map .leaflet-district-boundaries-pane path')).to_have_count(8)
@@ -75,7 +85,7 @@ with sync_playwright() as playwright:
     desktop.locator('[data-view="educacion"] a[href="#aprender"]').press('Enter')
     expect(desktop.locator('[data-view="aprender"] .quiz-card')).to_be_visible()
     assert errors==[],errors
-    print('PASS búsqueda global, foco, navegación compacta persistente, capas y ejercicio compartido')
+    print('PASS búsqueda global, foco, navegación horizontal y menú plegable, capas y ejercicio compartido')
 
     for width in (320,390,768,1366,1920):
         ctx=browser.new_context(viewport={'width':width,'height':900},is_mobile=width<600,has_touch=width<600,
@@ -90,16 +100,19 @@ with sync_playwright() as playwright:
                 expect(page.locator(f'.view.active[data-view="{route[2:]}"]')).to_be_visible()
             assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth'),(width,route)
         page.goto(BASE+'/#inicio')
-        if width<600:
-            expect(page.locator('#care-link .ico')).to_be_visible()
+        if width<=850:
+            expect(page.get_by_role('link',name='Ver centros de salud')).to_be_visible()
             n=page.get_by_role('navigation',name='Accesos rápidos en móvil')
             expect(n.get_by_role('link',name='Inicio')).to_have_attribute('aria-current','page')
-            n.get_by_role('link',name='Orientación').click()
-            expect(page.locator('#eval-heading')).to_be_focused()
+            n.get_by_role('link',name='Salud').click()
+            expect(page.locator('#ciudadania-heading')).to_be_focused()
+            expect(n.get_by_role('link',name='Salud')).to_have_attribute('aria-current','page')
+            n.get_by_role('button',name='Abrir menú').click()
+            expect(page.get_by_role('dialog',name='Navegación principal')).to_be_visible()
         else:
             expect(page.locator('.product-mobile-nav')).to_be_hidden()
         ctx.close()
-    print('PASS 12 interfaces en 320, 390, 768, 1366 y 1920 px')
+    print('PASS 18 interfaces en 320, 390, 768, 1366 y 1920 px')
 
     for theme in ('light','dark'):
         audit=browser.new_page(viewport={'width':390,'height':900},color_scheme=theme,

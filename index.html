@@ -29,7 +29,7 @@
   <script defer src="./datos-locales.js"></script>
   <script defer src="./respaldo-privado.js"></script>
   <script defer src="./ecosistemas.js"></script>
-  <script defer src="./app.js?v=4.22.1"></script>
+  <script defer src="./app.js?v=4.28.0"></script>
   <script defer src="./avisos-salud.js"></script>
   <script defer src="./salud-datos.js"></script>
   <link rel="stylesheet" href="./avisos-salud.css">
@@ -65,6 +65,7 @@
     <symbol id="ic-download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol>
     <symbol id="ic-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
     <symbol id="ic-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="ic-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.3"/><path d="M5 21v-2a5.2 5.2 0 0 1 5.2-5.2h3.6A5.2 5.2 0 0 1 19 19v2"/></symbol>
     <symbol id="ic-bars" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
     <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
     <symbol id="ic-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v11H3V10zm6 11v-8h6v8"/></symbol>
@@ -77,52 +78,75 @@
   </defs></svg>
 
   <div class="app-shell">
-    <div class="sidebar" id="sidebar" role="complementary" aria-label="Navegación principal">
-      <a class="brand" href="#inicio"><span class="brand-mark"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 31C18 6 43 5 52 31"/><path d="M8 31c12-9 19 9 31 0s12-5 13 0"/><path d="M13 43c12-9 21 7 34-3"/></svg></span><span><strong>Alerta Chira</strong><small>SULLANA · PIURA</small></span></a>
-      <button class="icon-button sidebar-close" id="close-menu" type="button" aria-label="Cerrar menú"><svg class="ico" aria-hidden="true"><use href="#ic-close"/></svg></button>
-      <nav class="nav-list ecosystem-nav" aria-label="Espacios de Alerta Chira" data-ecosystem-nav>
-        <a href="#inicio" data-nav="inicio" class="active"><svg class="ico" aria-hidden="true"><use href="#ic-home"/></svg><span>Inicio</span></a>
-      </nav>
-      <div class="sidebar-tools">
-        <a href="./mi-plan.html#mi-cuenta" data-cuenta-visible="visitante" hidden>Iniciar sesión</a>
-        <a href="./mi-plan.html#mi-cuenta" data-cuenta-visible="personal" hidden>Mi cuenta</a>
-        <div data-theme-control></div>
+    <div class="sidebar" id="sidebar" role="complementary" aria-label="Navegación principal" inert>
+      <div class="chira-drawer-head"><a class="brand" href="#inicio">Alerta Chira</a>
+        <button class="icon-button sidebar-close" id="close-menu" type="button" aria-label="Cerrar menú"><svg class="ico" aria-hidden="true"><use href="#ic-close"/></svg></button>
       </div>
-      <div class="side-spacer"></div>
-      <div class="sidebar-support"><span class="sidebar-support-icon"><svg class="ico"><use href="#ic-shield"/></svg></span><strong>Orientación en salud</strong><p>Consulta a un profesional del MINSA.</p><a href="tel:113">Llamar al 113 <svg class="ico"><use href="#ic-arrow"/></svg></a></div>
-      <div class="sidebar-foot"><span>Versión 4.27.0</span> <button class="icon-button" id="collapse-rail" type="button" aria-expanded="true" aria-controls="sidebar" aria-label="Contraer navegación"><svg class="ico" aria-hidden="true"><use href="#ic-chevron"/></svg></button></div>
+      <nav class="chira-drawer-links" aria-label="Más opciones" data-mobile-menu>
+        <a href="#educacion"><svg class="ico" aria-hidden="true"><use href="#ic-book"/></svg>Educación</a>
+        <a href="#instituciones"><svg class="ico" aria-hidden="true"><use href="#ic-shield"/></svg>Instituciones</a>
+        <a href="./mi-plan.html"><svg class="ico" aria-hidden="true"><use href="#ic-trend"/></svg>Mi plan de salud</a>
+        <a href="./privacidad.html#preferencias"><svg class="ico" aria-hidden="true"><use href="#ic-info"/></svg>Privacidad y cookies</a>
+        <a href="tel:113"><svg class="ico" aria-hidden="true"><use href="#ic-phone"/></svg>Llamar al 113</a>
+      </nav>
     </div>
     <div class="sidebar-mask" id="sidebar-mask" aria-hidden="true"></div>
     <div class="workspace">
-      <header class="topbar">
-        <button class="icon-button mobile-menu" id="mobile-menu" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="sidebar"><svg class="ico"><use href="#ic-bars"/></svg></button>
-        <a class="product-mobile-brand" href="#inicio" aria-label="Alerta Chira, inicio"><img src="./icon-192.png" width="26" height="26" alt=""><span>Alerta Chira</span></a>
-        <div class="breadcrumb" aria-live="polite" aria-atomic="true"><span>Alerta Chira</span><svg class="ico"><use href="#ic-chevron"/></svg><strong id="crumb-title">Inicio</strong></div>
-        <div class="topbar-actions"><button type="button" class="product-search" data-product-search aria-label="Buscar herramientas" aria-keyshortcuts="Control+K Meta+K"><svg class="ico" aria-hidden="true"><use href="#ic-search"/></svg><span>Buscar herramientas</span></button><span class="status-dot" aria-hidden="true"></span><span class="topbar-status" id="connection-label" role="status" aria-live="polite">Comprobando conexión</span><span class="topbar-divider"></span><a class="button primary header-care" aria-label="Buscar atención" id="care-link" data-care-link href="./salud.html#lugares"><svg class="ico" aria-hidden="true"><use href="#ic-pin"/></svg><span>Buscar atención</span></a><label class="district-control" for="district-select"><svg class="ico"><use href="#ic-pin"/></svg><select id="district-select" aria-label="Seleccionar distrito"><option>Sullana</option><option>Bellavista</option><option>Marcavelica</option><option>Querecotillo</option><option>Salitral</option><option>Lancones</option><option>Ignacio Escudero</option><option>Miguel Checa</option></select><svg class="ico chev"><use href="#ic-chevron"/></svg></label></div>
+      <header class="chira-public-header">
+        <div class="chira-top">
+          <a class="chira-wordmark" href="#inicio"><span class="brand-mark"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 31C18 6 43 5 52 31"/><path d="M8 31c12-9 19 9 31 0s12-5 13 0"/><path d="M13 43c12-9 21 7 34-3"/></svg></span><span><strong>Alerta Chira</strong><small>Sullana, Piura</small></span></a>
+          <nav class="chira-horizontal" aria-label="Espacios de Alerta Chira" data-ecosystem-nav>
+            <a href="#inicio" data-nav="inicio" aria-current="page">Inicio</a>
+          </nav>
+          <div class="topbar-actions chira-utilities">
+            <div class="chira-search-control">
+              <button type="button" class="product-search" data-product-search aria-label="Buscar herramientas" aria-keyshortcuts="Control+K Meta+K"><svg class="ico" aria-hidden="true"><use href="#ic-search"/></svg><span>Buscar herramientas</span></button>
+              <kbd aria-hidden="true">Ctrl K</kbd>
+            </div>
+            <span class="status-dot" aria-hidden="true"></span><span class="topbar-status" id="connection-label" role="status" aria-live="polite">Comprobando conexión</span>
+            <details class="chira-account chira-disclosure">
+              <summary aria-label="Cuenta y preferencias"><svg class="ico" aria-hidden="true"><use href="#ic-user"/></svg></summary>
+              <div class="chira-dropdown">
+                <a href="./mi-plan.html#mi-cuenta" data-cuenta-visible="visitante" hidden>Iniciar sesión</a>
+                <a href="./mi-plan.html?crear=1#mi-cuenta" data-cuenta-visible="visitante" hidden>Crear cuenta</a>
+                <a href="./mi-plan.html#mi-cuenta" data-cuenta-visible="personal" hidden>Mi cuenta</a>
+                <a href="./mi-plan.html">Mi plan de salud</a>
+                <a href="#instituciones" data-nav="instituciones">Instituciones</a>
+                <a href="./privacidad.html#preferencias">Privacidad y cookies</a>
+                <div data-theme-control></div>
+              </div>
+            </details>
+          </div>
+        </div>
+        <div class="chira-context"><div>
+          <span class="chira-current"><span>Alerta Chira</span><svg class="ico" aria-hidden="true"><use href="#ic-chevron"/></svg><strong id="crumb-title">Inicio</strong></span>
+          <div class="chira-context-actions">
+            <a id="care-link" class="chira-context-care" href="./salud.html#lugares" data-care-link hidden aria-label="Buscar atención"><svg class="ico" aria-hidden="true"><use href="#ic-heart"/></svg><span>Buscar atención</span></a>
+            <label class="district-control" for="district-select"><svg class="ico"><use href="#ic-pin"/></svg><select id="district-select" aria-label="Seleccionar distrito"><option>Sullana</option><option>Bellavista</option><option>Marcavelica</option><option>Querecotillo</option><option>Salitral</option><option>Lancones</option><option>Ignacio Escudero</option><option>Miguel Checa</option></select><svg class="ico chev"><use href="#ic-chevron"/></svg></label>
+          </div>
+        </div></div>
       </header>
-      <nav class="product-mobile-nav" aria-label="Accesos rápidos en móvil">
+      <nav class="product-mobile-nav chira-tabbar" aria-label="Accesos rápidos en móvil">
         <a href="#inicio" data-mobile-nav="inicio"><svg class="ico" aria-hidden="true"><use href="#ic-home"/></svg>Inicio</a>
-        <a href="#evaluacion" data-mobile-nav="evaluacion"><svg class="ico" aria-hidden="true"><use href="#ic-heart"/></svg>Orientación</a>
-        <a href="#territorio" data-mobile-nav="territorio"><svg class="ico" aria-hidden="true"><use href="#ic-map"/></svg>Mapa</a>
-        <a href="#clima" data-mobile-nav="clima"><svg class="ico" aria-hidden="true"><use href="#ic-cloud"/></svg>Clima</a>
+        <a href="#ciudadania" data-mobile-nav="ciudadania"><svg class="ico" aria-hidden="true"><use href="#ic-heart"/></svg>Salud</a>
+        <a href="#inteligencia-territorial" data-mobile-nav="inteligencia-territorial"><svg class="ico" aria-hidden="true"><use href="#ic-map"/></svg>Territorio</a>
+        <a href="#participacion-comunitaria" data-mobile-nav="participacion-comunitaria"><svg class="ico" aria-hidden="true"><use href="#ic-people"/></svg>Comunidad</a>
+        <button id="mobile-menu" type="button" aria-label="Más: abrir menú" aria-expanded="false" aria-controls="sidebar" data-mobile-nav="mas"><svg class="ico" aria-hidden="true"><use href="#ic-bars"/></svg>Más</button>
       </nav>
       <main id="content" tabindex="-1">
         <!-- INICIO -->
         <section class="view active product-home" data-view="inicio" aria-labelledby="home-heading">
-          <header class="product-heading">
-            <div>
-              <div class="product-kicker"><svg class="ico" aria-hidden="true"><use href="#ic-pin"/></svg> Sullana, Piura</div>
-              <h1 id="home-heading">Salud y prevención en Sullana</h1>
-              <p>Encuentra atención y consulta lo que ocurre en tu distrito.</p>
-            </div>
+          <header class="product-heading chira-intro">
+            <div><h1 id="home-heading">Salud y prevención en Sullana</h1>
+              <p>Encuentra atención, consulta lo que ocurre en tu distrito y aprende a cuidarte.</p></div>
             <time id="today-label"></time>
           </header>
 
-          <div class="product-dashboard">
+          <div class="product-dashboard chira-bento">
             <section class="product-panel care-overview" aria-labelledby="home-care-title">
               <div class="product-panel-head">
                 <span class="product-glyph"><svg class="ico" aria-hidden="true"><use href="#ic-heart"/></svg></span>
-                <h2 id="home-care-title">Atención y orientación</h2>
+                <h2 id="home-care-title">Orientación sanitaria</h2>
               </div>
               <div class="urgent-band">
                 <div><strong>¿Necesitas atención urgente?</strong><p>Si hay una emergencia, llama al 106.</p></div>
@@ -141,6 +165,23 @@
               </div>
             </section>
 
+            <section class="product-panel territorial-overview" aria-labelledby="home-territory-title">
+              <div class="territory-overview-copy">
+                <div class="product-panel-head">
+                  <span class="product-glyph"><svg class="ico" aria-hidden="true"><use href="#ic-map"/></svg></span>
+                  <h2 id="home-territory-title">Panorama territorial</h2>
+                </div>
+                <p class="chira-map-lead">Ocho distritos, un territorio</p>
+                <p id="product-map-caption">Límites distritales de referencia</p>
+                <div class="product-inline">
+                  <a href="./atlas.html" class="product-link">Abrir Chira Atlas <svg class="ico" aria-hidden="true"><use href="#ic-arrow"/></svg></a>
+                  <a id="product-profile-link" href="./chira-360.html">Perfil distrital</a>
+                  <a id="product-carto-source" href="https://ws.mineco.gob.pe/server/rest/services/cartografia_base_limites/MapServer/3">MEF · INEI</a>
+                </div>
+              </div>
+              <div class="territory-overview-map" aria-hidden="true"><svg id="product-map" viewBox="0 0 560 400" hidden></svg></div>
+            </section>
+
             <section class="product-panel local-weather" aria-labelledby="home-weather-title">
               <div class="product-panel-head">
                 <span class="product-glyph"><svg class="ico" aria-hidden="true"><use href="#ic-cloud"/></svg></span>
@@ -156,46 +197,51 @@
               </div>
             </section>
 
-            <section class="product-panel territorial-overview" aria-labelledby="home-territory-title">
-              <div class="territory-overview-copy">
-                <div class="product-panel-head">
-                  <span class="product-glyph"><svg class="ico" aria-hidden="true"><use href="#ic-map"/></svg></span>
-                  <h2 id="home-territory-title">Tu distrito en el mapa</h2>
-                </div>
-                <a class="territory-count" id="product-profile-link" href="./chira-360.html"><strong>8</strong><span>distritos de la<br>provincia de Sullana</span></a>
-                <p id="product-map-caption">Límites distritales de referencia</p>
-                <div class="product-inline">
-                  <a href="./atlas.html" class="product-link">Abrir Chira Atlas <svg class="ico" aria-hidden="true"><use href="#ic-arrow"/></svg></a>
-                  <a id="product-carto-source" href="https://ws.mineco.gob.pe/server/rest/services/cartografia_base_limites/MapServer/3">MEF · INEI</a>
-                </div>
-              </div>
-              <div class="territory-overview-map" aria-hidden="true"><svg id="product-map" viewBox="0 0 560 400" hidden></svg></div>
-            </section>
-
             <section class="product-panel home-notices" aria-labelledby="home-notices-title">
               <div class="product-panel-head">
                 <span class="product-glyph"><svg class="ico" aria-hidden="true"><use href="#ic-info"/></svg></span>
                 <h2 id="home-notices-title">Avisos oficiales</h2>
               </div>
+              <div id="home-notice-publication" hidden></div>
               <button class="button outline" id="home-notices-query" type="button">Consultar avisos vigentes</button>
               <div id="home-live-notices" hidden>
                 <p role="status" tabindex="-1">Comprobando avisos vigentes…</p>
                 <div data-avisos-list class="notice-live-list"></div>
                 <button class="button outline" type="button" data-avisos-retry hidden>Volver a consultar avisos</button>
               </div>
-              <div id="home-notice-publication" hidden></div>
               <a href="./salud.html#avisos" class="product-link">Ver avisos y fuentes <svg class="ico" aria-hidden="true"><use href="#ic-arrow"/></svg></a>
+            </section>
+            <section class="product-panel chira-surveillance" aria-labelledby="home-surveillance-title">
+              <div class="product-panel-head">
+                <span class="product-glyph"><svg class="ico" aria-hidden="true"><use href="#ic-trend"/></svg></span>
+                <h2 id="home-surveillance-title">Situación epidemiológica</h2>
+              </div>
+              <p>Dengue y leptospirosis</p>
+              <p class="chira-panel-note" id="home-epidemiology">Consulta las publicaciones de vigilancia y su fecha de corte.</p>
+              <a href="./inteligencia.html#vigilancia" class="product-link">Consultar vigilancia <svg class="ico" aria-hidden="true"><use href="#ic-arrow"/></svg></a>
+            </section>
+
+            <section class="product-panel chira-prevention" aria-labelledby="home-prevention-title">
+              <div class="product-panel-head">
+                <span class="product-glyph"><svg class="ico" aria-hidden="true"><use href="#ic-shield"/></svg></span><h2 id="home-prevention-title">Prevención en casa</h2>
+              </div>
+              <p>Revisa, tapa y limpia los recipientes donde se acumula agua.</p>
+              <progress id="home-prevention-meter" max="6" value="0" aria-label="Acciones preventivas completadas"></progress>
+              <p id="home-prevention-count" class="chira-panel-note">0 de 6 acciones marcadas en este equipo</p>
+              <a href="#comunidad" class="product-link">Abrir lista de prevención <svg class="ico" aria-hidden="true"><use href="#ic-arrow"/></svg></a>
+            </section>
+
+            <section class="product-panel chira-education" aria-labelledby="home-education-title">
+              <div>
+                <div class="product-panel-head"><span class="product-glyph"><svg class="ico" aria-hidden="true"><use href="#ic-book"/></svg></span><h2 id="home-education-title">Chira Academy</h2></div>
+                <p>Cursos de prevención, ejercicios prácticos y misiones de brigada.</p>
+                <a href="./academy.html" class="product-link">Ver cursos <svg class="ico" aria-hidden="true"><use href="#ic-arrow"/></svg></a>
+              </div>
+              <img src="./assets/academy/patio-piura.webp" width="900" height="600" loading="lazy" decoding="async" alt="">
             </section>
           </div>
 
-          <section class="product-modules" aria-labelledby="home-modules-title">
-            <h2 id="home-modules-title">Herramientas destacadas</h2>
-            <div class="product-module-grid">
-              <a class="product-module" href="./inteligencia.html"><span class="product-glyph"><svg class="ico" aria-hidden="true"><use href="#ic-trend"/></svg></span><span><strong>Chira Intelligence</strong><small>Vigilancia y comparación distrital</small></span><svg class="ico task-arrow" aria-hidden="true"><use href="#ic-arrow"/></svg></a>
-              <a class="product-module" href="./reporte.html"><span class="product-glyph"><svg class="ico" aria-hidden="true"><use href="#ic-pin"/></svg></span><span><strong>Chira Report</strong><small>Registro y seguimiento de incidencias</small></span><svg class="ico task-arrow" aria-hidden="true"><use href="#ic-arrow"/></svg></a>
-              <a class="product-module" href="./salud-facil.html" data-privacy-return data-easy-link><span class="product-glyph"><svg class="ico" aria-hidden="true"><use href="#ic-book"/></svg></span><span><strong>Salud fácil</strong><small>Guías con audio y lectura adaptable</small></span><svg class="ico task-arrow" aria-hidden="true"><use href="#ic-arrow"/></svg></a>
-            </div>
-          </section>
+
 
           <section class="privacy-notice privacy-box" data-privacy-notice hidden aria-labelledby="privacy-notice-title">
             <h2 id="privacy-notice-title">Privacidad y cookies</h2>
@@ -207,26 +253,14 @@
             </div>
           </section>
 
-          <div class="home-index">
-            <div class="home-account-links" aria-label="Mi salud y mi cuenta">
-              <a href="./mi-plan.html"><svg class="ico" aria-hidden="true"><use href="#ic-trend"/></svg> Mi plan de salud</a>
-              <a href="./mi-plan.html#mi-cuenta" data-cuenta-visible="visitante" hidden>Iniciar sesión</a>
-              <a href="./mi-plan.html?crear=1#mi-cuenta" data-cuenta-visible="visitante" hidden>Crear cuenta</a>
-              <a href="./mi-plan.html#mi-cuenta" data-cuenta-visible="personal" hidden>Mi cuenta</a>
+          <section class="chira-community-note" aria-labelledby="home-resources-title">
+            <div>
+              <h2 id="home-resources-title" tabindex="-1">Tu comunidad</h2>
+              <p><strong id="home-reports">0</strong> observaciones guardadas en este equipo.</p>
             </div>
-            <button class="home-jump" type="button" data-home-jump>Explorar los espacios <svg class="ico" aria-hidden="true"><use href="#ic-down"/></svg></button>
-          </div>
-
-          <section class="home-resources" aria-labelledby="home-resources-title">
-            <h2 class="home-section-title" id="home-resources-title" tabindex="-1">Explora Alerta Chira</h2>
-            <ul class="ecosystem-directory" data-ecosystem-index></ul>
-            <noscript><p>Activa JavaScript para utilizar el mapa y las herramientas interactivas.</p></noscript>
+            <a href="./reporte.html" data-privacy-return class="product-link">Registrar o consultar una incidencia <svg class="ico" aria-hidden="true"><use href="#ic-arrow"/></svg></a>
           </section>
-          <div class="product-home-footer">
-            <a href="./barrio.html">Guía del barrio</a>
-            <a href="./salud.html#situacion">Situación sanitaria</a>
-            <a href="#territorio">Reportes locales en este equipo <strong id="home-reports">0</strong></a>
-          </div>
+          <noscript><p>Activa JavaScript para usar el mapa y las herramientas interactivas.</p></noscript>
         </section>
 
         <div data-ecosystem-views></div>
@@ -368,7 +402,7 @@
         <!-- PROYECTO -->
         <section class="view" data-view="proyecto" aria-labelledby="about-heading"><div class="page-heading"><div><h1 id="about-heading">Tecnología con un <em>propósito.</em></h1><p>Alerta Chira es una iniciativa educativa que busca facilitar la prevención en la provincia de Sullana.</p></div></div><div class="about-grid"><div class="surface about-intro"><span class="mini-icon teal"><svg class="ico"><use href="#ic-shield"/></svg></span><h2>Qué hacemos</h2><p>Reunimos herramientas de orientación de síntomas, datos meteorológicos, registros personales y acciones de prevención en una sola aplicación accesible desde el navegador.</p><p>La información epidemiológica oficial aún no está integrada automáticamente. Las observaciones pueden enviarse voluntariamente a Supabase, donde esperan moderación antes de que una versión minimizada aparezca en el mapa comunitario.</p></div><div class="surface about-intro"><span class="mini-icon amber"><svg class="ico"><use href="#ic-info"/></svg></span><h2>Qué no hacemos</h2><p>No ofrecemos diagnósticos clínicos, predicciones de casos, probabilidades médicas individuales, tratamientos personalizados ni alertas sanitarias oficiales.</p><p>Los porcentajes de la evaluación son un índice educativo de coincidencia de patrones que no ha sido validado clínicamente.</p></div></div><div class="surface transparency"><h3>Cómo funciona la información</h3><div class="trans-row"><span>Clima actual y pronóstico</span><strong>Open-Meteo (cuando hay conexión)</strong></div><div class="trans-row"><span>Evaluación de síntomas</span><strong>Reglas educativas locales, sin validación clínica</strong></div><div class="trans-row"><span>Registros y seguimiento</span><strong>Locales; solo observaciones ambientales elegidas se envían a Supabase</strong></div><div class="trans-row"><span>Vigilancia epidemiológica</span><strong><a href="./salud.html#situacion">Publicaciones oficiales y corte histórico por distrito</a></strong></div><div class="trans-row"><span>Ubicación</span><strong>Se solicita permiso; envío de ubicación aproximada solo con autorización</strong></div></div><div class="surface methodology" id="metodologia"><div class="section-heading compact"><div><span class="tiny-tag">TRANSPARENCIA DE LA CALCULADORA</span><h3>Cómo se calculan los indicadores</h3><p>Explicación del método, sus límites y fuentes clínicas para consultar.</p></div></div><div class="method-grid"><article><strong>1. Respuestas seleccionadas</strong><p>El sistema suma pesos educativos definidos para cada síntoma y exposición. Las señales de alarma se examinan por separado.</p></article><article><strong>2. Índice comparativo</strong><p>Cada resultado equivale a puntos obtenidos / puntos máximos de su propia lista × 100. No se comparan poblaciones ni se usa una prueba de laboratorio.</p></article><article><strong>3. Orientación segura</strong><p>Un porcentaje bajo no excluye ninguna enfermedad. Los signos de alarma o condiciones especiales priorizan la búsqueda de atención.</p></article></div><p class="method-note"><strong>Importante:</strong> estos pesos son creados para educación y NO tienen validación clínica. Las fuentes describen síntomas, no respaldan la fórmula matemática. <a href="https://www.gob.pe/41804-que-es-el-dengue-sintomas-y-signos" target="_blank" rel="noopener noreferrer">MINSA: dengue</a> · <a href="https://www.cdc.gov/leptospirosis/es/about/index.html" target="_blank" rel="noopener noreferrer">CDC: leptospirosis</a> · <a href="https://www.cdc.gov/dengue/es/treatment/manejo-del-dengue.html" target="_blank" rel="noopener noreferrer">CDC: cuidados</a></p></div><div class="surface data-tools"><div><h3>Privacidad y control de datos</h3><p>La evaluación de síntomas nunca se guarda. El seguimiento y las actividades permanecen locales. Solo los reportes ambientales que autorices se envían a Supabase y necesitan moderación. Puedes exportar, restaurar y borrar tus datos del navegador. La copia de respaldo puede incluir el seguimiento de salud; para borrar observaciones enviadas se requiere la sesión anónima original y conexión. Borrar los datos del navegador sin usar los controles de Alerta Chira no elimina copias remotas. Las copias importadas conservan referencias remotas compatibles, pero los envíos pendientes NO se reactivan automáticamente; la sesión original es necesaria para confirmar eliminaciones.</p></div><div class="data-tool-buttons"><label class="button outline file-import" for="import-all"><svg class="ico"><use href="#ic-download"/></svg> Restaurar copia <input type="file" id="import-all" accept=".json,application/json" hidden></label><label class="backup-private"><input type="checkbox" id="export-private"> Cifrar e incluir seguimiento y ubicaciones</label><button type="button" class="button outline" id="export-all"><svg class="ico"><use href="#ic-download"/></svg> Exportar mis datos</button><button type="button" class="button danger-outline" id="delete-all"><svg class="ico"><use href="#ic-trash"/></svg> Borrar mis datos</button></div></div><p class="privacy-hint" style="margin:20px 0"><a href="./privacidad.html">Privacidad, datos guardados y limitaciones del servicio</a> · La activación comunitaria requiere verificaciones técnicas adicionales</p><div class="about-bottom">Proyecto educativo independiente · Sullana, Piura, Perú <span>·</span> Versión 4.27.0 · Comunidad desactivada hasta validación</div></section>
       </main>
-      <footer class="site-footer"><span>Alerta Chira · Provincia de Sullana</span><span>Uso educativo · No sustituye atención médica</span><a href="tel:113">Línea 113 Salud</a><a href="./terminos.html">Términos</a><a href="./privacidad.html#preferencias">Privacidad y cookies</a><span role="status" data-privacy-feedback></span></footer>
+      <footer class="site-footer"><span>Alerta Chira · Provincia de Sullana · 4.28.0</span><span>Uso educativo · No sustituye atención médica</span><a href="tel:113">Línea 113 Salud</a><a href="./terminos.html">Términos</a><a href="./privacidad.html#preferencias">Privacidad y cookies</a><span role="status" data-privacy-feedback></span></footer>
     </div>
   </div>
   <dialog id="consult-dialog" aria-labelledby="consult-title" class="consult-dialog">

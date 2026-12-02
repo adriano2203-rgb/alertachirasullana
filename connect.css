@@ -150,3 +150,15 @@
 @media (prefers-reduced-motion:no-preference) {
   .connect :is(.connect-button,.connect-primary):active { transform:scale(.983); }
 }
+
+.connect-shell .connect-heading { background:var(--product-surface); padding:clamp(13px,2.2vw,23px); border:1px solid var(--product-line); border-radius:var(--product-radius); }
+.connect-shell .connect-heading h1 { font-size:clamp(1.9rem,4vw,3rem); letter-spacing:-.043em; }
+.connect-rail nav { border-bottom:1px solid var(--product-line); padding-block:0 7px; }
+.connect-overview .connect-intro { background:var(--product-tint); }
+.connect-overview .connect-map { border-radius:var(--product-radius); background:var(--product-surface); }
+.connect-section-head p { color:var(--product-muted); }
+@media (min-width:950px) {
+  .connect-shell .connect-heading { margin-bottom:16px; }
+  .connect-rail { border:1px solid var(--product-line); padding:8px; border-radius:var(--product-radius); background:var(--product-surface); }
+  .connect-rail nav { border:0; padding:0; }
+}

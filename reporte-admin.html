@@ -21,7 +21,7 @@
   <script type="module" src="./alerts-nav.mjs"></script>
   <script type="module" src="./producto.mjs"></script>
 </head>
-<body class="report-page product-page">
+<body class="report-page product-page chira-admin">
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <header class="masthead"><div class="wrap header-inner">
     <a class="brand" href="./reporte.html">Chira Report</a>
@@ -29,6 +29,13 @@
   </div></header>
   <main class="wrap" id="contenido" tabindex="-1">
     <header class="report-intro"><h1>Moderación de incidencias</h1><p>Acceso con una cuenta autorizada y su autenticador de dos pasos.</p></header>
+    <div class="chira-dashboard-grid">
+      <nav class="chira-admin-nav" aria-label="Administración">
+        <a href="./reporte-admin.html" aria-current="page">Moderación de incidencias</a>
+        <a href="./colegios.html#avisos-admin">Avisos y colegios</a>
+        <a href="./sentinel-admin.html">Reglas de Sentinel</a>
+      </nav>
+      <div class="chira-dashboard-workspace">
     <p id="staff-status" class="report-note" role="status">El panel centralizado está desactivado.</p>
     <form id="staff-login" class="report-form" hidden>
       <label for="staff-email">Correo<input id="staff-email" type="email" required autocomplete="username" maxlength="240"></label>
@@ -58,6 +65,8 @@
       <div id="staff-items"></div>
       <button id="staff-more" class="button secondary" type="button" hidden>Cargar más incidencias</button>
     </section>
+      </div>
+    </div>
   </main>
 </body>
 </html>

@@ -24,7 +24,7 @@
   <script type="module" src="./alerts-nav.mjs"></script>
   <script type="module" src="./producto.mjs"></script>
 </head>
-<body class="intel product-page">
+<body class="intel product-page chira-analytics">
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <header class="masthead">
     <div class="wrap header-inner">
@@ -40,6 +40,7 @@
     </header>
 
     <noscript><p>Activa JavaScript para usar los filtros y gráficos. Las <a href="./salud.html#situacion">fuentes de vigilancia</a> también están en el directorio sanitario.</p></noscript>
+    <div class="chira-dashboard-grid">
     <div id="intel-controls" class="intel-controls" hidden>
       <label for="intel-district">Distrito<select id="intel-district"></select></label>
       <nav aria-label="Secciones de Chira Intelligence">
@@ -47,6 +48,7 @@
       </nav>
     </div>
 
+    <div class="chira-dashboard-workspace">
     <section id="vigilancia" class="intel-section" aria-labelledby="epi-heading">
       <header class="intel-section-head">
         <div><p class="intel-kind">Vigilancia oficial</p><h2 id="epi-heading">Evolución epidemiológica</h2></div>
@@ -120,6 +122,8 @@
       </ul>
       <p>Las semanas sin información se conservan como «Sin dato». Este tablero no calcula probabilidades de infección ni predicciones clínicas.</p>
     </details>
+    </div>
+    </div>
   </main>
   <footer class="wrap intel-footer"><a href="./index.html#inteligencia-territorial">Inteligencia territorial</a><a href="./privacidad.html">Privacidad y cookies</a></footer>
 </body>
