@@ -12,6 +12,7 @@ const inflightAudio=new Map();
 const privatePages=new Set(['colegios','mi-plan','reporte-admin','academy-docente','sentinel-admin']);
 const versioned=path=>/\.(?:css|woff2|m?js|png|webp)$/.test(path);
 const runtimePublic=new Set(['sentinel-snapshot']);
+// External map tiles and private API queries never enter the downloadable inventory.
 const noCache=/\b(?:no-store|private)\b/i;
 
 function cacheable(response,path){

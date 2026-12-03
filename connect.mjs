@@ -74,7 +74,10 @@ async function togglePublicMap(){
   mapCanvas.hidden=opening;
   button.setAttribute('aria-expanded',String(opening));
   button.textContent=opening?'Cerrar mapa interactivo':'Explorar mapa interactivo';
-  if(!opening)return;
+  if(!opening){
+    interactiveMap?.remove();interactiveMap=null;interactiveLayer=null;
+    return;
+  }
   button.disabled=true;
   try{
     const {loadLeaflet,mapBase,fitTerritory,territoryData}=await import('./cartografia.mjs');
@@ -93,7 +96,9 @@ async function togglePublicMap(){
         })
       }).addTo(interactiveMap);
       mapBase(interactiveMap,L,message=>{by('connect-base-status').textContent=message;});
-      new ResizeObserver(()=>interactiveMap.invalidateSize({pan:false})).observe(by('connect-leaflet'));
+      const observer=new ResizeObserver(()=>interactiveMap?.invalidateSize({pan:false}));
+      observer.observe(by('connect-leaflet'));
+      interactiveMap.once('unload',()=>observer.disconnect());
     }
     displayedDistrict=undefined;
     drawMap();

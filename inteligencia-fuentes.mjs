@@ -148,7 +148,7 @@ export function createDistrictWeather({currentDistrict,storage,render}) {
 
   async function update({force=false}={}) {
     const id=currentDistrict();
-    if(current?.district===id&&canFetch()&&navigator.onLine&&!document.hidden)return;
+    if(current?.district===id&&canFetch()&&navigator.onLine&&!window.AlertaChiraMode?.local&&!document.hidden)return;
     current?.abort();
     current=null;
     if(!canFetch()){

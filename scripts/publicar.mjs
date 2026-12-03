@@ -123,6 +123,16 @@ for(const [path,data] of buildOpen(catalog,health,barrio)){
   catalog.set(path,bytes);
 }
 
+// Preserve cascade order and let the first paint use one local stylesheet.
+const homeStyles=[];
+const entryHTML=catalog.get('index.html').toString().replace(/<link rel="stylesheet" href="\.\/([^"?]+)(?:\?[^"]*)?">/g,(_,path)=>{
+  const text=catalog.get(path).toString();
+  homeStyles.push(path==='assets/fonts/fonts.css'?text.replaceAll('url(./','url(./assets/fonts/'):text);
+  return homeStyles.length===1?'<link rel="stylesheet" href="./inicio-core.css">':'';
+});
+catalog.set('index.html',Buffer.from(entryHTML));
+catalog.set('inicio-core.css',Buffer.from(homeStyles.join('\n')));
+
 const {version}=JSON.parse(await readFile(resolve(source,'package.json'),'utf8'));
 const commit = process.env.CF_PAGES_COMMIT_SHA || process.env.GITHUB_SHA || '';
 const revision = /^[0-9a-f]{40}$/i.test(commit) ? commit : null;
