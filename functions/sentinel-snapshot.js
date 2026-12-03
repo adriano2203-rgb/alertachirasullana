@@ -9,7 +9,7 @@ export async function onRequestGet(){
     const signal=AbortSignal.timeout(4500);
     reason='provider-network';
     const result=await fetch(upstream,{
-      redirect:'error',signal,cf:{cacheEverything:true,cacheTtl:300},
+      redirect:'manual',signal,cf:{cacheEverything:true,cacheTtl:300},
     });
     reason=result.ok?'size':'provider-'+result.status;
     if(!result.ok||Number(result.headers.get('Content-Length'))>maxBytes)throw new Error('Corte no disponible.');
