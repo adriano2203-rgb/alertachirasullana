@@ -606,3 +606,11 @@ body.product-page { min-height:100dvh; }
 .core-hourly .core-table-scroll {max-height:20rem}.core-weather-extra dd {margin:0;font-weight:700}.core-weather-extra dt {font-size:.85rem}
 .core-table-scroll {font-variant-numeric:tabular-nums}
 @media(max-width:680px){.core-health,.core-territory,.core-community,.core-school,.core-reading {grid-template-columns:1fr}.core-follow dl>div{display:block}.core-follow dd{margin-top:3px}.core-table-scroll :is(td,th){padding:9px 6px}}
+
+.chira-tabbar[data-no-tab]::before {visibility:hidden}
+.core-menu-trigger {display:none}
+@media(max-width:850px){
+  .product-shell .core-menu-trigger {display:grid;place-items:center;min-width:44px;min-height:44px;border:0;border-radius:8px;background:var(--product-surface);color:var(--product-accent)}
+}
+@media(max-width:355px){.chira-top .chira-wordmark small{display:none}.chira-top .chira-utilities{gap:2px}}
+@media(max-width:365px){.chira-top .chira-wordmark .brand-mark{display:none}}

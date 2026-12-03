@@ -928,7 +928,10 @@ function showWeather(){
   $('#weather-cloud').textContent=weatherValue(current?.cloud_cover,'%');
   const recent=(weatherData?.hours||[]).filter(row=>row.time<=weatherData.modelTime);
   const last24=recent.slice(-24);
-  $('#weather-recent').textContent=last24.length===24&&last24.every(row=>Number.isFinite(row.precipitation))?
+  const continuous=last24.length===24&&last24.every((row,index)=>Number.isFinite(row.precipitation)&&
+    (index===0||Date.parse(row.time+':00-05:00')-Date.parse(last24[index-1].time+':00-05:00')===3600000))&&
+    last24.at(-1).time.slice(0,13)===weatherData.modelTime.slice(0,13);
+  $('#weather-recent').textContent=continuous?
     weatherValue(last24.reduce((total,row)=>total+row.precipitation,0),' mm',1)+' estimados en 24 h':'Sin 24 horas completas';
   $('#weather-query-time').textContent=entry?'Consulta del '+new Date(entry.fetchedAt).toLocaleString('es-PE',{timeZone:'America/Lima'})+' (Perú).':'';
   renderHourly();

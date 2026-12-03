@@ -314,7 +314,8 @@ function mountHome(){
     const group=window.AlertaChiraEcosistemas.parents[view]||view;
     const bar=document.querySelector('.chira-tabbar');
     const tabs=[...bar.querySelectorAll('[data-mobile-nav]')];
-    const active=tabs.find(tab=>tab.dataset.mobileNav===group)||tabs.at(-1);
+    const active=tabs.find(tab=>tab.dataset.mobileNav===group);
+    bar.toggleAttribute('data-no-tab',!active);
     bar.toggleAttribute('data-tab-motion',pointer);
     bar.style.setProperty('--active-tab',tabs.indexOf(active));
     for(const tab of tabs){

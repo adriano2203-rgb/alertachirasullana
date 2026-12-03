@@ -49,7 +49,7 @@ function renderSources(){
     item.append(element('strong',layer.title+' · '+kinds[layer.kind]),element('p',descriptions[key]),
       sourceLink(sources[key]));
     if(key==='agua')item.append(' · ',element('a','Datos ODbL del Atlas',{href:'./assets/territorio/atlas-agua.json'}));
-    if(key==='avisos')item.append(element('p',weatherCredit+' · '),element('a','Términos de SENAMHI',{href:'https://www.senamhi.gob.pe/?p=terminos-condiciones'}));
+    if(key==='avisos')item.append(element('p',weatherCredit+' · '),element('a','Términos de SENAMHI',{href:'https://www.senamhi.gob.pe/?p=terminos-condiciones'}),' · ',element('a','Visor regional de radar',{href:'https://www.senamhi.gob.pe/main.php?dp=piura&p=satelites-RADAR'}));
     return item;
   }));
 }

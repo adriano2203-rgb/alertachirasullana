@@ -20,6 +20,32 @@ with sync_playwright() as engine:
     canvas.focus()
     page.keyboard.press('ArrowLeft')
     expect(pane).not_to_have_attribute('style',before)
+    canvas.scroll_into_view_if_needed()
+    page.wait_for_timeout(350)
+    rect=canvas.bounding_box()
+    x,y=rect['x']+rect['width']/2,rect['y']+rect['height']/2
+    touch=context.new_cdp_session(page)
+    def gesture(kind,points):
+        touch.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':[
+            {'x':px,'y':py,'id':i+1} for i,(px,py) in enumerate(points)]})
+    before=pane.get_attribute('style')
+    gesture('touchStart',[(x,y)])
+    for distance in (12,28,55):
+        gesture('touchMove',[(x+distance,y)])
+    gesture('touchEnd',[])
+    expect(pane).not_to_have_attribute('style',before)
+    page.locator('#connect-map-open').tap()
+    page.evaluate("() => { L.Map.addInitHook(function(){window.testMap=this;}); }")
+    page.locator('#connect-map-open').tap()
+    canvas.scroll_into_view_if_needed()
+    rect=canvas.bounding_box()
+    x,y=rect['x']+rect['width']/2,rect['y']+rect['height']/2
+    initial_zoom=page.evaluate('testMap.getZoom()')
+    gesture('touchStart',[(x-15,y),(x+15,y)])
+    for radius in (25,38,55):
+        gesture('touchMove',[(x-radius,y),(x+radius,y)])
+    gesture('touchEnd',[])
+    page.wait_for_function('baseZoom=>testMap.getZoom()>baseZoom',arg=initial_zoom,timeout=4000)
     canvas.locator('.leaflet-control-zoom-out').tap()
     page.locator('#connect-map-district').select_option('200607')
     expect(page.locator('#connect-map-caption')).to_have_text('Querecotillo')

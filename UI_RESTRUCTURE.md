@@ -1,6 +1,6 @@
 # Pantallas por tarea
 
-La búsqueda global conserva el catálogo de ecosistemas. Las vistas principales tienen secciones HTML propias que funcionan con los fragmentos existentes. La navegación de escritorio agrupa Inicio, Salud, Territorio, Comunidad y Educación. En móvil Educación también es accesible desde Más. Instituciones y preferencias tienen acceso diferenciado. Se reutiliza la bandeja global existente.
+La búsqueda global conserva el catálogo de ecosistemas. Las vistas principales tienen secciones HTML propias que funcionan con los fragmentos existentes. La navegación de escritorio agrupa Inicio, Salud, Territorio, Comunidad y Educación. En móvil las mismas cinco secciones están en la barra inferior. El menú adicional está en el encabezado. Instituciones y preferencias tienen acceso diferenciado. Se reutiliza la bandeja global existente.
 
 | Pantalla | Acción principal | Divulgación secundaria |
 |---|---|---|
