@@ -1,5 +1,8 @@
 {
   "version": 1,
-  "include": ["/sentinel-snapshot"],
+  "include": [
+    "/sentinel-snapshot",
+    "/api/open/v1/*"
+  ],
   "exclude": []
 }

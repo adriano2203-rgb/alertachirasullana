@@ -34,7 +34,10 @@ jobs:
           node tests/test_connect.mjs
           node tests/test_academy.mjs
           node tests/test_chira_report_edge.mjs
+          node tests/test_open.mjs
       - name: Regresiones de navegador
+        env:
+          OPEN_SCREENSHOTS: ${{ runner.temp }}/chira-open
         run: |
           python -m http.server 8822 --bind 127.0.0.1 -d dist &
           server=$!
@@ -46,6 +49,12 @@ jobs:
           for file in tests/test_*.py; do
             python "$file" http://127.0.0.1:8822
           done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chira-open-capturas
+          path: ${{ runner.temp }}/chira-open
+          if-no-files-found: error
 
   incidencias-postgres:
     runs-on: ubuntu-latest

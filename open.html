@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#16372d">
+  <meta name="description" content="Consulta, compara y descarga datos públicos sobre salud y territorio en Sullana.">
+  <title>Chira Open · Alerta Chira</title>
+  <link rel="icon" href="./icon-192.png">
+  <script src="./tema.js"></script>
+  <link rel="stylesheet" href="./assets/fonts/fonts.css">
+  <link rel="stylesheet" href="./barrio.css">
+  <link rel="stylesheet" href="./tema.css">
+  <link rel="stylesheet" href="./producto.css">
+  <link rel="stylesheet" href="./alerts.css">
+  <link rel="stylesheet" href="./open.css">
+  <script defer src="./ecosistemas.js"></script>
+  <script defer src="./offline.js"></script>
+  <script type="module" src="./alerts-nav.mjs"></script>
+  <script type="module" src="./producto.mjs"></script>
+  <script type="module" src="./open.mjs"></script>
+</head>
+<body class="chira-open product-page">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="masthead">
+    <div class="wrap header-inner">
+      <a class="brand" href="./index.html#inicio"><img src="./icon-192.png" width="36" height="36" alt=""><span>Alerta Chira</span></a>
+    </div>
+  </header>
+  <main class="open-wrap" id="contenido" tabindex="-1">
+    <header class="open-heading">
+      <div><h1>Chira Open</h1><p>Datos públicos de salud y territorio en Sullana.</p></div>
+      <a href="./offline-centro.html">Usar sin conexión</a>
+    </header>
+    <nav class="open-tabs" aria-label="Secciones de Chira Open">
+      <a href="#explorar" data-view="explorar">Explorar</a>
+      <a href="#catalogo" data-view="catalogo">Catálogo</a>
+      <a href="#laboratorio" data-view="laboratorio">Laboratorio</a>
+      <a href="#desarrolladores" data-view="desarrolladores">Desarrolladores</a>
+      <a href="#transparencia" data-view="transparencia">Transparencia</a>
+    </nav>
+    <p class="open-feedback" id="open-feedback" role="status"></p>
+    <div id="open-view" aria-busy="true"><p>Preparando el catálogo público…</p></div>
+    <noscript><p>Activa JavaScript para consultar los filtros, gráficos e informes.</p></noscript>
+  </main>
+  <footer class="open-wrap open-footer">
+    <a href="./inteligencia.html">Chira Intelligence</a>
+    <a href="./atlas.html">Chira Atlas</a>
+    <a href="./academy.html">Chira Academy</a>
+    <a href="./privacidad.html">Privacidad</a>
+  </footer>
+</body>
+</html>

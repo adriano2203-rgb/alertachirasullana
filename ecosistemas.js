@@ -23,6 +23,7 @@
         ['Chira Sentinel','Consulta condiciones ambientales y recomendaciones preventivas explicadas por distrito.','./sentinel.html'],
         ['Chira Atlas','Explora las capas oficiales y el entorno de la provincia en el mapa.','./atlas.html'],
         ['Chira 360','Clima, atención, prevención y avisos en el perfil de tu distrito.','./chira-360.html'],
+        ['Chira Open','Explora datos públicos, compara distritos y prepara informes con fuentes.','./open.html'],
         ['Chira Intelligence','Compara los distritos y consulta series epidemiológicas, clima y fuentes ambientales.','./inteligencia.html'],
         ['Mapa del territorio','Busca lugares, selecciona zonas y consulta observaciones en el mapa.','#territorio'],
         ['Clima y prevención','Revisa temperatura, lluvia prevista y consejos de prevención.','#clima'],

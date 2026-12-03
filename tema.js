@@ -67,6 +67,7 @@
         alerts:['ciudadania','Ciudadanía'],
         'mi-plan':['ciudadania','Ciudadanía'],
         salud:['inteligencia-territorial','Inteligencia territorial'],
+        open:['inteligencia-territorial','Territorio'],
         inteligencia:['inteligencia-territorial','Inteligencia territorial'],
         sentinel:['inteligencia-territorial','Inteligencia territorial'],
         'sentinel-admin':['inteligencia-territorial','Inteligencia territorial'],

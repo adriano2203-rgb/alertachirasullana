@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {posix} from 'node:path';
 import {districts} from '../inteligencia-modelo.mjs';
 
-const edition='2026-12-01';
+const edition='2026-12-02';
 const help='salud-facil.html';
 const assets='assets/territorio/';
 const audio='assets/salud-facil/';
@@ -21,6 +21,9 @@ const definitions=[
   ['sentinel','Sentinel · reglas y antecedentes','Territorio','sentinel.html',['sentinel.html','sentinel-reglas.json','inteligencia-publica.json']],
   ['alerts','Archivo público de avisos','Servicios','alerts.html',['alerts.html','alerts-publico.json']],
   ['connect','Panorama público de Connect','Servicios','connect.html',['connect.html',assets+'sullana.json']],
+  ['open','Catálogo y laboratorio de Chira Open','Territorio','open.html',['open.html','open-rag.mjs','open-chart.mjs','open-export.mjs','sentinel-modelo.mjs','open-data/sentinel-archivo.json',
+    'open-data/catalog.json','open-data/documents.json','open-data/openapi.json','open-data/base-dengue-2026.json','open-data/base-lepto-2026.json',
+    'open-data/poblacion-2017.json','open-data/exposicion-inundacion.json','open-data/establecimientos-renipress.json','open-data/ipress.geo.json']],
   ['report','Borradores de Chira Report','Servicios','reporte.html',['reporte.html']],
 ];
 
