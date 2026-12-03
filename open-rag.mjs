@@ -14,7 +14,7 @@ export function indexDocuments(documents){
 export function retrievePublic(bundle,query,{district,at=new Date().toISOString().slice(0,10),includeObsolete=false,limit=8}={}){
   const terms=normal(query).match(/[a-z0-9]{3,}/g)||[];
   if(!terms.length)return [];
-  const exact=new Set(terms.flatMap(term=>bundle.index[term]||[]));
+  const exact=new Set(terms.flatMap(term=>Object.hasOwn(bundle.index,term)?bundle.index[term]:[]));
   return bundle.documents.filter(doc=>(includeObsolete||!doc.validUntil||doc.validUntil>=at)&&
     (!doc.validFrom||doc.validFrom<=at)&&(!district||!doc.district||doc.district===district)&&
     matches(query,[doc.title,doc.topic,...doc.fragments.map(f=>f.text)].join(' ')))

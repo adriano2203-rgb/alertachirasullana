@@ -134,7 +134,7 @@ export function buildOpen(catalog,health,barrio){
   const documents=editorial.documents.map(item=>{
     const end=item.title.match(/2025–(\d{4})/)?.[1];
     const id='sigrid-'+item.source.url.split('/').at(-1);
-    const summary=item.title+'. Documento de referencia de '+item.year+'. Consulta la edición del organismo emisor.';
+    const summary='Edición de '+item.year+'. Consulta el documento y los anexos en SIGRID.';
     return {id,title:item.title,topic:'Prevención de desastres',district:item.district,source:item.source,
       version:digest(item),reviewed,validFrom:null,validUntil:end?end+'-12-31':null,fragments:[{id:id+'-resumen',text:summary}]};
   });

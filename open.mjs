@@ -8,6 +8,7 @@ const nav=[...document.querySelectorAll('.open-tabs a')];
 const sections=nav.map(item=>item.dataset.view);
 const cache=new Map();
 const size=12;
+let sessionMetrics=null;
 let labelId=0;
 let manifest,activeSection='explorar',query='';
 const statusNames={public:'Publicado',live:'Corte programado',reference:'Referencia',pending:'Pendiente'};
@@ -166,6 +167,39 @@ function share(callback){
 function matchesDataset(item,search){
   return matches(search,[item.id,item.title,item.category,item.description,item.source.name].join(' '));
 }
+function recordDataset(id){
+  if(!sessionMetrics)return;
+  sessionMetrics.datasets.add(id);
+  sessionMetrics.firstDatasetMs??=Math.round(performance.now()-sessionMetrics.started);
+}
+function sessionReview(){
+  const area=el('div');
+  function update(){
+    const toggle=button(sessionMetrics?'Terminar medición':'Medir esta sesión',()=>{
+      sessionMetrics=sessionMetrics?null:{started:performance.now(),datasets:new Set(),firstDatasetMs:null,reports:0,downloads:0};
+      update();
+      area.querySelector('button').focus();
+    });
+    area.replaceChildren(toggle);
+    if(sessionMetrics){
+      const sample={
+        conjuntosConsultados:sessionMetrics.datasets.size,informesPreparados:sessionMetrics.reports,
+        descargasIniciadas:sessionMetrics.downloads,segundosHastaPrimerConjunto:sessionMetrics.firstDatasetMs===null?null:Math.round(sessionMetrics.firstDatasetMs/1000),
+      };
+      area.append(metaList([
+        ['Conjuntos consultados',String(sample.conjuntosConsultados)],
+        ['Informes preparados',String(sample.informesPreparados)],
+        ['Descargas iniciadas',String(sample.descargasIniciadas)],
+        ['Segundos hasta el primer conjunto',sample.segundosHastaPrimerConjunto===null?'Aún sin consulta':String(sample.segundosHastaPrimerConjunto)],
+      ]),button('Descargar resumen de la sesión',async()=>{
+        const {saveFile}=await import('./open-export.mjs');
+        saveFile('chira-open-sesion.json',JSON.stringify(sample,null,2),'application/json');
+      }));
+    }
+  }
+  update();
+  return details('Medición voluntaria de uso',el('p','Los conteos se reinician al cerrar o recargar la página. El resumen queda en tu dispositivo.'),area);
+}
 function browse(){
   const featured=entry('base-dengue-2026')||manifest.datasets[0];
   const categories=[...new Set(manifest.datasets.map(item=>item.category))];
@@ -255,19 +289,19 @@ function datasetsFor({q,category,area,from,to}){
     (!area||item.quality.areas.includes(area)||item.access==='live')&&
     (!from&&!to||item.access==='live'||item.quality.periods.some(year=>(!from||year>=from)&&(!to||year<=to))));
 }
-function tableControls(data,draw){
+function tableControls(data,draw,pageSize=size){
   let page=1;
   const label=el('span');
   label.setAttribute('aria-live','polite');
   const action=el('div',undefined,{className:'open-actions'});
   const back=button('Anterior',()=>{if(page>1){page--;render();}});
   const next=button('Siguiente',()=>{if(page<max()){page++;render();}});
-  function max(){return Math.max(1,Math.ceil(data.length/size));}
+  function max(){return Math.max(1,Math.ceil(data.length/pageSize));}
   function render(){
     label.textContent='Página '+page+' de '+max();
     back.disabled=page<=1;
     next.disabled=page>=max();
-    draw(data.slice((page-1)*size,page*size));
+    draw(data.slice((page-1)*pageSize,page*pageSize));
   }
   action.append(back,label,next);
   render();
@@ -308,6 +342,7 @@ function catalogView(params){
     try {
       const rows=await records(item);
       if(current!==model.rowRun)return;
+      if(rows.length)recordDataset(item.id);
       const selected=selection({rows},{...read(),sort:model.sort});
       table.setAttribute('aria-busy','false');
       if(!selected.length){table.replaceChildren(empty('No hay filas para el distrito o periodo elegido.'));return;}
@@ -436,6 +471,7 @@ function exportTools(meta,rows,fields,chart,analysis){
     feedback.textContent='Preparando el informe…';
     try{
       await exportReport(format.value,meta,rows,fields(),includeChart.checked?chart:null,analysis,includeTable.checked);
+      if(sessionMetrics){sessionMetrics.reports++;if(format.value!=='PDF')sessionMetrics.downloads++;}
       feedback.textContent=format.value==='PDF'?'Elige «Guardar como PDF» en el diálogo de impresión.':'Archivo preparado.';
     }catch{feedback.textContent='No se pudo preparar el archivo. Comprueba que el conjunto esté disponible.';}
     finally{send.disabled=false;}
@@ -472,7 +508,9 @@ function lab(params){
   const form=el('form',undefined,{className:'open-stack'});
   const indicator=label('Calcular tasa por 100.000 habitantes',rate);
   const submit=el('button','Actualizar análisis',{type:'submit',className:'open-primary'});
-  form.append(label('Conjunto',dataset),label('Variable',variable),label('Distrito',area),label('Visualización',kind),compareAreas,more,comparison,indicator,submit);
+  const studyFilters=el('div',undefined,{className:'open-study-filters'});
+  studyFilters.append(label('Conjunto',dataset),label('Variable',variable),label('Distrito',area),label('Visualización',kind));
+  form.append(studyFilters,details('Opciones de análisis',compareAreas,more,comparison,indicator),submit);
   const result=box('open-result',el('h2','Resultados'));
   const settings=box('open-study',el('h2','Laboratorio estadístico'),form);
   const alternatives=['mean','median','deviation','min','max'];
@@ -523,6 +561,8 @@ function lab(params){
       const allRows=selection({rows:await records(meta)},options);
       const secondRows=second===meta?allRows:selection({rows:await records(second)},options);
       if(ticket!==generation)return;
+      if(allRows.length)recordDataset(meta.id);
+      if(second!==meta&&secondRows.length)recordDataset(second.id);
       createPeriodOptions(allRows,initial&&periods.test(params.get('periodo'))?params.get('periodo'):null,initial?params.get('tipo'):null);
       const apply=rows=>rows.filter(row=>(!cut.value||row.period===cut.value)&&(!subtype.value||row.label===subtype.value));
       const selected=apply(allRows);
@@ -688,7 +728,7 @@ function transparency(){
       ['Versiones','Cada publicación conserva una huella derivada de datos y metadatos. El código e historial editorial están en GitHub.'],
       ['Licencias','Consulta la ficha para saber qué formatos se ofrecen y qué atribución solicita cada fuente.'],
     ]),
-    el('a','Consultar el historial del proyecto',{href:'https://github.com/adriano2203-rgb/alertachirasullana'}));
+    el('a','Consultar el historial del proyecto',{href:'https://github.com/adriano2203-rgb/alertachirasullana'}),sessionReview());
   const filter=el('input',undefined,{type:'search',maxLength:120,placeholder:'Plan de inundación, dengue, residuos'});
   const area=districtSelect();
   const archive=el('input',undefined,{type:'checkbox'});
@@ -711,12 +751,18 @@ function transparency(){
         let found=term?retrievePublic(bundle,term,{district:area.value,at:today,includeObsolete:archive.checked,limit:20}):
           bundle.documents.filter(item=>(!item.validFrom||item.validFrom<=today)&&
             (archive.checked||!item.validUntil||item.validUntil>=today)&&(!area.value||!item.district||item.district===area.value)).slice(0,20);
-        docs.replaceChildren(el('p',found.length+' referencias',{className:'open-desc'}),
-          ...(found.length?[list(found,item=>[
-            el('h3',item.title),el('p',item.topic+' · '+(districtNames.get(item.district)||'Alcance general')+
-              (item.validUntil&&item.validUntil<today?' · Archivo histórico':''),{className:'open-desc'}),
-            el('p',item.fragments[0].text),sourceLink(item.source),
-          ],'open-doc-list')]:[empty('Sin coincidencias. Revisa el tema o incluye el archivo histórico.')]));
+        const count=el('p',found.length+' referencias',{className:'open-desc'});
+        if(!found.length){
+          docs.replaceChildren(count,empty('Sin coincidencias. Revisa el tema o incluye el archivo histórico.'));
+          return;
+        }
+        const page=el('div');
+        const pagination=tableControls(found,items=>page.replaceChildren(list(items,item=>[
+          el('h3',item.title),el('p',item.topic+' · '+(districtNames.get(item.district)||'Alcance general')+
+            (item.validUntil&&item.validUntil<today?' · Archivo histórico':''),{className:'open-desc'}),
+          el('p',item.fragments[0].text),sourceLink(item.source),
+        ],'open-doc-list')),4);
+        docs.replaceChildren(count,page,...(found.length>4?[pagination]:[]));
       };
       filter.addEventListener('input',draw);area.addEventListener('change',draw);archive.addEventListener('change',draw);
       draw();

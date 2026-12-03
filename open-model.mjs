@@ -95,11 +95,12 @@ export function verifyDataset(dataset){
   if(!/^[a-z][a-z0-9-]{2,64}$/.test(id)||!variables.length||!source?.url?.startsWith('https://')||rows.length>20000)
     throw Error('Metadatos incompletos '+id);
   const fields=new Map(variables.map(field=>[field.id,field]));
-  if(fields.size!==variables.length)throw Error('Variables duplicadas '+id);
+  if(fields.size!==variables.length||variables.some(field=>!['number','text'].includes(field.type)||typeof field.label!=='string'))
+    throw Error('Variables duplicadas o incompatibles '+id);
   const keys=new Set();
   for(const row of rows){
     if(Object.keys(row).some(key=>!['district','period','label','values','status','source'].includes(key))||
-       row.district!==null&&!districtNames.has(row.district)||row.period!==null&&(!periods.test(row.period)||row.period.length===10&&!isoDay(row.period))||
+       row.district!==null&&!districtNames.has(row.district)||row.period!==null&&(typeof row.period!=='string'||!periods.test(row.period)||row.period.length===10&&!isoDay(row.period))||
        typeof row.label!=='string'||row.label.length>220||row.source&&!row.source.url?.startsWith('https://')||
        Object.keys(row.values).length!==fields.size)throw Error('Registro no válido '+id);
     const key=JSON.stringify([row.district,row.period,row.label]);

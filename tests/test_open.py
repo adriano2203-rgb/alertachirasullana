@@ -124,6 +124,18 @@ with sync_playwright() as engine:
     expect(page.locator('.open-doc-list').get_by_role('heading').first).to_be_visible()
     axe(page)
     screenshot(page,'05-transparencia-escritorio.png')
+    page.get_by_text('Medición voluntaria de uso',exact=True).click()
+    page.get_by_role('button',name='Medir esta sesión').click()
+    route(page,'Catálogo','Catálogo de datos')
+    expect(page.get_by_role('table')).to_be_visible()
+    route(page,'Transparencia','Biblioteca de fuentes')
+    page.get_by_text('Medición voluntaria de uso',exact=True).click()
+    with page.expect_download() as local:
+        page.get_by_role('button',name='Descargar resumen de la sesión').click()
+    summary=json.loads(Path(local.value.path()).read_text())
+    assert summary['conjuntosConsultados']==1 and summary['informesPreparados']==0
+    assert set(summary)=={'conjuntosConsultados','informesPreparados','descargasIniciadas','segundosHastaPrimerConjunto'}
+    page.get_by_role('button',name='Terminar medición').click()
     for width in (320,390,768,1366,1920):
         page.set_viewport_size({'width':width,'height':860})
         for name,title in [('Explorar','Investiga qué ocurre en tu distrito'),('Catálogo','Catálogo de datos'),

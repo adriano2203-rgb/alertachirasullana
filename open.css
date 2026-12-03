@@ -128,3 +128,17 @@ html[data-theme=dark] .chira-open {
 .chira-open .masthead .header-inner { justify-content:flex-start; }
 .chira-open .masthead .brand { margin-inline-end:auto; }
 .open-chart .open-point { display:block; font-weight:700; }
+.open-deck { align-items:start; }
+.open-study-filters { display:grid; grid-template-columns:minmax(0,1fr); gap:9px; }
+.open-study details details { margin-top:0; }
+.open-study .open-stack select { width:100%; }
+.open-study .open-stack > summary { margin-top:0; }
+.open-doc-list + .open-actions { margin-top:4px; }
+@media (max-width:759px) {
+  .open-chart svg text { font-size:20px; }
+  .open-tabs { flex-wrap:nowrap; overflow:auto; scrollbar-width:thin; padding-bottom:2px; }
+  .open-tabs a { flex:none; }
+}
+@media (min-width:360px) and (max-width:759px) {
+  .open-study-filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
