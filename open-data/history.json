@@ -1,0 +1,110 @@
+{
+  "base-dengue-2026": [
+    {
+      "version": "33b21c367fdb45fa",
+      "reviewed": "2026-12-02"
+    }
+  ],
+  "base-lepto-2026": [
+    {
+      "version": "ebb18d11b5ac73ef",
+      "reviewed": "2026-12-02"
+    }
+  ],
+  "base-dengue-2025": [
+    {
+      "version": "dc9ffe637db5ee2c",
+      "reviewed": "2026-12-02"
+    }
+  ],
+  "base-dengue-2024": [
+    {
+      "version": "5381f75282c7c47d",
+      "reviewed": "2026-12-02"
+    }
+  ],
+  "base-dengue-2023": [
+    {
+      "version": "ef06e401ce94516c",
+      "reviewed": "2026-12-02"
+    }
+  ],
+  "senamhi-temperatura": [
+    {
+      "version": "2791f05b5d2c1b4d",
+      "reviewed": "2026-12-02"
+    }
+  ],
+  "senamhi-lluvia": [
+    {
+      "version": "a8cf4a7180e7de30",
+      "reviewed": "2026-12-02"
+    }
+  ],
+  "modelo-sentinel": [
+    {
+      "version": "12af6ed983b62010",
+      "reviewed": "2026-12-02"
+    }
+  ],
+  "poblacion-2017": [
+    {
+      "version": "37ebbd760d85cb79",
+      "reviewed": "2026-12-02"
+    }
+  ],
+  "exposicion-inundacion": [
+    {
+      "version": "1f42c8d2cf6525b4",
+      "reviewed": "2026-12-02"
+    }
+  ],
+  "establecimientos-renipress": [
+    {
+      "version": "a6fe61af4d666cc0",
+      "reviewed": "2026-12-02"
+    }
+  ],
+  "infraestructura-publica": [
+    {
+      "version": "ba1163c5326cd372",
+      "reviewed": "2026-12-02"
+    }
+  ],
+  "hidrografia-osm": [
+    {
+      "version": "c316cc641077460a",
+      "reviewed": "2026-12-02"
+    }
+  ],
+  "avisos-meteorologicos": [
+    {
+      "version": "d2cb3ec47832e774",
+      "reviewed": "2026-12-02"
+    }
+  ],
+  "campanas-publicadas": [
+    {
+      "version": "89d0f0137bdb7b5d",
+      "reviewed": "2026-12-02"
+    }
+  ],
+  "recursos-academy": [
+    {
+      "version": "c6f00ff580df64f1",
+      "reviewed": "2026-12-02"
+    }
+  ],
+  "report-agregado": [
+    {
+      "version": "f3a59dfbeb38b8f3",
+      "reviewed": "2026-12-02"
+    }
+  ],
+  "connect-documentos": [
+    {
+      "version": "c1ab01a968764f04",
+      "reviewed": "2026-12-02"
+    }
+  ]
+}

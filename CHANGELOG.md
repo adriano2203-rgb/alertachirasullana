@@ -1,3 +1,10 @@
+## 4.30.0 · Chira Open
+
+- Añade Explorar, Catálogo, Laboratorio, Desarrolladores y Transparencia al ecosistema territorial.
+- Reúne fuentes públicas con fichas, periodos, filtros, estadísticas y exportación de informes. Conserva cero, ausencia y supresión como estados distintos.
+- Publica una API versionada de archivos públicos y una biblioteca documental de recuperación textual para futuros usos.
+- Integra un paquete para Chira Lite y documenta métodos, fuentes, licencias y pruebas en [CHIRA_OPEN.md](CHIRA_OPEN.md).
+
 ## 4.29.0 · Chira Lite
 
 - Añade preferencias persistentes de Estándar, Lite y Sin conexión. Lite aligera la portada, prioriza las listas de Atlas y carga el mapa a petición.

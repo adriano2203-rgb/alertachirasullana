@@ -10,10 +10,12 @@ import { checkCurriculum } from '../academy-modelo.mjs';
 import { validateRules } from '../sentinel-modelo.mjs';
 import { validateSnapshot } from '../atlas-modelo.mjs';
 import { cacheInventory } from './paquetes.mjs';
+import { buildOpen } from './open-build.mjs';
 
 const source = fileURLToPath(new URL('../',import.meta.url));
 const destination = resolve(source,'dist');
 const files = [
+  "open.html", "open.css", "open.mjs", "open-model.mjs", "open-chart.mjs", "open-export.mjs", "open-rag.mjs", "open-data/history.json", "open-data/openapi.json",
   "offline-centro.html", "lite.css", "lite.mjs", "lite-client.mjs", "lite-packs.js",
   "_headers", "_routes.json", "app.js", "alerts.html", "alerts.css", "alerts-modelo.mjs", "alerts-fuentes.mjs",
   "alerts-client.mjs", "alerts-nav.mjs", "alerts-panel.mjs", "alerts-ui.mjs", "alerts.mjs", "apple-touch-icon.png", "avisos-admin.js", "avisos-salud.css",
@@ -105,6 +107,12 @@ const barrio=verifySources('barrio-datos.js','ALERTA_CHIRA_BARRIO',['events','hi
 const weather=JSON.parse(catalog.get('assets/territorio/atlas-avisos.json')).records;
 const events=await staticEvents(health.notices,barrio.events,weather);
 catalog.set('alerts-publico.json',Buffer.from(JSON.stringify({version:1,events})+'\n'));
+
+for(const [path,data] of buildOpen(catalog,health,barrio)){
+  const bytes=Buffer.from(JSON.stringify(data)+'\n');
+  checkPublic(path,bytes);
+  catalog.set(path,bytes);
+}
 
 const {version}=JSON.parse(await readFile(resolve(source,'package.json'),'utf8'));
 const commit = process.env.CF_PAGES_COMMIT_SHA || process.env.GITHUB_SHA || '';
