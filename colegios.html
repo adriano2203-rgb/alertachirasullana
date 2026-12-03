@@ -69,7 +69,7 @@
     <aside class="panel institution-guide" aria-labelledby="portal-scope-title">
       <h2 id="portal-scope-title">Acceso institucional</h2>
       <dl>
-        <dt>Colegios</dt><dd>Accede a las evidencias de tu institución con la cuenta que te asignaron.</dd>
+        <dt>Panel docente</dt><dd><a href="./academy-docente.html">Organizar misiones de la brigada</a></dd><dt>Colegios</dt><dd>Accede a las evidencias de tu institución con la cuenta que te asignaron.</dd>
         <dt>Administración</dt><dd>Gestiona colegios y revisa publicaciones según tu rol. El acceso administrativo requiere un autenticador de dos pasos.</dd>
       </dl>
     </aside>
@@ -122,7 +122,8 @@
           <button type="button" class="secondary" id="school-toggle" hidden></button>
         </div>
       </div>
-      <form id="school-form" class="panel">
+      <details id="school-editor" class="panel"><summary>Alta y edición de colegios</summary>
+      <form id="school-form">
         <h2 id="school-form-title">Vincular un colegio</h2>
         <p class="muted">Usa un correo que ya esté confirmado en Supabase Auth.</p>
         <label>Nombre del colegio<input type="text" id="school-name" minlength="2" maxlength="120" required></label>
@@ -131,7 +132,7 @@
           <button type="submit" id="school-save">Vincular colegio</button>
           <button type="button" class="secondary" id="cancel-school" hidden>Cancelar edición</button>
         </div>
-      </form>
+      </form></details>
     </section>
 
     <section id="zones-admin" class="panel zones-admin" aria-labelledby="zones-admin-title" hidden>

@@ -4,21 +4,32 @@ const upstream='https://raw.githubusercontent.com/adriano2203-rgb/alertachirasul
 const maxBytes=200000;
 
 export async function onRequestGet(){
-  let reason='request-options';
+  let reason='provider-network';
   try {
-    const signal=AbortSignal.timeout(4500);
-    reason='provider-network';
+    // Workers accepts manual redirects. A redirect is a failed source check.
     const result=await fetch(upstream,{
-      redirect:'manual',signal,cf:{cacheEverything:true,cacheTtl:300},
+      redirect:'manual',signal:AbortSignal.timeout(4500),cf:{cacheEverything:true,cacheTtl:300},
     });
-    reason=result.ok?'size':'provider-'+result.status;
-    if(!result.ok||Number(result.headers.get('Content-Length'))>maxBytes)throw new Error('Corte no disponible.');
-    const bytes=await result.arrayBuffer();
-    if(bytes.byteLength>maxBytes)throw new Error('Corte demasiado grande.');
+    if(!result.ok){reason='provider-http';throw Error();}
+    reason='size';
+    if(Number(result.headers.get('Content-Length'))>maxBytes)throw Error();
+    const reader=result.body.getReader();
+    const chunks=[];
+    let length=0;
+    while(true){
+      const {value,done}=await reader.read();
+      if(done)break;
+      length+=value.length;
+      if(length>maxBytes){await reader.cancel();throw Error();}
+      chunks.push(value);
+    }
     reason='schema';
-    return Response.json(snapshotData(JSON.parse(new TextDecoder().decode(bytes))),{headers:{
-      'Cache-Control':'public, max-age=300','X-Content-Type-Options':'nosniff',
-    }});
+    const raw=JSON.parse(await new Blob(chunks).text());
+    if(Number.isFinite(raw.fetchedAt)&&Date.now()-raw.fetchedAt>48*3600000){reason='expired';throw Error();}
+    const data=snapshotData(raw);
+    if(!Object.keys(data.weather).length)throw Error();
+    return Response.json(data,{headers:{'Cache-Control':'public, max-age=300',
+      'X-Chira-Freshness':Date.now()-data.fetchedAt>6*3600000?'stale':'recent','X-Content-Type-Options':'nosniff'}});
   } catch {
     return Response.json({status:'unavailable',reason},{status:503,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
   }

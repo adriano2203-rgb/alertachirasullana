@@ -94,19 +94,6 @@
     return element;
   }
 
-  function link(tool){
-    const [title,description,href,kind]=tool;
-    const anchor=document.createElement('a');
-    anchor.href=href;
-    anchor.className='ecosystem-tool';
-    const copy=document.createElement('span');
-    copy.append(textElement('strong',title),textElement('small',description));
-    anchor.append(copy,icon('arrow','ico ecosystem-arrow'));
-    if(kind==='care')anchor.dataset.careLink='';
-    if(kind==='reading')anchor.dataset.easyLink='';
-    return anchor;
-  }
-
   function render(){
     const navigation=document.querySelector('[data-ecosystem-nav]');
     const views=document.querySelector('[data-ecosystem-views]');
@@ -140,33 +127,7 @@
         navigation.append(slot);
       }
 
-      const section=document.createElement('section');
-      section.className='view ecosystem-view';
-      section.dataset.view=group.id;
-      section.setAttribute('aria-labelledby',group.id+'-heading');
-      const header=document.createElement('header');
-      header.className='ecosystem-header page-heading';
-      const copy=document.createElement('div');
-      const heading=textElement('h1',group.title);
-      heading.id=group.id+'-heading';
-      copy.append(heading,textElement('p',group.intro));
-      header.append(icon(group.icon,'ico ecosystem-heading-icon'),copy);
-      const list=textElement('ul',undefined,'ecosystem-tools');
-      for(const tool of group.tools){
-        const item=document.createElement('li');
-        item.append(link(tool));
-        list.append(item);
-      }
-      if(group.id==='educacion'){
-        const layout=textElement('div',undefined,'education-workspace');
-        const practice=textElement('div',undefined,'education-practice');
-        practice.id='education-practice';
-        layout.append(list,practice);
-        section.append(header,layout);
-      }else{
-        section.append(header,list);
-      }
-      views.append(section);
+
     }
     for(const [route,parent] of Object.entries(parents)){
       const section=document.querySelector(`[data-view="${route}"]`);

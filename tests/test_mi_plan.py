@@ -217,6 +217,7 @@ with sync_playwright() as pw:
     connect(other,cloud)
     second=other.new_page()
     second.goto(BASE+'/mi-plan.html')
+    second.locator('#account-link').click()
     login(second,USERNAME_B)
     expect(second.locator('#plan-count')).to_have_text('0 de 4 hechas')
     second.locator('#account-logout').click()

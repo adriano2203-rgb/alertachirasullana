@@ -76,8 +76,8 @@ with sync_playwright() as playwright:
     resources = open_page(browser)
     resources.get_by_role('link',name='Salud',exact=True).click()
     expect(resources.locator('#ciudadania-heading')).to_be_focused()
-    first_tool=resources.locator('.view.active .ecosystem-tool').first
-    arrow=first_tool.locator('.ecosystem-arrow')
+    first_tool=resources.locator('.view.active .core-action').first
+    arrow=first_tool.locator('svg')
     first_tool.hover()
     assert arrow.evaluate("node => getComputedStyle(node).transitionProperty === 'transform'")
     resources.close()

@@ -119,8 +119,7 @@ let consultation = null;
 let tracker = readTracker();
 let brigades = readRows('brigades',validBrigade);
 let prevention = Array.isArray(load('prevention',[])) ? load('prevention',[]).map(Boolean).slice(0,6) : [];
-const savedWeather = load('weather', {});
-let weatherCache = savedWeather && typeof savedWeather === 'object' ? savedWeather : {};
+let weatherCache={};
 let map = null, mapMarker=null, markers=[], districtMarker=null;
 const cloud = window.AlertaChiraCloud || null;
 let communityReports = [];
@@ -857,10 +856,8 @@ function getMyLocation(){
   },{enableHighAccuracy:true,timeout:12000,maximumAge:30000});
 }
 
-const WEATHER_MAX_AGE = 15 * 60 * 1000;
-const weatherFailures = new Set();
-let weatherInFlight = null;
-
+const WEATHER_MAX_AGE=20*60*1000;
+let weatherService,weatherState,weatherMessage='',weatherData=null;
 function weatherCondition(code){
   if(code===0)return ['Despejado','sun'];
   if([1,2].includes(code))return ['Parcialmente nublado','overcast'];
@@ -898,14 +895,14 @@ function showWeather(){
   const today = localISODate();
   const forecast = age < 24*3600*1000 ? forecastRows(entry?.daily,today) : [];
   const rainToday = forecast.find(day=>day.date===today)?.rain;
-  const updating = weatherInFlight?.name===district;
+  const updating = weatherState?.busy===true;
   const forecastList = $('#forecast-list');
   forecastList.setAttribute('aria-busy',String(updating));
   $('#weather-hero').toggleAttribute('data-loading',updating&&!current);
   const [description,symbol] = weatherCondition(current?.weather_code);
   const sample = typeof current?.time==='string' ? /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/.exec(current.time) : null;
   const sampleAge = sample ? Date.now()-Date.parse(`${sample[0]}:00-05:00`) : NaN;
-  const cached = !navigator.onLine || weatherFailures.has(district) || age>=WEATHER_MAX_AGE ||
+  const cached = !navigator.onLine || weatherState?.status.includes('No se pudo') || age>=WEATHER_MAX_AGE ||
     !Number.isFinite(sampleAge) || sampleAge>60*60*1000 || sampleAge<0;
   const sampleLabel = sample ? `${dateLabel(sample[1])} · ${sample[2]} (Perú)` : 'Hora del modelo no disponible';
   const status = updating ? 'Actualizando…' : current
@@ -921,16 +918,20 @@ function showWeather(){
   $('#weather-condition').textContent=current?description:updating?'Consultando el clima del distrito…':'Condiciones no disponibles';
   $('#weather-symbol').setAttribute('href',`#ic-${symbol}`);
   $('#weather-updated').textContent=status;
+  $('#core-weather-summary').textContent=current?district+' · '+weatherValue(current.temperature_2m,' °C',1)+' · '+status:status;
   $('#weather-humidity').textContent=weatherValue(current?.relative_humidity_2m,'%');
   $('#weather-wind').textContent=weatherValue(current?.wind_speed_10m,' km/h',1);
   $('#weather-feels').textContent=weatherValue(current?.apparent_temperature,' °C',1);
   const interval = current?.interval;
   $('#weather-precip').textContent=weatherValue(current?.precipitation,Number.isFinite(interval)&&interval>0?` mm / ${Math.round(interval/60)} min`:' mm',1);
-  const rainExpected = forecast.slice(0,3).some(day=>Number.isFinite(day.rain)&&day.rain>=5);
-  const general = 'Mantén limpios y tapados los depósitos de agua y evita el contacto con agua posiblemente contaminada.';
-  $('#climate-advice').textContent=!cached && rainExpected
-    ? 'El modelo estima lluvia en los próximos días. Evita el contacto con agua acumulada y elimina recipientes que puedan convertirse en criaderos.'
-    : general;
+  $('#climate-advice').textContent=weatherMessage||'Consulta el pronóstico para recibir orientación según el intervalo del modelo.';
+  $('#weather-cloud').textContent=weatherValue(current?.cloud_cover,'%');
+  const recent=(weatherData?.hours||[]).filter(row=>row.time<=weatherData.modelTime);
+  const last24=recent.slice(-24);
+  $('#weather-recent').textContent=last24.length===24&&last24.every(row=>Number.isFinite(row.precipitation))?
+    weatherValue(last24.reduce((total,row)=>total+row.precipitation,0),' mm',1)+' estimados en 24 h':'Sin 24 horas completas';
+  $('#weather-query-time').textContent=entry?'Consulta del '+new Date(entry.fetchedAt).toLocaleString('es-PE',{timeZone:'America/Lima'})+' (Perú).':'';
+  renderHourly();
   forecastList.innerHTML=forecast.length?forecast.map(day=>{
     const [text, glyph] = weatherCondition(day.code);
     const label = day.date===today?'Hoy':new Date(`${day.date}T12:00:00-05:00`).toLocaleDateString('es-PE',{
@@ -945,66 +946,56 @@ function showWeather(){
   }).join(''):updating?'<div class="forecast-day forecast-placeholder" aria-hidden="true"><span class="loading-shape"></span><span class="loading-shape"></span><span class="loading-shape"></span></div>'.repeat(7)
     :`<p class="empty-text">${allowed?'No hay pronóstico vigente. Actualiza con conexión.':'Puedes permitir el clima para consultar el pronóstico.'}</p>`;
 }
-async function getWeather(force=false){
-  if(window.AlertaChiraMode?.local||(!force&&window.AlertaChiraMode?.value==='lite')){showWeather();return;}
-  if(!window.AlertaChiraPrivacy?.allows('weather')){showWeather();return;}
-  const name = district;
-  if(weatherInFlight?.name===name)return;
-  weatherInFlight?.controller.abort();
-  weatherInFlight=null;
-  const cache = weatherCache[name];
-  const fresh = weatherAge(cache)<WEATHER_MAX_AGE && cache?.current?.time?.startsWith?.(localISODate()) &&
-    Array.isArray(cache.daily?.precipitation_probability_max) && !weatherFailures.has(name);
-  if((!force&&fresh) || !navigator.onLine){showWeather();return;}
-  const [lat,lon] = cities[name];
-  const params = new URLSearchParams({
-    latitude:lat,longitude:lon,
-    current:'temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,wind_speed_10m,weather_code',
-    daily:'temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,weather_code',
-    temperature_unit:'celsius',wind_speed_unit:'kmh',precipitation_unit:'mm',
-    timezone:'America/Lima',forecast_days:'7'
-  });
-  const controller = new AbortController();
-  const request = {name,controller};
-  weatherInFlight=request;
-  showWeather();
-  const timeout = setTimeout(()=>controller.abort(),10000);
-  try{
-    const response = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`,{
-      signal:controller.signal,cache:'no-store'
-    });
-    if(!response.ok)throw new Error('Servicio meteorológico no disponible');
-    const data = await response.json();
-    if(weatherInFlight!==request)return;
-    if(!data.current || !Array.isArray(data.daily?.time) || !data.daily.time.includes(localISODate())){
-      throw new Error('Pronóstico sin fecha vigente');
+function renderHourly(){
+  const limit=Number($('#weather-range').value);
+  const tbody=$('#weather-hours');
+  const hours=(weatherData?.hours||[]).filter(row=>row.time>weatherData.modelTime).slice(0,limit);
+  const fragment=document.createDocumentFragment();
+  for(const row of hours){
+    const tr=document.createElement('tr');
+    for(const value of [row.time.replace('T',' · '),weatherValue(row.temperature_2m,' °C',1),
+      weatherValue(row.precipitation,' mm',1),weatherValue(row.precipitation_probability,'%'),
+      weatherValue(row.wind_speed_10m,' km/h',1)]){
+      const td=document.createElement('td');td.textContent=value;tr.append(td);
     }
-    weatherCache[name]={current:data.current,daily:data.daily,fetchedAt:new Date().toISOString()};
-    weatherFailures.delete(name);
-    save('weather',weatherCache);
-  }catch{
-    if(weatherInFlight!==request)return;
-    weatherFailures.add(name);
-    toast('No se pudo actualizar el clima. Revisa la conexión e inténtalo de nuevo.');
-  }finally{
-    clearTimeout(timeout);
-    if(weatherInFlight===request){
-      weatherInFlight=null;
-      showWeather();
-    }
+    fragment.append(tr);
   }
+  tbody.replaceChildren(fragment);
+  $('#weather-hour-status').textContent=hours.length?hours.length+' intervalos previstos · hora de Perú.':'Sin intervalos horarios disponibles.';
 }
-
-function updateWeatherPrivacy(){
-  if(window.AlertaChiraPrivacy?.allows('weather')){
-    getWeather();
-    return;
-  }
-  weatherInFlight?.controller.abort();
-  weatherInFlight=null;
+function weatherRender(state,context){
+  weatherState=state;
+  const data=state.entry?.data;
+  weatherData=data??null;
+  weatherMessage=context(data);
   weatherCache={};
-  weatherFailures.clear();
+  if(data){
+    const daily={time:data.days.map(day=>day.date)};
+    for(const [key,field] of Object.entries({temperature_2m_max:'maximum',temperature_2m_min:'minimum',precipitation_sum:'rain',precipitation_probability_max:'probability',weather_code:'code'})){
+      daily[key]=data.days.map(day=>day[field]);
+    }
+    weatherCache[district]={current:data.current,daily,fetchedAt:new Date(state.entry.fetchedAt).toISOString()};
+  }
   showWeather();
+  $('#weather-service-status').textContent=state.status;
+}
+async function getWeather(force=false){
+  if(!window.AlertaChiraPrivacy?.allows('weather')){showWeather();return;}
+  try{
+    weatherService??=import('./inteligencia-fuentes.mjs').then(async service=>{
+      const {districts}=await import('./inteligencia-modelo.mjs');
+      let storage;
+      try{storage=window.localStorage;}catch{}
+      return service.createDistrictWeather({storage,currentDistrict:()=>districts.find(row=>row[1]===district)?.[0],
+        render:state=>weatherRender(state,service.weatherContext)});
+    }).catch(error=>{weatherService=null;throw error;});
+    await (await weatherService).update({force});
+  }catch{$('#weather-service-status').textContent='No se pudo cargar la consulta meteorológica.';}
+}
+function updateWeatherPrivacy(){
+  if(!window.AlertaChiraPrivacy?.allows('weather')){
+    weatherData=null;weatherMessage='';weatherState=null;weatherCache={};showWeather();
+  }else if(!weatherService)getWeather();
 }
 
 function renderHealthTimeline(){
@@ -1265,7 +1256,7 @@ async function deleteAll(){
  }catch{toast('No se pudo comprobar la eliminación local; revisa los ajustes del navegador.');return;}
  window.AlertaChiraReading?.sync();
  window.AlertaChiraPrivacy?.sync();
- reports=[];tracker=[];carePlan=null;brigades=[];prevention=[];weatherInFlight?.controller.abort();weatherInFlight=null;weatherCache={};district='Sullana';communityReports=[];communityUpdated='';
+ reports=[];tracker=[];carePlan=null;brigades=[];prevention=[];weatherCache={};district='Sullana';communityReports=[];communityUpdated='';
  $('#district-select').value=district;$('#report-district').value=district;$('#home-district').textContent=district;$('#territory-district').textContent=district;
  setMapPoint(null);
  updateCareLinks();
@@ -1290,11 +1281,11 @@ function bind(){bindHealth();$('#lite-load-territory')?.addEventListener('click'
  };
  reducedMotion.addEventListener('change',stopMotion);
  window.addEventListener('chira-reading-change',stopMotion);
- window.addEventListener('chira-mode-change',()=>{stopMotion();handleConnection();if(window.AlertaChiraMode.local)weatherInFlight?.controller.abort();});
+ window.addEventListener('chira-mode-change',()=>{stopMotion();handleConnection();});
  window.addEventListener('chira-language-change',updateCareLinks);
  window.addEventListener('chira-privacy-change',updateWeatherPrivacy);
  window.addEventListener('pageshow',updateCareLinks);
- window.addEventListener('online',()=>{handleConnection();getWeather(window.AlertaChiraMode?.value!=='lite');syncPendingReports();loadCommunityReports();});window.addEventListener('offline',()=>{handleConnection();showWeather();});$$('[data-goto]').forEach(control => control.addEventListener('click', event => {
+ window.addEventListener('online',()=>{handleConnection();if(!weatherService)getWeather();syncPendingReports();loadCommunityReports();});window.addEventListener('offline',()=>{handleConnection();showWeather();});$$('[data-goto]').forEach(control => control.addEventListener('click', event => {
    const route = control.dataset.goto;
    if (event.detail > 0 && location.hash !== `#${route}`) pointerRoute = route;
    location.hash = route;
@@ -1321,7 +1312,7 @@ function bind(){bindHealth();$('#lite-load-territory')?.addEventListener('click'
    }
  });
  syncHealthStorage();
- $('#refresh-weather').addEventListener('click',()=>getWeather(true));$('#tracker-date').value=localISODate();$('#tracker-form').addEventListener('submit',saveTracker);$('#export-tracker').addEventListener('click',exportTracker);$('#tracker-entries').addEventListener('click',e=>{const b=e.target.closest('[data-delete-tracker]');if(!b)return;const next=tracker.filter(x=>x.date!==b.dataset.deleteTracker);if(save('tracker',next)){tracker=next;renderTracker();}});$('#clear-tracker').addEventListener('click',()=>{if(tracker.length&&confirm('¿Eliminar todos los registros diarios de este navegador?')){if(save('tracker',[])){tracker=[];renderTracker();}}});
+ $('#weather-range').addEventListener('change',renderHourly);$('#refresh-weather').addEventListener('click',()=>getWeather(true));$('#tracker-date').value=localISODate();$('#tracker-form').addEventListener('submit',saveTracker);$('#export-tracker').addEventListener('click',exportTracker);$('#tracker-entries').addEventListener('click',e=>{const b=e.target.closest('[data-delete-tracker]');if(!b)return;const next=tracker.filter(x=>x.date!==b.dataset.deleteTracker);if(save('tracker',next)){tracker=next;renderTracker();}});$('#clear-tracker').addEventListener('click',()=>{if(tracker.length&&confirm('¿Eliminar todos los registros diarios de este navegador?')){if(save('tracker',[])){tracker=[];renderTracker();}}});
  $('#prevention-options').addEventListener('change',e=>{const idx=Number(e.target.dataset.preventIndex);if(Number.isInteger(idx)&&idx>=0&&idx<6){const next=[...prevention];next[idx]=e.target.checked;if(save('prevention',next))prevention=next;renderPrevention();}});$('#reset-prevention').addEventListener('click',()=>{if(save('prevention',[])){prevention=[];renderPrevention();}});$('#brigade-date').value=localISODate();$('#brigade-form').addEventListener('submit',saveBrigade);$('#brigade-list').addEventListener('click',e=>{const b=e.target.closest('[data-delete-brigade]');if(!b)return;void changeCollection('brigades',validBrigade,rows=>rows.filter(x=>x.id!==b.dataset.deleteBrigade));});$('#export-brigades').addEventListener('click',exportBrigades);$('#print-family-plan').addEventListener('click',printFamilyPlan);
  $('#quiz-container').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-quiz-answer'))answerQuiz(Number(b.dataset.quizAnswer));if(b.id==='quiz-next'){quizIndex++;renderQuiz();}if(b.id==='quiz-again'){quizIndex=0;quizScore=0;renderQuiz();}});$('#export-all').addEventListener('click',exportAll);$('#import-all').addEventListener('change',importAll);$('#delete-all').addEventListener('click',deleteAll);
 }

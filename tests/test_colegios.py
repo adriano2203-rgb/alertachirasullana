@@ -290,6 +290,7 @@ with sync_playwright() as pw:
     admin.locator('#school-select').select_option(SCHOOL_A)
     expect(admin.locator('#file-list')).to_contain_text('Foto-de-campana.png')
     expect(admin.locator('#file-list')).not_to_contain_text('proyecto-b.pdf')
+    admin.locator('#school-editor summary').click()
     admin.locator('#school-name').fill('Colegio C')
     admin.locator('#school-email').fill('c@ejemplo.invalid')
     admin.get_by_role('button',name='Vincular colegio').click()

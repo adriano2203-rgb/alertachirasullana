@@ -73,3 +73,5 @@ button:disabled { opacity: .62; cursor: wait; }
 .site-foot { padding-block: 1rem max(1rem, env(safe-area-inset-bottom)); }
 .visually-hidden, .skip:not(:focus) { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
 .skip:focus { position: absolute; z-index: 1; background: var(--paper); padding: .55rem; }
+.plan-layout:has(.account-panel:not([hidden])){grid-template-columns:minmax(0,1fr);max-width:48rem}
+.account-panel summary,#school-editor summary{cursor:pointer;min-height:44px;display:list-item;font-weight:750}

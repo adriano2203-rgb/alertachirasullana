@@ -254,6 +254,9 @@
   });
 
   panel.hidden = false;
+  panel.open=direct;
+  byId('account-link').addEventListener('click',()=>{panel.open=true;});
+  window.addEventListener('hashchange',()=>{if(location.hash==='#mi-cuenta')panel.open=true;});
   showMode(startMode);
   if (direct) requestAnimationFrame(() => panel.scrollIntoView());
   toggleBusy(true);

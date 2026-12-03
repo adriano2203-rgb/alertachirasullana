@@ -3,7 +3,7 @@ import {districtFrom,districtPreference,districtSeries,latestCut,profileURL} fro
 import {readForecast,weatherTTL} from './inteligencia-fuentes.mjs';
 import {addOptions,buildTable,dateLabel,drawPlot,element,lima,metric,sourceLink} from './inteligencia-ui.mjs';
 import {getRules,moderated,official,reportTotals,scheduled,weatherCredit} from './sentinel-fuentes.mjs';
-import {cleanHistory,compareWeekly,day,evaluate,hour,inspectCommunity,inspectWeather,mergeHistory,metrics,
+import {snapshotData,cleanHistory,compareWeekly,day,evaluate,hour,inspectCommunity,inspectWeather,mergeHistory,metrics,
   peruDay,recentDays,ruleDefinitions} from './sentinel-modelo.mjs';
 
 const get=id=>document.getElementById(id);
@@ -16,6 +16,7 @@ const outcome={active:'Activa · experimental',inactive:'Condición sin activar'
 const forecastByDistrict=new Map();
 const allowDirect=()=>window.AlertaChiraPrivacy.allows('weather');
 const date=()=>Date.now();
+let archiveDate=null,sourceFailed=false;
 let storage,rules,snapshot,request,community,report,officialView,loadedNotices;
 let series=[],seriesAvailable=false,notices=[],noticesAvailable=false,localHistory=[],evaluatedAt=0,lastRefresh=0;
 try {storage=window.localStorage;} catch { /* Storage is optional. */ }
@@ -126,8 +127,9 @@ function viewWeather({record=false}={}){
   const communityMetric=inspectCommunity(community,code,now);
   const issues=rules?evaluate(rules,{...weather,approvedRecent:communityMetric}):[];
   const summary=entry?'Consulta '+route+' · '+age(weather.temperature.stamp,now)+'.':'Corte meteorológico no disponible.';
+  const archive=sourceFailed&&archiveDate?' Corte archivado del '+new Date(archiveDate).toLocaleString('es-PE',{timeZone:'America/Lima'})+' (Perú), disponible en Chira Open.':'';
   const copy=snapshot?.cached&&snapshot.cachedAt?'Copia guardada · '+age(Date.parse(snapshot.cachedAt),now)+'. ':'';
-  status.textContent=(request?'Actualizando… ':window.AlertaChiraMode?.local||!navigator.onLine?'Sin conexión. ':'')+copy+summary;
+  status.textContent=(request?'Actualizando… ':window.AlertaChiraMode?.local||!navigator.onLine?'Sin conexión. ':'')+copy+summary+archive;
   get('sentinel-rules-status').textContent=rules?
     (issues.length?'Revisión '+rules.revision+' · '+issues.filter(issue=>issue.status==='active').length+' activas.':'Todas las reglas están desactivadas.'):
     'Reglas no disponibles. Los datos se muestran a título informativo.';
@@ -218,6 +220,7 @@ function renderReport(){
 
 async function update(){
   request?.abort();
+  if(document.hidden){request=null;return;}
   if(window.AlertaChiraMode?.local||!navigator.onLine){
     request=null;
     if(navigator.serviceWorker?.controller){
@@ -236,6 +239,16 @@ async function update(){
   const code=district.value;
   try {
     const saved=await scheduled(controller.signal).catch(()=>null);
+    if(controller.signal.aborted)return;
+    sourceFailed=!saved;
+    if(!saved&&!archiveDate){
+      try{
+        const response=await fetch('./open-data/sentinel-archivo.json',{signal:controller.signal});
+        if(!response.ok)throw Error();
+        const raw=await response.json();
+        archiveDate=snapshotData(raw,raw.fetchedAt).fetchedAt;
+      }catch{}
+    }
     if(controller.signal.aborted)return;
     snapshot=saved||snapshot;
     const condition=inspectWeather(saved?.weather[code]);

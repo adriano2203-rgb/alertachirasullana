@@ -237,6 +237,8 @@ function mountHome(){
 
   function showDistrict(){
     const code=districtNames.get(district.value);
+    document.querySelector('[data-core-district]').textContent=district.value;
+    document.querySelector('[data-core-profile]').href='./chira-360.html?distrito='+code;
     profile.href='./chira-360.html'+(code?'?distrito='+code:'');
     notices?.render();
     const target=get('home-epidemiology');
@@ -277,9 +279,10 @@ function mountHome(){
       art.addEventListener('error',()=>art.remove(),{once:true});
       art.src=art.dataset.src;
     }
-    import('./cartografia.mjs').then(async ({territoryData,mapPaths})=>{
-      data=await territoryData();
-      for(const [code,shape] of mapPaths(data.districts)){
+    fetch('./assets/territorio/vista-general.json').then(async response=>{
+      if(!response.ok)throw Error();
+      data=await response.json();
+      for(const [code,shape] of data){
         const path=document.createElementNS(svgNS,'path');
         path.setAttribute('d',shape);
         path.setAttribute('fill-rule','evenodd');
@@ -308,6 +311,7 @@ function mountHome(){
     }
     if(view==='inicio')start();
   }
+  showDistrict();
   window.addEventListener('chira-district-change',showDistrict);
   window.addEventListener('chira-view-change',event=>syncView(event.detail.view,event.detail.pointer));
   syncView(document.querySelector('.view.active').dataset.view);
