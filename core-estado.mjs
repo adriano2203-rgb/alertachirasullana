@@ -13,10 +13,10 @@ check.addEventListener('click',async()=>{
   const stamp=snap?.fetchedAt;
   const oldest=snap&&Math.min(...Object.values(snap.weather).map(entry=>Date.parse(entry.data.modelTime+':00-05:00')));
   const cutoff=Date.now()-6*3600000;
-  const state=(enabled)=>enabled?'Configurado · requiere sesión y verificación individual':'Pendiente de piloto';
+  const state=enabled=>enabled===true?'Configurado · requiere sesión y verificación individual':enabled===false?'Pendiente de piloto':'Sin configurar';
   const rows=[
     ['Actualización meteorológica',oldest?'Modelo más antiguo de los distritos disponibles · '+date(oldest)+(oldest<cutoff?' · desactualizado':' · reciente'):'Degradada · sin corte verificable'],
-    ['Chira Sentinel',stamp?(stamp<cutoff||Object.keys(snap.weather).length!==8?'Degradado':'Operativo')+' · corte del '+date(stamp)+' · '+Object.keys(snap.weather).length+'/8 distritos':'Degradado · consulta el archivo fechado en Chira Open'],
+    ['Chira Sentinel',stamp?(snap.cached||stamp<cutoff||Object.keys(snap.weather).length!==8?'Degradado':'Operativo')+(snap.cached?' · copia guardada del ':' · corte del ')+date(stamp)+' · '+Object.keys(snap.weather).length+'/8 distritos':'Degradado · consulta el archivo fechado en Chira Open'],
     ['Cartografía',map.value?'Límites disponibles · consulta de la fuente '+map.value.consulted:'Degradada · límites indisponibles'],
     ['Chira Open',catalog.value?'API operativa · revisión '+catalog.value.reviewed:'Degradado · API sin verificar'],
     ['Fuentes documentales',docs.value?.length?'Índice disponible · '+docs.value.length+' resultados para «dengue»':'Degradado · búsqueda sin resultados verificables'],

@@ -108,9 +108,11 @@ async function fallback(cache,path,request,local){
 async function publicData(path,request,local){
   const cache=await caches.open(litePublic);
   const key=urlFor(path);
+  let failure;
   if(!local){
     try{
-      const response=await fetch(key,{credentials:'omit',signal:AbortSignal.timeout(4500)});
+      const response=await fetch(key,{credentials:'omit',signal:AbortSignal.timeout(6500)});
+      if(!response.ok)failure=response;
       if(cacheable(response,path)&&response.headers.get('Content-Type')?.includes('application/json')){
         const body=await response.clone().arrayBuffer();
         if(body.byteLength<=262144){
@@ -122,7 +124,7 @@ async function publicData(path,request,local){
     }catch{}
   }
   const saved=await cache.match(key);
-  if(!saved)return new Response(null,{status:503});
+  if(!saved)return failure??new Response(null,{status:503});
   const headers=new Headers(saved.headers);
   headers.set('X-Chira-Offline','1');
   return new Response(saved.body,{headers});

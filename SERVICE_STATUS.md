@@ -1,0 +1,5 @@
+# Estado y retroalimentación
+
+Desde Cuenta y preferencias o desde el pie de Chira Open se accede a privacidad.html#estado. «Comprobar servicios» consulta exclusivamente recursos públicos del mismo origen. Presenta la hora de comprobación en Perú, antigüedad meteorológica, cobertura de Sentinel, edición del catálogo, geometría validada y recuperación de documentos sobre dengue. La tabla distingue copia almacenada, error, catálogo disponible y piloto pendiente. La sincronización de cuentas se describe según configuración. Su entrega requiere la sesión de su titular.
+
+Una respuesta 503 de Sentinel conserva un motivo limitado de disponibilidad. Los errores públicos no incluyen excepciones, valores de credenciales ni identificadores de personas. La alternativa de sugerencias produce un archivo de texto por acción explícita con área y descripción. El contenido no se almacena en el navegador ni se envía a GitHub o Supabase. La futura recepción privada debe contar con responsable, retención y permisos antes de habilitar Chira Feedback o Impact.

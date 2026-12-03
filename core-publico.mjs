@@ -11,7 +11,7 @@ export async function publicResource(kind,{signal=AbortSignal.timeout(7000),quer
   if(!response.ok)throw Error('Fuente no disponible');
   const data=await response.json();
   switch(kind){
-    case 'clima':return snapshotData(data);
+    case 'clima':return {...snapshotData(data),cached:response.headers.get('X-Chira-Offline')==='1'};
     case 'territorio':return validateTerritory(data);
     case 'documentos':
       if(!Array.isArray(data.documents)||!data.index)throw Error('Índice no disponible');

@@ -1,5 +1,9 @@
 ## 4.30.0 · Chira Open
 
+## 4.31.0 · Chira Core
+
+Reparación verificada del corte Sentinel en Pages, meteorología horaria compartida, mapas navegables con autorización visible, espacios públicos por tarea, controles de estado y descarga privada de sugerencias. Véanse [Chira Core](CHIRA_CORE.md) y [pruebas](CORE_TEST_RESULTS.md).
+
 - Añade Explorar, Catálogo, Laboratorio, Desarrolladores y Transparencia al ecosistema territorial.
 - Reúne fuentes públicas con fichas, periodos, filtros, estadísticas y exportación de informes. Conserva cero, ausencia y supresión como estados distintos.
 - Publica una API versionada de archivos públicos y una biblioteca documental de recuperación textual para futuros usos.

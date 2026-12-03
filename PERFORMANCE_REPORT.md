@@ -34,3 +34,18 @@ Móvil emulado de 390 × 844. 4G restringida a 190 KiB/s de bajada y 150 ms de l
 Al variar la red, también cambia qué imágenes diferidas se solicitan antes de que termine la observación. En este escenario, Lite baja la transferencia frente a 4.28 un 37% en 4G y un 26% en 3G. El caché inicial pasó de 121 archivos y 1.873.032 bytes decodificados a 44 archivos y 526.072 bytes. El heap medido corresponde al documento de Chromium después de abrir la evaluación, con posibilidad de variación según el recolector de basura.
 
 CLS quedó por debajo de 0,1. Un clic de prueba a la evaluación registró entre 16 y 24 ms en estas ejecuciones. El objetivo de INP de 200 ms requiere mediciones de campo. La latencia observada en 3G sigue por encima del objetivo de LCP.
+
+## Chira Core 4.31.0
+
+Prueba móvil de laboratorio, Chromium con Lighthouse, escenario simulado por defecto y servidor HTTP estático local. Una ejecución por versión, caché fría. El servidor local no reproduce la compresión ni la latencia de Pages. El elemento LCP de referencia fue el título principal.
+
+| Medida | 4.30.0 | 4.31.0 |
+|---|---:|---:|
+| Rendimiento Lighthouse | 84 | 85 |
+| Accesibilidad automática | 100 | 100 |
+| LCP | 3,78 s | 3,76 s |
+| CLS | 0,037 | 0,037 |
+| Tiempo total bloqueado | 92,5 ms | 84 ms |
+| Bytes transferidos por la página | 649 342 | 559 651 |
+
+El resumen provincial se genera desde la geometría original en la compilación y pesa 8 372 bytes frente a 98 KB de cartografía detallada. Esta última sigue disponible para el análisis GIS. La portada carga las hojas de estilos en una solicitud. Lite mantiene la carga voluntaria de cartografía. La diferencia pequeña de LCP está dentro de la variabilidad de una ejecución. Sigue pendiente el objetivo de 2,5 s. El cumplimiento de INP de 200 ms al percentil 75 requiere mediciones reales de usuarios.

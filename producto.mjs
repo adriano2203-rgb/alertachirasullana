@@ -296,6 +296,18 @@ function mountHome(){
   const quiz=document.querySelector('.quiz-card');
   const quizHome=document.createComment('Ubicación del ejercicio en Aprende y previene');
   quiz.before(quizHome);
+  let stations;
+  async function stationObservation(){
+    if(document.querySelector('.view.active')?.dataset.view!=='clima')return;
+    const node=get('core-station');
+    try{
+      stations??=import('./inteligencia-fuentes.mjs').then(module=>module.readEditorial()).then(data=>data.stations);
+      const rows=(await stations).filter(row=>row.district===districtNames.get(district.value));
+      const latest=rows.sort((a,b)=>b.day.localeCompare(a.day))[0];
+      node.textContent=latest?'Estación '+latest.station+' · observación histórica del '+dateLabel(latest.day)+' · '+latest.value+(latest.metric==='precipitation'?' mm.':' °C.'):'Sin observaciones de estación disponibles para este distrito.';
+    }catch{stations=null;node.textContent='Catálogo de observaciones de estación no disponible.';}
+  }
+  window.addEventListener('chira-district-change',stationObservation);
   function syncView(view,pointer=false){
     if(view==='educacion')get('education-practice').append(quiz);
     else if(quiz.previousSibling!==quizHome)quizHome.after(quiz);
@@ -310,6 +322,7 @@ function mountHome(){
       else tab.removeAttribute('aria-current');
     }
     if(view==='inicio')start();
+    if(view==='clima')void stationObservation();
   }
   showDistrict();
   window.addEventListener('chira-district-change',showDistrict);
