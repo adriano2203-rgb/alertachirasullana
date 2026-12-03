@@ -59,7 +59,9 @@ function metaList(values){
   return list;
 }
 function gridTable(caption,labels,rows){
-  const frame=el('div',undefined,{className:'open-table-frame'});
+  const frame=el('div',undefined,{className:'open-table-frame',tabIndex:0});
+  frame.setAttribute('role','region');
+  frame.setAttribute('aria-label',caption);
   const table=el('table',undefined,{className:'open-table'});
   table.createCaption().textContent=caption;
   const head=table.createTHead().insertRow();
@@ -104,17 +106,25 @@ async function records(item){
   if(item.access==='live'){
     const {snapshotData,inspectWeather}=await import('./sentinel-modelo.mjs');
     cache.delete('./sentinel-snapshot');
-    const snapshot=snapshotData(await json('./sentinel-snapshot'));
+    let snapshot,archive;
+    try{
+      if(window.AlertaChiraMode?.local)throw Error('Sin conexión.');
+      snapshot=snapshotData(await json('./sentinel-snapshot'));
+      if(!Object.keys(snapshot.weather).length)throw Error('Corte sin distritos.');
+    }catch{
+      archive=await json('./open-data/sentinel-archivo.json');
+      snapshot=snapshotData(archive,archive.fetchedAt);
+    }
     return Object.entries(snapshot.weather).flatMap(([code,value])=>{
       const day=value.data.modelTime.slice(0,10);
-      const conditions=inspectWeather(value);
+      const conditions=inspectWeather(value,archive?value.fetchedAt:Date.now());
       return value.data.days.map(detail=>({
         district:code,period:detail.date,label:detail.date<day?'Estimación retrospectiva':
           detail.date===day?'Día del modelo':'Pronóstico del modelo',
-        status:'estimado',
+        status:archive?'archivo':conditions.temperature.status==='stale'?'desactualizado':'estimado',
         values:{temperature:detail.date===day?value.data.temperature:null,humidity:detail.date===day?value.data.humidity:null,
           rain:detail.rain,wet:detail.date===day?conditions.wetRun.value:null},
-        source:{...item.source,published:day,consulted:new Date(value.fetchedAt).toISOString(),modelTime:value.data.modelTime},
+        source:{...item.source,...(archive?{url:archive.origin}:{}),consulted:new Date(value.fetchedAt).toISOString(),modelTime:value.data.modelTime},
       }));
     });
   }
@@ -221,10 +231,17 @@ function resultTable(meta,rows,fields,caption,{sourceCells=true}={}){
     ...(sourceCells?['Fuente']:[])],rows.map(item=>[
     districtNames.get(item.district)||'Sin UBIGEO distrital',item.period,item.label,
     ...fields.map(field=>item.status==='suprimido'?'Suprimido':item.values[field.id]),
-    ...(sourceCells?[sourceLink(item.source||meta.source)]:[]),
+    ...(sourceCells?[rowSource(item.source||meta.source,item.status)]:[]),
   ]));
 }
 
+function rowSource(source,status){
+  const cell=el('span');
+  cell.append(sourceLink(source));
+  if(source.consulted)cell.append(el('span',' · Consulta '+source.consulted+' · '+status,{className:'open-desc'}));
+  else if(source.published)cell.append(el('span',' · '+date(source.published),{className:'open-desc'}));
+  return cell;
+}
 function filtersForm(params){
   const years=[...new Set(manifest.datasets.flatMap(item=>item.quality.periods))].sort().reverse();
   const area=districtSelect(params.get('distrito'));
@@ -258,7 +275,7 @@ function tableControls(data,draw){
 }
 
 function catalogView(params){
-  const search=el('input',undefined,{type:'search',value:query,placeholder:'Nombre o institución',maxLength:120});
+  const search=el('input',undefined,{type:'search',value:params.has('conjunto')||params.has('categoria')?'':query,placeholder:'Nombre o institución',maxLength:120});
   const category=select([['','Todas'],...[...new Set(manifest.datasets.map(item=>item.category))].map(item=>[item,item])],params.get('categoria'));
   const {area,from,to,read,valid}=filtersForm(params);
   const form=el('form',undefined,{className:'open-controls'});
@@ -294,6 +311,7 @@ function catalogView(params){
       const selected=selection({rows},{...read(),sort:model.sort});
       table.setAttribute('aria-busy','false');
       if(!selected.length){table.replaceChildren(empty('No hay filas para el distrito o periodo elegido.'));return;}
+      if(selected[0].status==='archivo')result.insertBefore(empty('Corte de archivo de Sentinel. Los valores y pronósticos corresponden a su fecha original.'),table);
       const fields=item.variables;
       const toggle=el('fieldset',undefined,{className:'open-stack'});
       toggle.append(el('legend','Columnas que quieres consultar'));
@@ -367,7 +385,7 @@ function getFormat(options){
   return select(options.map(value=>[value,value==='PDF'?'PDF (imprimir)':value]));
 }
 
-async function exportReport(format,meta,rows,fields,chart,analysis=[]){
+async function exportReport(format,meta,rows,fields,chart,analysis=[],includeTable=true){
   const {reportSheets,reportCSV,reportXLSX,saveFile}=await import('./open-export.mjs');
   const sheets=reportSheets(meta,rows,fields,analysis);
   const name='chira-open-'+meta.id;
@@ -394,7 +412,7 @@ async function exportReport(format,meta,rows,fields,chart,analysis=[]){
     const report=box('open-print',el('h1',meta.title),el('p','Alerta Chira Sullana · Informe de datos públicos'),
       metaList(sheets[1].rows.map(([key,value])=>[key,value==null?null:String(value)])));
     if(chart?.querySelector('svg'))report.append(chart.cloneNode(true));
-    report.append(resultTable(meta,rows,fields,'Selección de filas'));
+    if(includeTable)report.append(resultTable(meta,rows,fields,'Selección de filas'));
     document.body.classList.add('open-printing');
     document.body.append(report);
     const dispose=()=>{report.remove();document.body.classList.remove('open-printing');};
@@ -407,16 +425,22 @@ function exportTools(meta,rows,fields,chart,analysis){
   const formats=['CSV','JSON','XLSX','PDF',...(meta.geo?['GeoJSON']:[])];
   const format=getFormat(formats);
   const group=el('div',undefined,{className:'open-actions'});
+  const includeTable=el('input',undefined,{type:'checkbox',checked:true});
+  const includeChart=el('input',undefined,{type:'checkbox',checked:Boolean(chart)});
+  const printable=el('fieldset',undefined,{className:'open-stack',hidden:true});
+  printable.append(el('legend','Contenido del PDF'),label('Incluir tabla',includeTable));
+  if(chart)printable.append(label('Incluir gráfico',includeChart));
+  format.addEventListener('change',()=>{printable.hidden=format.value!=='PDF';});
   const send=button('Exportar selección',async()=>{
     send.disabled=true;
     feedback.textContent='Preparando el informe…';
     try{
-      await exportReport(format.value,meta,rows,fields(),chart,analysis);
+      await exportReport(format.value,meta,rows,fields(),includeChart.checked?chart:null,analysis,includeTable.checked);
       feedback.textContent=format.value==='PDF'?'Elige «Guardar como PDF» en el diálogo de impresión.':'Archivo preparado.';
     }catch{feedback.textContent='No se pudo preparar el archivo. Comprueba que el conjunto esté disponible.';}
     finally{send.disabled=false;}
   });
-  group.append(label('Formato',format),send);
+  group.append(label('Formato',format),printable,send);
   return details('Exportar datos e informe',group);
 }
 
@@ -515,7 +539,7 @@ function lab(params){
       const metrics=el('dl',undefined,{className:'open-statistics'});
       const secondField=second.variables.find(item=>item.id===axis.value);
       const unit=field.unit?' · '+field.unit:'';
-      const release=meta.access==='live'?el('p',rows[0]?.source?.consulted?'Consulta del modelo '+rows[0].source.consulted+
+      const release=meta.access==='live'?el('p',rows[0]?.source?.consulted?(rows[0].status==='archivo'?'Corte de archivo · ':rows[0].status==='desactualizado'?'Corte desactualizado · ':'')+'Consulta del modelo '+rows[0].source.consulted+
         ' · lectura '+rows[0].source.modelTime+' (Perú).':'Sin consulta reciente.',{className:'open-desc'}):
         el('p','Fuente '+meta.source.name+' · revisión '+date(meta.reviewed)+'.',{className:'open-desc'});
       if(stats){
@@ -599,11 +623,13 @@ function developerView(){
   const form=el('form',undefined,{className:'open-controls'});
   const submit=el('button','Consultar API',{type:'submit',className:'open-primary',disabled:!ready});
   form.append(label('Conjunto para consultar',selectDataset),label('Distrito (UBIGEO)',area),submit);
-  const sample=el('code'),code=el('pre',undefined,{className:'open-code'});
+  const sample=el('code'),code=el('pre',undefined,{className:'open-code',tabIndex:0});
+  code.setAttribute('aria-label','Ejemplo de consulta');
   code.append(sample);
   const feedback=empty('Ejecuta la consulta para ver la respuesta del servidor.');
   feedback.setAttribute('role','status');
-  const response=el('pre',undefined,{className:'open-code',hidden:true});
+  const response=el('pre',undefined,{className:'open-code',hidden:true,tabIndex:0});
+  response.setAttribute('aria-label','Respuesta de la API');
   const output=el('code');
   response.append(output);
   function example(){

@@ -2,6 +2,7 @@ import {createHash} from 'node:crypto';
 import {runInNewContext} from 'node:vm';
 import {defaultEpidemiology,diseases,floodLevels,stationMetrics} from '../inteligencia-modelo.mjs';
 import {courses} from '../academy-cursos.mjs';
+import {snapshotData} from '../sentinel-modelo.mjs';
 import {indexDocuments} from '../open-rag.mjs';
 import {protectCount,quality,verifyDataset} from '../open-model.mjs';
 
@@ -26,6 +27,10 @@ export function buildOpen(catalog,health,barrio){
   const json=path=>JSON.parse(catalog.get(path));
   const editorial=json('inteligencia-publica.json');
   const territories=json('assets/territorio/sullana.json');
+  const climateArchive=json('open-data/sentinel-archivo.json');
+  if(!/^https:\/\/raw\.githubusercontent\.com\/adriano2203-rgb\/alertachirasullana\/[0-9a-f]{40}\/sentinel-snapshot\.json$/.test(climateArchive.origin)||
+    !Number.isFinite(climateArchive.fetchedAt)||climateArchive.fetchedAt>Date.now()||
+    Object.keys(snapshotData(climateArchive,climateArchive.fetchedAt).weather).length!==8)throw Error('Corte climático de referencia inválido.');
   const archive={window:{}};
   runInNewContext(catalog.get('salud-semanas.js').toString(),archive,{timeout:1000});
   const epi=[...defaultEpidemiology(health,archive.window.ALERTA_CHIRA_SEMANAS),...editorial.epidemiology].map(series=>
@@ -59,7 +64,7 @@ export function buildOpen(catalog,health,barrio){
         'Datos Open-Meteo CC BY 4.0. Consulta los términos del acceso no comercial.'),[
         measure('temperature','Temperatura','°C',-60,65),measure('humidity','Humedad relativa','%',0,100),
         measure('rain','Precipitación diaria estimada','mm',0,1500),measure('wet','Días recientes consecutivos con lluvia','días',0,3),
-      ],[],{access:'live'}),
+      ],[],{access:'live',consulted:new Date(climateArchive.fetchedAt).toISOString().slice(0,10)}),
     revised('poblacion-2017','Territorio','Población distrital · Censo 2017',floodSource,
       notes('Población censada por distrito. Cuadro 2, página impresa 17 del plan provincial.','Por censo y revisión documental',
         'Este denominador solo se aplica al año 2017. Carece de proyección anual en esta edición.'),

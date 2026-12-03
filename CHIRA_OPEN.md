@@ -8,7 +8,7 @@ En **Territorio → Chira Open** puedes encontrar conjuntos públicos, filtrar p
 - **Desarrolladores** consulta el despliegue actual y descarga el contrato OpenAPI.
 - **Transparencia** busca documentos públicos y muestra las reglas de trazabilidad.
 
-En **Datos y descargas** puedes guardar el paquete Chira Open. Incluye dengue y leptospirosis de 2026, población, exposición a inundaciones, RENIPRESS, biblioteca y contrato. Otros archivos públicos se cargan al seleccionarlos. Las consultas al modelo de Sentinel y la API requieren disponibilidad del servicio. Para obtener PDF, selecciona ese formato y guarda el informe desde el diálogo de impresión.
+En **Datos y descargas** puedes guardar el paquete Chira Open. Incluye dengue y leptospirosis de 2026, población, exposición a inundaciones, RENIPRESS, biblioteca y contrato. Otros archivos públicos se cargan al seleccionarlos. El corte reciente de Sentinel y la API dependen del servicio. La copia de archivo muestra su fecha de origen y también viene en el paquete Lite. Para obtener PDF, selecciona ese formato y guarda el informe desde el diálogo de impresión.
 
 Las referencias de 21st.dev incluyeron [Data Table](https://dev.21st.dev/@shadcn/components/data-table) y [Tabs](https://mcp.21st.dev/@shadcn/components/tabs) de shadcn/ui, con licencia MIT. Se adaptaron el orden, la paginación, los filtros y la navegación con controles HTML nativos. El repositorio no incorpora su código React. Se consultaron Our World in Data para unidades y fuentes, World Bank Open Data y HDX para comparación y cobertura, Google Dataset Search para descubrimiento, Linear para densidad y Mintlify para separar contrato y consola. El MCP de 21st.dev no aparecía en el entorno.
 

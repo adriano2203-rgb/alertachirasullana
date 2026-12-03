@@ -124,3 +124,7 @@ html[data-theme=dark] .chira-open {
 .open-wrap input[type=checkbox] { min-height:18px; width:18px; accent-color:var(--op-action); }
 .open-wrap .open-catalog-controls p { margin:.24rem 0; }
 .open-data .open-actions { margin-bottom:7px; }
+.chira-open .skip-link:not(:focus) { clip-path:inset(50%); overflow:hidden; width:1px; height:1px; text-wrap:nowrap; padding:0; }
+.chira-open .masthead .header-inner { justify-content:flex-start; }
+.chira-open .masthead .brand { margin-inline-end:auto; }
+.open-chart .open-point { display:block; font-weight:700; }

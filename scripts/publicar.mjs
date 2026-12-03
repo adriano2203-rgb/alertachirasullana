@@ -15,7 +15,7 @@ import { buildOpen } from './open-build.mjs';
 const source = fileURLToPath(new URL('../',import.meta.url));
 const destination = resolve(source,'dist');
 const files = [
-  "open.html", "open.css", "open.mjs", "open-model.mjs", "open-chart.mjs", "open-export.mjs", "open-rag.mjs", "open-data/history.json", "open-data/openapi.json",
+  "open.html", "open.css", "open.mjs", "open-model.mjs", "open-chart.mjs", "open-export.mjs", "open-rag.mjs", "open-data/history.json", "open-data/openapi.json", "open-data/sentinel-archivo.json",
   "offline-centro.html", "lite.css", "lite.mjs", "lite-client.mjs", "lite-packs.js",
   "_headers", "_routes.json", "app.js", "alerts.html", "alerts.css", "alerts-modelo.mjs", "alerts-fuentes.mjs",
   "alerts-client.mjs", "alerts-nav.mjs", "alerts-panel.mjs", "alerts-ui.mjs", "alerts.mjs", "apple-touch-icon.png", "avisos-admin.js", "avisos-salud.css",

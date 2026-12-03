@@ -10,7 +10,7 @@
 | ANA | Metadatos hidrológicos accesibles en el catálogo de SERFOR. La capa abierta redistribuida proviene del extracto ODbL utilizado por Atlas. [Metadatos ANA](https://geo.serfor.gob.pe/geoservicios/rest/services/Integracion/Int_IDE_ANA/MapServer) |
 | SUSALUD | Selección de RENIPRESS validada previamente en Atlas. [Ficha y descarga](https://www.datosabiertos.gob.pe/dataset/registro-nacional-de-entidades-prestadoras-de-servicios-de-salud-renipress/resource/9df4b2de) |
 | OMS y OPS | Referencias metodológicas de alcance internacional. Consultadas para contexto y excluidas del cálculo distrital. [OMS](https://www.who.int/health-topics/dengue-and-severe-dengue) · [OPS](https://www.paho.org/es/temas/dengue) |
-| Open-Meteo | Chira Open consume la publicación de Sentinel. Revisa la fecha de consulta y la salida del modelo. [Documentación](https://open-meteo.com/en/docs) |
+| Open-Meteo | Chira Open consume la publicación de Sentinel. Revisa la fecha de consulta y la salida del modelo. Si falla el servicio, abre el corte de archivo identificado por el commit de origen. [Documentación](https://open-meteo.com/en/docs) |
 
 ## Incorporar una edición
 

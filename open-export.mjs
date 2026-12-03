@@ -2,11 +2,11 @@ import {csvCell,districtNames} from './inteligencia-modelo.mjs';
 
 export function reportSheets(meta,rows,fields,analysis=[]){
   const header=['Distrito','UBIGEO','Periodo','Registro',...fields.map(field=>field.label+(field.unit?' ('+field.unit+')':'')),
-    'Estado','Institución','Fuente original','Fecha de publicación'];
+    'Estado','Institución','Fuente original','Fecha de publicación','Fecha de consulta','Hora del modelo'];
   const data=rows.map(row=>{
     const source=row.source||meta.source;
     return [districtNames.get(row.district)||'Sin UBIGEO distrital',row.district,row.period,row.label,
-      ...fields.map(field=>row.values[field.id]),row.status||'publicado',source.name,source.url,source.published];
+      ...fields.map(field=>row.values[field.id]),row.status||'publicado',source.name,source.url,source.published,source.consulted||meta.consulted,source.modelTime||null];
   });
   const details=[['Conjunto',meta.title],['Identificador',meta.id],['Versión',meta.version],['Institución',meta.source.name],
     ['Fuente',meta.source.url],['Publicación',meta.source.published],['Consulta de fuente',meta.consulted],['Revisión editorial',meta.reviewed],

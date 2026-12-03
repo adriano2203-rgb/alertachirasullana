@@ -9,7 +9,7 @@ El inventario compilado se consulta en `/open-data/catalog.json`. Los datos de c
 | Leptospirosis 2026 | Valores acumulados de los cortes oficiales. Cada fila conserva la fuente que le corresponde |
 | Lluvia observada | Dos observaciones históricas de Lancones y Mallares publicadas por SENAMHI |
 | Temperatura de estación | Ficha de fuente disponible, sin filas editoriales en esta edición |
-| Estimaciones ambientales | Reutiliza el corte programado de Sentinel para temperatura, humedad, precipitación y persistencia. Depende de que el corte esté disponible y sea vigente |
+| Estimaciones ambientales | Reutiliza el corte programado de Sentinel para temperatura, humedad, precipitación y persistencia. Reutiliza el corte vigente si responde el servicio y permite abrir una copia de archivo fechada |
 | Población e inundaciones | Censo 2017 y escenarios del plan provincial 2025–2030 |
 | RENIPRESS | Selección de diez establecimientos públicos. GeoJSON de esas sedes |
 | Infraestructura e hidrografía | Sedes municipales documentadas y extracto independiente de OSM con GeoJSON |

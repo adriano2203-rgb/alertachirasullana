@@ -59,7 +59,7 @@ function range(values,zero){
   const min=zero?Math.min(0,info.min):info.min,max=zero?Math.max(0,info.max):info.max;
   return min===max?[min, min+1]:[min,max];
 }
-const axisLabel=(x,y,text)=>svg('text',{x,y,'text-anchor':'middle',fill:'currentColor','font-size':13},text);
+const axisLabel=(x,y,text,anchor='middle')=>svg('text',{x,y,'text-anchor':anchor,fill:'currentColor','font-size':13},text);
 
 function bars(items,title,caption){
   const image=frame(title);
@@ -95,7 +95,7 @@ function seriesChart(rows,field,title,caption){
     image.append(svg('path',{d:path,stroke:colors[area%colors.length],'stroke-width':2,fill:'none','pointer-events':'none'}));
   });
   periods.filter((_,i)=>i===0||i===periods.length-1||i%Math.ceil(periods.length/4)===0).forEach(period=>{
-    image.append(axisLabel(x(periods.indexOf(period)),bottom+22,period));
+    image.append(axisLabel(x(periods.indexOf(period)),bottom+22,period,period===periods.at(-1)&&periods.length>1?'end':'middle'));
   });
   const figure=graph(image,caption);
   if(areas.length>1){
