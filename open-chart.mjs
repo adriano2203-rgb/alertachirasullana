@@ -94,8 +94,10 @@ function seriesChart(rows,field,title,caption){
     });
     image.append(svg('path',{d:path,stroke:colors[area%colors.length],'stroke-width':2,fill:'none','pointer-events':'none'}));
   });
+  const singleYear=new Set(periods.map(period=>period.slice(0,4))).size===1;
   periods.filter((_,i)=>i===0||i===periods.length-1||i%Math.ceil(periods.length/4)===0).forEach(period=>{
-    image.append(axisLabel(x(periods.indexOf(period)),bottom+22,period,period===periods.at(-1)&&periods.length>1?'end':'middle'));
+    const tick=singleYear&&period.includes('-SE')?period.slice(5).replace('SE','SE '):period;
+    image.append(axisLabel(x(periods.indexOf(period)),bottom+22,tick,period===periods.at(-1)&&periods.length>1?'end':'middle'));
   });
   const figure=graph(image,caption);
   if(areas.length>1){
