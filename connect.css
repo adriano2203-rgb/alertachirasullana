@@ -162,3 +162,7 @@
   .connect-rail { border:1px solid var(--product-line); padding:8px; border-radius:var(--product-radius); background:var(--product-surface); }
   .connect-rail nav { border:0; padding:0; }
 }
+#connect-map-canvas[hidden],#connect-interactive[hidden]{display:none}
+#connect-leaflet{height:clamp(220px,34vh,420px);isolation:isolate;border-radius:8px}
+#connect-interactive>p {font-size:.85rem}
+#connect-map-open {justify-self:start;margin-block:5px}

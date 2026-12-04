@@ -49,7 +49,7 @@ with sync_playwright() as playwright:
     page.route('https://**.supabase.co/**/avisos_salud*',lambda route:route.fulfill(json=[]))
     page.route('https://api.open-meteo.com/**',lambda route:meteo.append(route))
     page.goto(BASE+'/#inteligencia-territorial')
-    page.get_by_role('link',name='Chira 360').press('Enter')
+    page.get_by_role('link',name='Abrir perfil distrital').press('Enter')
     expect(page.locator('#profile-name')).to_have_text('Sullana')
 
     for code,name,capital,facility in DATA:

@@ -4,7 +4,7 @@ import { runInNewContext } from 'node:vm';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateEditorial } from '../inteligencia-modelo.mjs';
-import { validateTerritory } from '../chira-360-modelo.mjs';
+import { mapPaths,validateTerritory } from '../chira-360-modelo.mjs';
 import { staticEvents } from '../alerts-fuentes.mjs';
 import { checkCurriculum } from '../academy-modelo.mjs';
 import { validateRules } from '../sentinel-modelo.mjs';
@@ -15,7 +15,7 @@ import { buildOpen } from './open-build.mjs';
 const source = fileURLToPath(new URL('../',import.meta.url));
 const destination = resolve(source,'dist');
 const files = [
-  "open.html", "open.css", "open.mjs", "open-model.mjs", "open-chart.mjs", "open-export.mjs", "open-rag.mjs", "open-data/history.json", "open-data/openapi.json", "open-data/sentinel-archivo.json",
+  "core-estado.mjs", "core-publico.mjs", "open.html", "open.css", "open.mjs", "open-model.mjs", "open-chart.mjs", "open-export.mjs", "open-rag.mjs", "open-data/history.json", "open-data/openapi.json", "open-data/sentinel-archivo.json",
   "offline-centro.html", "lite.css", "lite.mjs", "lite-client.mjs", "lite-packs.js",
   "_headers", "_routes.json", "app.js", "alerts.html", "alerts.css", "alerts-modelo.mjs", "alerts-fuentes.mjs",
   "alerts-client.mjs", "alerts-nav.mjs", "alerts-panel.mjs", "alerts-ui.mjs", "alerts.mjs", "apple-touch-icon.png", "avisos-admin.js", "avisos-salud.css",
@@ -97,7 +97,16 @@ function verifySources(path, globalName, collections) {
 checkCurriculum();
 validateRules(JSON.parse(catalog.get('sentinel-reglas.json')));
 validateEditorial(JSON.parse(catalog.get('inteligencia-publica.json')));
-validateTerritory(JSON.parse(catalog.get('assets/territorio/sullana.json')));
+const territory=validateTerritory(JSON.parse(catalog.get('assets/territorio/sullana.json')));
+const overview=territory.districts.map(item=>({...item,rings:item.rings.map(ring=>{
+  const kept=[ring[0]];
+  for(const point of ring.slice(1,-1)){
+    const last=kept.at(-1);
+    if(Math.hypot(point[0]-last[0],point[1]-last[1])>=.01)kept.push(point);
+  }
+  return kept.length>=3?[...kept,ring.at(-1)]:ring;
+})}));
+catalog.set('assets/territorio/vista-general.json',Buffer.from(JSON.stringify(mapPaths(overview))));
 for (const [layer,categories] of Object.entries({
   agua:['rio','canal','quebrada','dren','cuerpo'],inundacion:['pluvial','fluvial'],avisos:['lluvias'],
 })) validateSnapshot(JSON.parse(catalog.get('assets/territorio/atlas-'+layer+'.json')),categories);
@@ -113,6 +122,16 @@ for(const [path,data] of buildOpen(catalog,health,barrio)){
   checkPublic(path,bytes);
   catalog.set(path,bytes);
 }
+
+// Preserve cascade order and let the first paint use one local stylesheet.
+const homeStyles=[];
+const entryHTML=catalog.get('index.html').toString().replace(/<link rel="stylesheet" href="\.\/([^"?]+)(?:\?[^"]*)?">/g,(_,path)=>{
+  const text=catalog.get(path).toString();
+  homeStyles.push(path==='assets/fonts/fonts.css'?text.replaceAll('url(./','url(./assets/fonts/'):text);
+  return homeStyles.length===1?'<link rel="stylesheet" href="./inicio-core.css">':'';
+});
+catalog.set('index.html',Buffer.from(entryHTML));
+catalog.set('inicio-core.css',Buffer.from(homeStyles.join('\n')));
 
 const {version}=JSON.parse(await readFile(resolve(source,'package.json'),'utf8'));
 const commit = process.env.CF_PAGES_COMMIT_SHA || process.env.GITHUB_SHA || '';

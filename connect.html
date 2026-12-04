@@ -21,6 +21,7 @@
   <script type="module" src="./producto.mjs"></script>
   <script type="module" src="./alerts-nav.mjs"></script>
   <script type="module" src="./connect.mjs"></script>
+  <script defer src="./privacidad.js"></script>
   <script defer src="./offline.js"></script>
 </head>
 <body class="product-page connect">
@@ -73,6 +74,12 @@
             <figure class="connect-surface connect-map">
               <figcaption><strong>Territorio de Sullana</strong><span id="connect-map-caption">Provincia · Piura</span></figcaption>
               <div id="connect-map-canvas"></div>
+              <button type="button" class="connect-button" id="connect-map-open" aria-expanded="false" aria-controls="connect-interactive">Explorar mapa interactivo</button>
+              <div id="connect-interactive" hidden>
+                <div id="connect-leaflet" role="region" aria-label="Mapa público de distritos" tabindex="0"></div>
+                <p id="connect-base-status" role="status"></p>
+                <div data-privacy-enable="map" data-privacy-focus="connect-leaflet" hidden><small>El mapa base comparte tu IP y el área visible con OpenStreetMap.</small> <button type="button" class="connect-button" data-enable="Permitir mapa base" data-enabled="Mapa permitido">Permitir mapa base</button></div>
+              </div>
               <label id="connect-map-public" for="connect-map-district">Ver distrito<select id="connect-map-district"><option value="">Toda la provincia</option></select></label>
               <div class="connect-map-foot">
                 <a id="connect-atlas" href="./atlas.html">Explorar en Chira Atlas</a>

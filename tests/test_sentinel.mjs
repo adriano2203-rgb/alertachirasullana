@@ -105,8 +105,8 @@ const {onRequestGet}=await import('../functions/sentinel-snapshot.js');
 try {
   globalThis.fetch=async (url,config)=>{
     assert.match(url,/^https:\/\/raw\.githubusercontent\.com\/.+\/sentinel-data\/sentinel-snapshot\.json$/);
-    assert.equal(config.redirect,'error');
-    return Response.json({...next,fetchedAt:Date.now(),weather:{},internal:'not_public'});
+    assert.equal(config.redirect,'manual');
+    return Response.json({...next,fetchedAt:Date.now(),weather:{[district]:{...next.weather[district],fetchedAt:Date.now()}},internal:'not_public'});
   };
   const response=await onRequestGet();
   assert.equal(response.status,200);

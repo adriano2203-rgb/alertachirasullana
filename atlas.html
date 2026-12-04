@@ -43,6 +43,13 @@
 
   <main id="atlas-main">
     <noscript><p>Activa JavaScript para explorar el mapa o consulta los <a href="./chira-360.html">perfiles distritales</a>.</p></noscript>
+    <aside class="atlas-permission-bar" aria-label="Mapa base y cobertura">
+      <p id="atlas-base-status" role="status">Capas locales de ocho distritos de Sullana.</p>
+            <div class="atlas-privacy" data-privacy-enable="map" data-privacy-focus="atlas-status" hidden>
+              <button class="atlas-button" type="button" data-enable="Permitir mapa base" data-enabled="Mapa base permitido">Permitir mapa base</button>
+              <small>Las teselas externas reciben el área visible y tu dirección IP.</small>
+            </div>      <button type="button" class="atlas-button" id="atlas-home-view">Centrar en Sullana</button>
+    </aside>
     <section id="atlas-viewer" class="atlas-viewer" aria-label="Visor territorial">
       <div id="atlas-map" class="atlas-map" aria-label="Mapa de la provincia de Sullana" aria-describedby="atlas-map-help" role="region"></div>
       <p id="atlas-map-help" class="atlas-screen-reader">Usa las teclas de flecha para mover el mapa y los botones de zoom para acercarte o alejarte. Puedes consultar los mismos datos en la lista accesible.</p>
@@ -87,10 +94,7 @@
               <button class="atlas-text-button" id="atlas-reset" type="button">Restablecer filtros</button>
             </fieldset>
             </details>
-            <div class="atlas-privacy" data-privacy-enable="map" data-privacy-focus="atlas-status" hidden>
-              <button class="atlas-button" type="button" data-enable="Permitir mapa base" data-enabled="Mapa base permitido">Permitir mapa base</button>
-              <small>Las teselas externas reciben el área visible y tu dirección IP.</small>
-            </div>
+
           </div>
         </details>
         <a class="atlas-button atlas-list-link" id="atlas-list-link" href="#atlas-list">Ver lista</a>

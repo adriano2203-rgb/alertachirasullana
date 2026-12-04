@@ -1,3 +1,4 @@
+import {loadLeaflet,mapBase,fitTerritory} from './cartografia.mjs';
 import {element,addOptions,dateLabel,sourceLink} from './inteligencia-ui.mjs';
 import {districts,districtNames} from './inteligencia-modelo.mjs';
 import {districtFrom,districtPreference,locateDistrict} from './chira-360-modelo.mjs';
@@ -48,7 +49,7 @@ function renderSources(){
     item.append(element('strong',layer.title+' · '+kinds[layer.kind]),element('p',descriptions[key]),
       sourceLink(sources[key]));
     if(key==='agua')item.append(' · ',element('a','Datos ODbL del Atlas',{href:'./assets/territorio/atlas-agua.json'}));
-    if(key==='avisos')item.append(element('p',weatherCredit+' · '),element('a','Términos de SENAMHI',{href:'https://www.senamhi.gob.pe/?p=terminos-condiciones'}));
+    if(key==='avisos')item.append(element('p',weatherCredit+' · '),element('a','Términos de SENAMHI',{href:'https://www.senamhi.gob.pe/?p=terminos-condiciones'}),' · ',element('a','Visor regional de radar',{href:'https://www.senamhi.gob.pe/main.php?dp=piura&p=satelites-RADAR'}));
     return item;
   }));
 }
@@ -162,9 +163,7 @@ function selectArea(code){
 }
 function fitDistrict(){
   if(!map||!baseMap)return;
-  const shapes=baseMap.districts.filter(item=>!state.district||item.code===state.district);
-  const positions=shapes.flatMap(item=>item.rings[0].map(([lon,lat])=>[lat,lon]));
-  if(positions.length)map.fitBounds(positions,{padding:[32,35],animate:false,maxZoom:14});
+  fitTerritory(map,baseMap.districts,state.district);
 }
 
 function districtLinks(code){
@@ -257,24 +256,16 @@ function update({reset=true}={}){
 
 function makeMap(){
   if(!window.L){status.textContent='Mapa interactivo no disponible. Usa la lista.';return;}
-  map=L.map(mapElement,{zoomControl:false,preferCanvas:true,zoomSnap:.25,zoomDelta:.75,minZoom:8,maxZoom:18,
-    maxBounds:[[-5.79,-81.55],[-3.53,-79.62]],maxBoundsViscosity:.9,
+  map=L.map(mapElement,{zoomControl:false,preferCanvas:true,zoomSnap:.25,zoomDelta:.75,minZoom:2,maxZoom:19,
     zoomAnimation:!matchMedia('(prefers-reduced-motion:reduce)').matches}).setView([-4.75,-80.60],9);
   L.control.zoom({position:'bottomright',zoomInTitle:'Acercar',zoomOutTitle:'Alejar'}).addTo(map);
   vectorGroup=L.layerGroup().addTo(map);
   pointGroup=L.layerGroup().addTo(map);
-  tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18});
+  tiles=mapBase(map,L,message=>{get('atlas-base-status').textContent=message;});
   map.on('moveend',drawPoints);
   const observer=new ResizeObserver(()=>map.invalidateSize({pan:false,debounceMoveend:true}));
   observer.observe(mapElement);
-  function applyBase(){
-    if(window.AlertaChiraPrivacy?.allows('map'))tiles.addTo(map);
-    else tiles.remove();
-    credits();
-  }
-  window.addEventListener('chira-privacy-change',applyBase);
-  tiles.on('tileerror',()=>{status.textContent='Parte del mapa base no respondió. Las capas locales siguen disponibles.';});
-  applyBase();
+  window.addEventListener('chira-privacy-change',credits);
 }
 
 function credits(){
@@ -464,18 +455,7 @@ async function loadMap(){
   const button=get('atlas-load-map');
   button.disabled=true;
   try{
-    if(!window.L){
-      const style=document.createElement('link');
-      style.rel='stylesheet';style.href='./vendor/leaflet/leaflet.css';
-      document.head.append(style);
-      await new Promise((resolve,reject)=>{
-        const script=document.createElement('script');
-        script.src='./vendor/leaflet/leaflet.js';
-        script.onload=resolve;
-        script.onerror=()=>{script.remove();style.remove();reject(new Error());};
-        document.head.append(script);
-      });
-    }
+    await loadLeaflet();
     viewer.removeAttribute('data-lite');
     mapElement.hidden=false;
     get('atlas-full').hidden=false;
@@ -493,6 +473,8 @@ async function loadMap(){
   }finally{button.disabled=false;}
 }
 
+get('atlas-home-view').addEventListener('click',()=>selectArea(''));
+get('atlas-load-map').addEventListener('click',()=>void loadMap());
 mountControls();
 syncControls();
 renderSources();
@@ -501,7 +483,6 @@ if(light){
   mapElement.hidden=true;
   get('atlas-full').hidden=true;
   get('atlas-load-map').hidden=window.AlertaChiraMode?.local===true;
-  get('atlas-load-map').addEventListener('click',()=>void loadMap());
   addEventListener('online',()=>{if(!map&&!window.AlertaChiraMode?.local)get('atlas-load-map').hidden=false;});
 }else void loadMap();
 for(const key of new Set([...defaults.filter(key=>key!=='agua'),...state.visible]))void load(key);

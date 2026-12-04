@@ -107,7 +107,8 @@ with sync_playwright() as playwright:
             n.get_by_role('link',name='Salud').click()
             expect(page.locator('#ciudadania-heading')).to_be_focused()
             expect(n.get_by_role('link',name='Salud')).to_have_attribute('aria-current','page')
-            n.get_by_role('button',name='Abrir menú').click()
+            expect(n.get_by_role('link',name='Educación')).to_be_visible()
+            page.get_by_role('button',name='Abrir menú').click()
             expect(page.get_by_role('dialog',name='Navegación principal')).to_be_visible()
         else:
             expect(page.locator('.product-mobile-nav')).to_be_hidden()

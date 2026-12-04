@@ -68,7 +68,7 @@ with sync_playwright() as playwright:
     view(page, 'participacion-comunitaria').locator('[href="#territorio?accion=reporte"]').press('Enter')
     expect(page.locator('#report-dialog')).to_be_visible()
     page.go_back()
-    expect(view(page, 'participacion-comunitaria').get_by_role('heading')).to_be_focused()
+    expect(view(page, 'participacion-comunitaria').get_by_role('heading',level=1)).to_be_focused()
     expect(page.locator('#report-dialog')).to_be_hidden()
     page.unroute('**/vendor/leaflet/leaflet.js')
     page.goto(BASE+'/#participacion-comunitaria')

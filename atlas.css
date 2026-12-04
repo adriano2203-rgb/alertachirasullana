@@ -212,3 +212,6 @@
 .atlas-viewer[data-lite] .atlas-legend-control { flex-wrap:wrap; }
 .atlas-viewer[data-lite] .atlas-map-attribution { display:none; }
 .atlas-viewer[data-lite] #atlas-load-map { justify-self:start; }
+.atlas-permission-bar {display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;padding:6px max(14px,2vw);border-bottom:1px solid var(--product-line);color:var(--product-ink);background:var(--product-surface);font-size:.85rem}
+.atlas-permission-bar p {margin:0;flex:1 1 220px}
+.atlas-permission-bar .atlas-privacy {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0}

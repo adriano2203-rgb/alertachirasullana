@@ -574,3 +574,43 @@ body.product-page { min-height:100dvh; }
 .chira-local-status { margin:0; padding:5px 14px; text-align:center; color:var(--product-muted); background:var(--product-tint); font-size:.83rem; }
 .chira-local-status[hidden] { display:none; }
 .chira-local-status a { display:inline-flex; align-items:center; min-height:44px; color:var(--product-accent); text-decoration:underline; }
+
+.core-space {max-width:1080px;margin-inline:auto}
+.core-space .page-heading {margin-block-end:clamp(16px,3vw,32px)}
+.core-space h2,.core-hourly h2 {font:750 clamp(1.12rem,2.3vw,1.65rem)/1.2 Manrope,system-ui,sans-serif;letter-spacing:-.025em;margin:0 0 .5em}
+.core-space p {max-width:65ch;line-height:1.55}
+.core-space a,.core-hourly a {color:var(--product-accent);text-decoration:underline;text-underline-offset:.2em}
+.core-health,.core-territory,.core-community,.core-school,.core-reading {display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(12px,3vw,32px);align-items:stretch}
+.core-primary,.core-community>aside,.core-urgent,.core-observatory {padding:clamp(17px,3vw,32px);border-radius:12px}
+.core-primary {border-inline-start:4px solid var(--product-accent);background:var(--product-surface);border-block:1px solid var(--product-line)}
+.core-primary p,.core-community aside p,.core-urgent p,.core-observatory p {margin:0 0 1rem}
+.core-primary p:last-child {margin:12px 0 0}
+.core-space .core-action {display:inline-flex;align-items:center;gap:12px;min-height:44px;padding:8px 15px;text-decoration:none;background:light-dark(#145f49,#9cdec2);color:light-dark(#fff,#10291e);border-radius:8px;font-weight:700}
+.core-action svg {transition:transform 140ms ease-out}
+@media(hover:hover) and (pointer:fine){.core-action:hover svg{transform:translateX(2px)}}
+@media(prefers-reduced-motion:reduce){.core-action svg{transition:none}}
+.core-urgent {border:1px solid light-dark(#dccbb5,#625449);background:light-dark(#faf5ee,#292521)}
+.core-territory .core-primary {background:light-dark(#e2eee7,#22332c)}
+.core-observatory,.core-community>aside {border-block-start:1px solid var(--product-line)}
+.core-follow,.core-footnote,.core-reading {margin-block-start:clamp(18px,3vw,35px)}
+.core-follow dl {margin:0}.core-follow dl>div {display:grid;grid-template-columns:minmax(8rem,.7fr) 1fr;gap:16px;align-items:center;padding:14px 2px;border-top:1px solid var(--product-line)}
+.core-follow dt,.core-institutions th {font-weight:750}.core-follow dd {margin:0;color:var(--product-muted)}
+.core-footnote {padding-block:16px;border-top:1px solid var(--product-line)}
+.core-table-scroll {overflow:auto;max-width:100%}.core-table-scroll table {width:100%;border-collapse:collapse;text-align:start}
+.core-table-scroll :is(th,td) {padding:10px 12px;border-bottom:1px solid var(--product-line);text-align:start}
+.core-institutions caption {text-align:start;font-weight:bold;padding-block:12px}
+.core-space .quiz-card {margin:0}.core-school .education-practice {min-width:0}
+.core-hourly {margin-block:16px;padding:clamp(12px,2vw,24px)}
+.core-hourly>div:first-child,.core-weather-extra {display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between}
+.core-hourly label {font-weight:700}.core-hourly select {min-height:44px;font-size:1rem}
+.core-hourly .core-table-scroll {max-height:20rem}.core-weather-extra dd {margin:0;font-weight:700}.core-weather-extra dt {font-size:.85rem}
+.core-table-scroll {font-variant-numeric:tabular-nums}
+@media(max-width:680px){.core-health,.core-territory,.core-community,.core-school,.core-reading {grid-template-columns:1fr}.core-follow dl>div{display:block}.core-follow dd{margin-top:3px}.core-table-scroll :is(td,th){padding:9px 6px}}
+
+.chira-tabbar[data-no-tab]::before {visibility:hidden}
+.core-menu-trigger {display:none}
+@media(max-width:850px){
+  .product-shell .core-menu-trigger {display:grid;place-items:center;min-width:44px;min-height:44px;border:0;border-radius:8px;background:var(--product-surface);color:var(--product-accent)}
+}
+@media(max-width:355px){.chira-top .chira-wordmark small{display:none}.chira-top .chira-utilities{gap:2px}}
+@media(max-width:365px){.chira-top .chira-wordmark .brand-mark{display:none}}

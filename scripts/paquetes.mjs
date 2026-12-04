@@ -18,7 +18,7 @@ const definitions=[
   ['atlas','Atlas en listas','Territorio','atlas.html?modo=lite#atlas-list',['atlas.html',assets+'sullana.json','inteligencia-publica.json']],
   ...districts.map(([code,name])=>['perfil-'+code,'Perfil de '+name,'Territorio','chira-360.html?distrito='+code,['chira-360.html',assets+'sullana.json','inteligencia-publica.json']]),
   ['intelligence','Intelligence · cortes publicados','Territorio','inteligencia.html#vigilancia',['inteligencia.html','inteligencia-publica.json']],
-  ['sentinel','Sentinel · reglas y antecedentes','Territorio','sentinel.html',['sentinel.html','sentinel-reglas.json','inteligencia-publica.json']],
+  ['sentinel','Sentinel · reglas y antecedentes','Territorio','sentinel.html',['sentinel.html','sentinel-reglas.json','inteligencia-publica.json','open-data/sentinel-archivo.json']],
   ['alerts','Archivo público de avisos','Servicios','alerts.html',['alerts.html','alerts-publico.json']],
   ['connect','Panorama público de Connect','Servicios','connect.html',['connect.html',assets+'sullana.json']],
   ['open','Catálogo y laboratorio de Chira Open','Territorio','open.html',['open.html','open-rag.mjs','open-chart.mjs','open-export.mjs','sentinel-modelo.mjs','open-data/sentinel-archivo.json',

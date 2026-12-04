@@ -66,11 +66,57 @@ function renderNavigation(moveFocus=false){
     heading.focus();
   }
 }
+let interactiveMap,interactiveLayer,fitInteractive,geometry,displayedDistrict;
+async function togglePublicMap(){
+  const button=by('connect-map-open'),panel=by('connect-interactive');
+  const opening=panel.hidden;
+  panel.hidden=!opening;
+  mapCanvas.hidden=opening;
+  button.setAttribute('aria-expanded',String(opening));
+  button.textContent=opening?'Cerrar mapa interactivo':'Explorar mapa interactivo';
+  if(!opening){
+    interactiveMap?.remove();interactiveMap=null;interactiveLayer=null;
+    return;
+  }
+  button.disabled=true;
+  try{
+    const {loadLeaflet,mapBase,fitTerritory,territoryData}=await import('./cartografia.mjs');
+    if(!interactiveMap){
+      const [L,territory]=await Promise.all([loadLeaflet(),territoryData()]);
+      geometry=territory.districts;
+      interactiveMap=L.map(by('connect-leaflet'),{minZoom:2,maxZoom:19,zoomAnimation:false});
+      fitInteractive=code=>fitTerritory(interactiveMap,geometry,code);
+      fitInteractive('');
+      interactiveLayer=L.geoJSON(geometry.map(item=>({type:'Feature',properties:{code:item.code},
+        geometry:{type:'Polygon',coordinates:item.rings}})),{
+        onEachFeature:(feature,layer)=>layer.on('click',()=>{
+          if(selected)return;
+          by('connect-map-district').value=feature.properties.code;
+          drawMap();
+        })
+      }).addTo(interactiveMap);
+      mapBase(interactiveMap,L,message=>{by('connect-base-status').textContent=message;});
+      const observer=new ResizeObserver(()=>interactiveMap?.invalidateSize({pan:false}));
+      observer.observe(by('connect-leaflet'));
+      interactiveMap.once('unload',()=>observer.disconnect());
+    }
+    displayedDistrict=undefined;
+    drawMap();
+  }catch{by('connect-base-status').textContent='No se pudo cargar la cartografía. Cierra y vuelve a abrir el mapa para reintentar.';}
+  finally{button.disabled=false;}
+}
+by('connect-map-open').addEventListener('click',togglePublicMap);
+
 function drawMap(){
   if(!mapPaths)return;
   const activeDistricts=new Set((data?.districts||[]).map(String));
   const filter=selected?district.value:by('connect-map-district').value;
   by('connect-map-public').hidden=Boolean(selected);
+  if(interactiveLayer&&!by('connect-interactive').hidden){
+    interactiveLayer.setStyle(({properties})=>({color:'#397857',weight:properties.code===filter?3:1,
+      fillOpacity:properties.code===filter ? .48 : .16}));
+    if(displayedDistrict!==filter){fitInteractive(filter);displayedDistrict=filter;}
+  }
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 440 270');
   svg.setAttribute('aria-hidden','true');

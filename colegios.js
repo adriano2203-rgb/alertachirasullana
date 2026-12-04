@@ -530,6 +530,7 @@ async function uploadFiles() {
 
 function resetSchoolForm(school = null) {
   editing = school?.id || null;
+  byId('school-editor').open=Boolean(school);
   byId('school-form-title').textContent = school ? 'Editar colegio' : 'Vincular un colegio';
   byId('school-save').textContent = school ? 'Guardar cambios' : 'Vincular colegio';
   byId('school-name').value = school?.nombre || '';

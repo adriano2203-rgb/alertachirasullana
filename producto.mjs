@@ -237,6 +237,8 @@ function mountHome(){
 
   function showDistrict(){
     const code=districtNames.get(district.value);
+    document.querySelector('[data-core-district]').textContent=district.value;
+    document.querySelector('[data-core-profile]').href='./chira-360.html?distrito='+code;
     profile.href='./chira-360.html'+(code?'?distrito='+code:'');
     notices?.render();
     const target=get('home-epidemiology');
@@ -277,9 +279,10 @@ function mountHome(){
       art.addEventListener('error',()=>art.remove(),{once:true});
       art.src=art.dataset.src;
     }
-    import('./cartografia.mjs').then(async ({territoryData,mapPaths})=>{
-      data=await territoryData();
-      for(const [code,shape] of mapPaths(data.districts)){
+    fetch('./assets/territorio/vista-general.json').then(async response=>{
+      if(!response.ok)throw Error();
+      data=await response.json();
+      for(const [code,shape] of data){
         const path=document.createElementNS(svgNS,'path');
         path.setAttribute('d',shape);
         path.setAttribute('fill-rule','evenodd');
@@ -293,13 +296,26 @@ function mountHome(){
   const quiz=document.querySelector('.quiz-card');
   const quizHome=document.createComment('Ubicación del ejercicio en Aprende y previene');
   quiz.before(quizHome);
+  let stations;
+  async function stationObservation(){
+    if(document.querySelector('.view.active')?.dataset.view!=='clima')return;
+    const node=get('core-station');
+    try{
+      stations??=import('./inteligencia-fuentes.mjs').then(module=>module.readEditorial()).then(data=>data.stations);
+      const rows=(await stations).filter(row=>row.district===districtNames.get(district.value));
+      const latest=rows.sort((a,b)=>b.day.localeCompare(a.day))[0];
+      node.textContent=latest?'Estación '+latest.station+' · observación histórica del '+dateLabel(latest.day)+' · '+latest.value+(latest.metric==='precipitation'?' mm.':' °C.'):'Sin observaciones de estación disponibles para este distrito.';
+    }catch{stations=null;node.textContent='Catálogo de observaciones de estación no disponible.';}
+  }
+  window.addEventListener('chira-district-change',stationObservation);
   function syncView(view,pointer=false){
     if(view==='educacion')get('education-practice').append(quiz);
     else if(quiz.previousSibling!==quizHome)quizHome.after(quiz);
     const group=window.AlertaChiraEcosistemas.parents[view]||view;
     const bar=document.querySelector('.chira-tabbar');
     const tabs=[...bar.querySelectorAll('[data-mobile-nav]')];
-    const active=tabs.find(tab=>tab.dataset.mobileNav===group)||tabs.at(-1);
+    const active=tabs.find(tab=>tab.dataset.mobileNav===group);
+    bar.toggleAttribute('data-no-tab',!active);
     bar.toggleAttribute('data-tab-motion',pointer);
     bar.style.setProperty('--active-tab',tabs.indexOf(active));
     for(const tab of tabs){
@@ -307,7 +323,9 @@ function mountHome(){
       else tab.removeAttribute('aria-current');
     }
     if(view==='inicio')start();
+    if(view==='clima')void stationObservation();
   }
+  showDistrict();
   window.addEventListener('chira-district-change',showDistrict);
   window.addEventListener('chira-view-change',event=>syncView(event.detail.view,event.detail.pointer));
   syncView(document.querySelector('.view.active').dataset.view);
