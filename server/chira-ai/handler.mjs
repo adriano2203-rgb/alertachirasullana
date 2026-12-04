@@ -15,7 +15,8 @@ const fail=(requestId,status,code)=>response({requestId,code},status);
 function configuration(env,url){
   const phase=PHASES.includes(env.CHIRA_AI_PHASE)?env.CHIRA_AI_PHASE:'private';
   const model=env.CHIRA_AI_MODEL||defaultModel;
-  const budget=/^\d{2,4}$/.test(env.CHIRA_AI_DAILY_BUDGET??'')?Number(env.CHIRA_AI_DAILY_BUDGET):1600;
+  const configuredBudget=env.CHIRA_AI_DAILY_BUDGET??'1600';
+  const budget=/^\d{2,4}$/.test(configuredBudget)?Number(configuredBudget):NaN;
   const approval=phase==='public'
     ? ['TECHNICAL','PRIVACY','HEALTH'].every(key=>env['CHIRA_AI_REVIEW_'+key]==='approved')
     : /^[A-Za-z0-9_-]{32,128}$/.test(env.CHIRA_AI_PILOT_KEY??'');
@@ -129,7 +130,6 @@ export async function handleAI({request,env,waitUntil=()=>{}},{fetcher=fetch,now
   const meter=await runBoundModel(env.AI,config.model,parameters,request.signal);
   const paragraphs=meter.outcome==='pending'?validateGeneration(meter.result,documental.evidence.length):null;
   const outcome=paragraphs?'accepted':meter.outcome==='pending'?'invalid':meter.outcome;
-  if(!paragraphs&&documental.widget)documental.mode='documental';
   waitUntil(Promise.allSettled([
     settle(db,id,{...meter,outcome,citations:paragraphs?new Set(paragraphs.flatMap(row=>row.sources)).size:0}),
     ageReservations(db,now()),

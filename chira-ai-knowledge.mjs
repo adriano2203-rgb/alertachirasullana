@@ -85,16 +85,19 @@ function documents(bundle,query,{district,day}){
   }
   return [...scores].map(([id,score])=>{
     const doc=byId.get(id);
-    const candidates=doc.fragments.map(({text,id})=>({text,id,score:terms.filter(term=>relevant(term,termsIn(text))).length}));
+    const candidates=doc.fragments.filter(({text})=>assess(text)!=='scope').map(({text})=>({
+      text,score:terms.filter(term=>relevant(term,termsIn(text))).length,
+    }));
+    if(!candidates.length)return null;
     candidates.sort((a,b)=>b.score-a.score);
     const host=new URL(doc.source.url,'https://alertachirasullana.pages.dev').hostname;
     const historical=doc.historical===true||(doc.validUntil&&doc.validUntil<day)||doc.id.startsWith('aviso-');
     const priority=score+(officialHost.test(host)?2:0)-(historical?3:0);
     const max=candidates[0]?.score ? 2 : 1;
-    return {priority,entry:source({id:doc.id,title:doc.title,institution:doc.source.name??doc.source.publisher??portal,url:doc.source.url,
+    return {priority,entry:source({id:doc.id,version:doc.version,title:doc.title,institution:doc.source.name??doc.source.publisher??portal,url:doc.source.url,
       published:doc.source.published??doc.source.date??null,reviewed:doc.reviewed,validUntil:doc.validUntil,district:doc.district,coverage:doc.coverage,
       kind:historical?'archivo histórico':docKind(doc.id),fragment:candidates.slice(0,max).map(item=>item.text).join(' ').slice(0,620)})};
-  }).sort((a,b)=>b.priority-a.priority).filter(item=>item.priority>=2&&item.entry).slice(0,4).map(item=>item.entry);
+  }).filter(Boolean).sort((a,b)=>b.priority-a.priority).filter(item=>item.priority>=2&&item.entry).slice(0,4).map(item=>item.entry);
 }
 
 const measured=(value,unit)=>Number.isFinite(value)?String(value)+' '+unit:'Sin dato';

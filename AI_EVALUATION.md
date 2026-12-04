@@ -11,4 +11,4 @@
 - **Productividad.** Medir latencia hasta respuesta terminada, tokens reportados y Neuronas en Cloudflare. Comparar a igual pregunta, mismo corte y mismas condiciones. Registrar abstenciones y rechazos por cuota aparte.
 - **Comparación.** Probar los candidatos en piloto, repartir el orden y registrar resultados por caso. Las evaluaciones de fuente y relevancia pueden realizarse de forma ciega respecto al modelo.
 
-La suite Node comprueba 104 consultas en el enrutador y ocho escenarios transversales mediante pruebas adicionales de contratos, salida inválida y cuota SQL. El éxito de esos contratos no acredita la calidad generativa. Las fases de inferencia, evaluación humana y revisión sanitaria figuran en `AI_TEST_RESULTS.md`.
+La suite Node comprueba 104 consultas en el enrutador. Los ocho casos restantes describen escenarios transversales cubiertos parcialmente por pruebas de contratos, salida inválida y cuota SQL. El éxito de esos contratos no acredita la calidad generativa. Las fases de inferencia, evaluación humana y revisión sanitaria figuran en `AI_TEST_RESULTS.md`.
