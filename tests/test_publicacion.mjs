@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { cp, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -16,6 +16,7 @@ try {
   for(const entry of await readdir(root)) {
     if(!skipped.has(entry))await cp(join(root,entry),join(temp,entry),{recursive:true});
   }
+  await symlink(join(root,'node_modules'),join(temp,'node_modules'),'junction');
   const sha='1234567890abcdef'.repeat(2)+'12345678';
   const good=build({...process.env,CF_PAGES_COMMIT_SHA:sha});
   assert.equal(good.status,0,good.stderr);
@@ -24,6 +25,11 @@ try {
   assert.equal(release.revision,sha);
   assert.ok(files.includes('_headers')&&files.includes('reporte.html')&&files.includes('inteligencia.html'));
   for(const excluded of ['tests','scripts','supabase','AUDIT.md','ROADMAP.md','.git'])assert.ok(!files.includes(excluded));
+
+  const worker=await readFile(join(temp,'dist','sw.js'),'utf8');
+  assert.ok(!worker.includes('vendor/maplibre/'),'El motor WebGL solo se descarga bajo demanda');
+  const renderers=await readdir(join(temp,'dist','vendor','maplibre'));
+  assert.deepEqual(renderers.sort(),['LICENSE-Leaflet-MapLibre.txt','LICENSE-MapLibre.txt','leaflet-maplibre-gl.js','maplibre-gl-csp-worker.js','maplibre-gl-csp.js','maplibre-gl.css']);
 
   const config=join(temp,'cloud-config.js');
   const original=await readFile(config,'utf8');

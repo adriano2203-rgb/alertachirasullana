@@ -25,3 +25,7 @@ Workers recibe la petición con redirect manual, trata 3xx como indisponibilidad
 El primer acceso a Salud ofrece atención por distrito y orientación urgente. Territorio conserva el distrito al abrir el perfil. Las prácticas educativas y los borradores tienen alternativas con conectividad limitada. El archivo con fuente y fecha permite explicar en una demostración qué información se pudo comprobar. La reducción del peso inicial se midió en laboratorio. El ahorro de tiempo para una familia, el aprendizaje y la adopción por colegios siguen siendo hipótesis que requieren ensayos de tareas con participantes y consentimiento.
 
 La implementación reutiliza los recursos contratados por el proyecto y conserva las funciones sanitarias gratuitas. El consumo depende del tráfico, de los límites de Pages, Supabase y de los términos del proveedor meteorológico. El paso a una explotación comercial requiere revisar esos términos. La rama no contiene cobros, pagos ni un chatbot.
+
+## Corrección cartográfica posterior
+
+4.31.1 corrige la política de referencia de Atlas y verifica que la base vectorial esté realmente renderizada. La infraestructura local de Chira Core se conserva. [Diagnóstico y arquitectura](MAP_ARCHITECTURE.md).

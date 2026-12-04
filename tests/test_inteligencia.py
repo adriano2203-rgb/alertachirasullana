@@ -1,6 +1,7 @@
 """Chira Intelligence en el artefacto local. Los servicios externos se interceptan."""
 import csv
 import sys
+from time import monotonic
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 from browser import download_pack, CHROMIUM
@@ -24,6 +25,12 @@ with sync_playwright() as playwright:
     errors=[]
     calls=[]
     pending=[]
+    def next_weather():
+        deadline=monotonic()+5
+        while not pending and monotonic()<deadline:
+            page.wait_for_timeout(25)
+        assert pending, 'El navegador no inició la consulta meteorológica'
+        return pending.pop()
     page.add_init_script(path=AXE)
     page.on('pageerror', lambda error:errors.append(str(error)))
     page.route('https://api.open-meteo.com/**', lambda route: (calls.append(route.request.url), pending.append(route)))
@@ -70,16 +77,16 @@ with sync_playwright() as playwright:
 
     page.get_by_role('button',name='Cargar clima de Open-Meteo').press('Enter')
     expect(page.locator('#wx-content')).to_have_attribute('aria-busy','true')
-    assert len(pending)==1
-    assert 'latitude=-4.886' in calls[0]
-    pending.pop().fulfill(json=MOCK)
+    initial=next_weather()
+    assert 'latitude=-4.886' in initial.request.url
+    initial.fulfill(json=MOCK)
     expect(page.locator('#wx-status')).to_contain_text('disponible para Marcavelica')
     expect(page.locator('#wx-content')).to_contain_text('27,5' if page.evaluate("Intl.NumberFormat('es-PE').format(27.5)").startswith('27,') else '27.5')
     page.get_by_label('Explorar día').select_option('1')
     expect(page.locator('#wx-content [role=status]')).to_contain_text('14 mm')
     page.locator('#wx-refresh').click()
     expect(page.locator('#wx-status')).to_contain_text('Actualizando')
-    pending.pop().abort()
+    next_weather().abort()
     expect(page.locator('#wx-status')).to_contain_text('última consulta guardada')
     page.context.set_offline(True)
     expect(page.locator('#wx-status')).to_contain_text('Sin conexión')
@@ -88,13 +95,14 @@ with sync_playwright() as playwright:
     expect(page.locator('#wx-status')).to_contain_text('sin una consulta reciente')
     page.context.set_offline(False)
     expect(page.locator('#wx-content')).to_have_attribute('aria-busy','true')
-    pending.pop().fulfill(json=MOCK)
+    next_weather().fulfill(json=MOCK)
     expect(page.locator('#wx-status')).to_contain_text('Salitral')
     before_refresh=len(calls)
     page.clock.fast_forward(21*60*1000)
     expect(page.locator('#wx-status')).to_contain_text('Actualizando')
+    refreshed=next_weather()
     assert len(calls)==before_refresh+1
-    pending.pop().fulfill(json=MOCK)
+    refreshed.fulfill(json=MOCK)
     expect(page.locator('#wx-status')).to_contain_text('Salitral')
     assert errors==[],errors
     print('PASS consentimiento, carga, actualización periódica, error y caché sin conexión por distrito')

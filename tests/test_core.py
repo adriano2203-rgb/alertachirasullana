@@ -9,7 +9,7 @@ with sync_playwright() as engine:
     context=browser.new_context(viewport={'width':390,'height':844},has_touch=True)
     page=context.new_page()
     tiles=[]
-    page.on('request',lambda request:tiles.append(request.url) if 'tile.openstreetmap.org' in request.url else None)
+    page.on('request',lambda request:tiles.append(request.url) if 'tiles.openfreemap.org' in request.url or 'tile.openstreetmap.org' in request.url else None)
     page.goto(base+'/connect.html')
     page.locator('#connect-map-open').tap()
     canvas=page.locator('#connect-leaflet')

@@ -98,7 +98,25 @@ export function clusterPoints(records,project,size=48){
     if(!grid.has(key))grid.set(key,[]);
     grid.get(key).push(record);
   }
-  return [...grid.values()];
+  const groups=[...grid.values()];
+  const center=group=>project(group.reduce(([lat,lon],{point})=>[
+    lat+point[0]/group.length,lon+point[1]/group.length,
+  ],[0,0]));
+  const gap=Math.min(36,size);
+  const centers=groups.map(center);
+  // Adjacent cells can have centers almost on top of each other.
+  for(let i=0;i<groups.length;i++){
+    for(let j=0;j<i;j++){
+      if(Math.abs(centers[i].x-centers[j].x)>=gap||Math.abs(centers[i].y-centers[j].y)>=gap)continue;
+      groups[j].push(...groups[i]);
+      centers[j]=center(groups[j]);
+      groups.splice(i,1);
+      centers.splice(i,1);
+      i=j-1;
+      break;
+    }
+  }
+  return groups;
 }
 
 export function coordinate(value){

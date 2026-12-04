@@ -2,13 +2,14 @@
   'use strict';
 
   const key = 'alerta-chira-v2:privacidad';
-  const version = 1;
+  const version = 2;
 
   function read() {
     try {
       const saved = JSON.parse(localStorage.getItem(key));
-      if (saved?.version === version) {
-        return {weather:saved.weather === true,map:saved.map === true};
+      if (saved?.version === version || saved?.version === 1) {
+        // A prior weather choice remains valid. OpenFreeMap requires its own consent.
+        return {weather:saved.weather === true,map:saved.version === version && saved.map === true};
       }
     } catch {}
     return null;

@@ -30,6 +30,7 @@ assert.deepEqual(citizens,[{district:'200602',date:'2026-10-30'}]);
 assert.deepEqual([...moderatedGroups(citizens,site)],[['200602',1]]);
 assert.deepEqual([...moderatedGroups(citizens,{...site,from:'2026-11-01'})],[]);
 assert.equal(clusterPoints([{point:[0,0]},{point:[1,1]},{point:[90,90]}],([x,y])=>({x,y})).length,2);
+assert.equal(clusterPoints([{point:[47,47]},{point:[49,49]}],([x,y])=>({x,y})).length,1);
 
 const data=name=>JSON.parse(readFileSync(new URL('../assets/territorio/'+name+'.json',import.meta.url)));
 const territory=validateTerritory(data('sullana'));

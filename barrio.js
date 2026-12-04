@@ -181,28 +181,8 @@ function renderMap(selectedPoint){
     activeMap=window.L.map('service-map',{
       scrollWheelZoom:false,zoomAnimation:!reducedMotion.matches
     }).setView(center,12);
-    const tiles=window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
-      attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-      maxZoom:19
-    });
-    let failed=false;
-    tiles.on('loading',()=>{failed=false;});
-    tiles.on('tileerror',()=>{
-      failed=true;
-      notice.textContent='No se cargó parte del mapa base. La lista sigue disponible.';
-    });
-    tiles.on('load',()=>{if(!failed)notice.textContent='';});
-    const updateTiles=()=>{
-      if(window.AlertaChiraPrivacy?.allows('map')){
-        if(!activeMap.hasLayer(tiles))tiles.addTo(activeMap);
-      } else {
-        tiles.remove();
-        failed=false;
-      }
-    };
-    window.addEventListener('online',()=>{if(failed && activeMap.hasLayer(tiles))tiles.redraw();});
-    window.addEventListener('chira-privacy-change',updateTiles);
-    updateTiles();
+    import('./cartografia.mjs').then(({mapBase})=>mapBase(activeMap,notice))
+      .catch(()=>{notice.textContent='No se pudo cargar el mapa base. La lista sigue disponible.';});
     activeLayers=window.L.featureGroup().addTo(activeMap);
   }
   activeMap.invalidateSize({debounceMoveend:true});

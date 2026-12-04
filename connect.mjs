@@ -95,7 +95,7 @@ async function togglePublicMap(){
           drawMap();
         })
       }).addTo(interactiveMap);
-      mapBase(interactiveMap,L,message=>{by('connect-base-status').textContent=message;});
+      mapBase(interactiveMap,by('connect-base-status'));
       const observer=new ResizeObserver(()=>interactiveMap?.invalidateSize({pan:false}));
       observer.observe(by('connect-leaflet'));
       interactiveMap.once('unload',()=>observer.disconnect());
