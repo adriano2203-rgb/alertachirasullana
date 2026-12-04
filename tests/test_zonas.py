@@ -1,4 +1,5 @@
 """Prueba mapa, verificación, propuestas y administración con Chromium y Supabase simulado."""
+import base64
 import json
 from pathlib import Path
 import re
