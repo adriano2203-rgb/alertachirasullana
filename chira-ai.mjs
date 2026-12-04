@@ -102,6 +102,21 @@ function facts(data){
     }
   }
   wrap.append(table);block.append(wrap);
+  if(data.chart){
+    const chart=element('details',undefined,'ai-chart');
+    chart.append(element('summary','Ver gráfico de los registros'));
+    chart.addEventListener('toggle',async()=>{
+      if(!chart.open||chart.children.length>1)return;
+      const loading=element('p','Preparando gráfico…');
+      chart.append(loading);
+      try{
+        const {drawChart}=await import('./open-chart.mjs');
+        const {field,rows,limit}=data.chart;
+        loading.replaceWith(await drawChart({kind:'line',field,rows,limitation:limit}));
+      }catch{loading.textContent='El gráfico no está disponible. Consulta la tabla.';}
+    });
+    block.append(chart);
+  }
   return block;
 }
 
@@ -131,7 +146,13 @@ function renderAnswer(turn,answer,reason,retry){
   article.append(element('h2',answer.mode==='generative'?'Chira AI · Respuesta asistida':
     answer.mode==='safety'?'Orientación de salud':'Chira AI Lite · Consulta documental'));
   if(reason)article.append(element('p',reasons[reason]??'Se muestran las fuentes disponibles.','ai-doc-note'));
-  article.append(element('p',answer.lead));
+  const lead=element('p',answer.lead);
+  if(sources&&answer.widget){
+    const open=button('[1]',()=>{sources.open=true;sources.querySelector('li')?.focus();},'ai-cite');
+    open.setAttribute('aria-label','Abrir fuente de los datos');
+    lead.append(' ',open);
+  }
+  article.append(lead);
   for(const part of answer.paragraphs??[]){
     const p=element('p',part.text);
     for(const number of part.sources){
@@ -202,7 +223,8 @@ function setBusy(value){
 
 async function ask(raw,existing){
   const message=String(raw).trim();
-  if(controller||!validQuestion(message))return;
+  if(controller)return;
+  if(!validQuestion(message)){get('notice').textContent='Escribe una pregunta de entre 3 y 480 caracteres.';return;}
   const id=++sequence;
   controller=new AbortController();
   const signal=controller.signal;

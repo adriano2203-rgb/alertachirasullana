@@ -145,3 +145,16 @@ button:not(:disabled):active { transform:scale(.98); }
 .ai-turn + .ai-turn { border-top:1px solid var(--ai-line); }
 .ai-links,.ai-answer-actions { display:flex; flex-wrap:wrap; gap:4px 14px; }
 .ai-links a { min-height:44px; display:inline-flex; align-items:center; font-size:.89rem; }
+
+.ai-chart { margin-top:9px; --op-plot:var(--ai-green); --op-contrast:#6754a8; }
+.ai-chart summary { min-height:44px; color:var(--ai-green); padding-block:10px; font-size:.88rem; }
+.ai-page .open-chart { margin:0; }
+.ai-page .open-chart svg { display:block; width:100%; height:auto; }
+.ai-page .open-chart figcaption { font-size:.82rem; color:var(--ai-muted); }
+.ai-page .open-legend { display:flex; flex-wrap:wrap; gap:10px; padding:0; list-style:none; }
+.ai-page .open-legend svg { width:10px; height:10px; display:inline; margin-inline-end:5px; }
+
+@media (min-width:760px) {
+  .ai-main:has(#ai-welcome:not([hidden])) .ai-scroll { flex:0 1 auto; }
+  .ai-main:has(#ai-welcome:not([hidden])) .ai-footer { position:static; }
+}

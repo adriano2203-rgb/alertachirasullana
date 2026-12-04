@@ -147,6 +147,8 @@ async function datasetAnswer(read,id,district,year,compare){
     'La fuente no contiene registros para esa combinación de distrito y periodo.';
   return simple(lead,[['Abrir Chira Open','./open.html#explorar']],evidence,{
     kind:'data',title,caption:meta.periodLabel??meta.limits,headers:['Distrito','Periodo','Valor publicado'],rows,
+    chart:variable.type==='number'&&table.filter(row=>Number.isFinite(row.values[variable.id])).length>=2?
+      {field:variable,rows:table.map(({district,period,values})=>({district,period,values})),limit:meta.limits}:null,
   });
 }
 

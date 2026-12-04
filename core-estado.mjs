@@ -6,8 +6,9 @@ check.addEventListener('click',async()=>{
   check.disabled=true;
   list.textContent='Comprobando las fuentes públicas…';
   const config=window.ALERTA_CHIRA_SUPABASE||{};
-  const [weather,map,catalog,docs]=await Promise.allSettled([
-    publicResource('clima'),publicResource('territorio'),publicResource('catalogo'),publicResource('documentos',{query:'dengue'})
+  const [weather,map,catalog,docs,ai]=await Promise.allSettled([
+    publicResource('clima'),publicResource('territorio'),publicResource('catalogo'),publicResource('documentos',{query:'dengue'}),
+    fetch('./api/ai/status',{cache:'no-store',signal:AbortSignal.timeout(4500)}).then(async response=>response.ok?response.json():null)
   ]);
   const snap=weather.value;
   const stamp=snap?.fetchedAt;
@@ -20,6 +21,7 @@ check.addEventListener('click',async()=>{
     ['Cartografía',map.value?'Límites disponibles · consulta de la fuente '+map.value.consulted:'Degradada · límites indisponibles'],
     ['Chira Open',catalog.value?'API operativa · revisión '+catalog.value.reviewed:'Degradado · API sin verificar'],
     ['Fuentes documentales',docs.value?.length?'Índice disponible · '+docs.value.length+' resultados para «dengue»':'Degradado · búsqueda sin resultados verificables'],
+    ['Chira AI',ai.value?.generative?(ai.value.invite?'Piloto con autorización':'Generación habilitada'):'Consulta documental'],
     ['Sincronización del plan',state(config.personalAccountEnabled)],
     ['Incidencias comunitarias',state(config.chiraReportPilotEnabled)],
     ['Coordinación institucional',state(config.chiraConnectEnabled)],
