@@ -19,3 +19,11 @@ Atlas hereda una única política `strict-origin-when-cross-origin`. Los valores
 En Lite el fondo requiere una acción adicional en cada visor abierto. Los paquetes de Atlas y Connect incorporan Leaflet local. La geometría y las capas locales descargadas pueden abrirse sin conexión. Los estilos y teselas externas quedan fuera del Service Worker y de los paquetes. La instancia pública de OpenFreeMap permite uso comercial según su FAQ y carece de garantía contractual de disponibilidad. Los datos cartográficos de OpenStreetMap se publican bajo ODbL. MapLibre GL JS se distribuye bajo BSD-3-Clause y el adaptador Leaflet bajo ISC.
 
 [Política de teselas de OpenStreetMap](https://operations.osmfoundation.org/policies/tiles/) · [Motivos de bloqueo](https://wiki.openstreetmap.org/wiki/Blocked) · [OpenFreeMap y condiciones](https://openfreemap.org/#is-commercial-usage-allowed) · [Documentación de integración](https://openfreemap.org/quick_start/) · [Créditos y licencia de los datos](https://www.openstreetmap.org/copyright) · [Fuente de límites](https://ws.mineco.gob.pe/server/rest/services/cartografia_base_limites/MapServer/3).
+
+## Verificación de publicación
+
+En la primera vista previa de Pages, Chromium cargó Positron y Dark y abrió un fondo vectorial en los ocho distritos, Atlas, Connect, el mapa principal y Guía del barrio. Se observaron 107 respuestas del proveedor sin fallos, con el origen de Pages como único valor de `Referer`. En esa sesión de laboratorio, la primera carga del fondo de Atlas tardó 2,06 s desde el consentimiento. El paquete de MapLibre queda fuera del arranque y del inventario offline. En móvil emulado con Lite, la desconexión retiró el fondo y conservó la geometría local.
+
+Las pruebas controladas reproducen respuestas 403, 429 y 503, una imagen con HTTP 200 en el estilo o tesela vectorial, cobertura vacía y ausencia de WebGL. En el pipeline, la primera prueba de publicación necesitó enlazar las dependencias instaladas al directorio temporal; el build real de Pages se completó. La revisión de MapLibre se fijó a 5.24.1 tras el aviso de seguridad de la revisión 5.24.0. La auditoría de npm devolvió cero hallazgos de dependencias de ejecución para el lockfile actualizado.
+
+[Registro del PR y ejecuciones](https://github.com/adriano2203-rgb/alertachirasullana/pull/13/checks).

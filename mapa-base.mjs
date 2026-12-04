@@ -155,7 +155,7 @@ export function mapBase(map,status,onStatus){
       });
       gl.on('webglcontextlost',()=>{if(current===generation)fail('webgl');});
       gl.on('sourcedataloading',event=>{
-        if(current===generation&&event.sourceId===vectorSource&&event.sourceDataType==='content')awaitingData();
+        if(current===generation&&event.sourceId===vectorSource)awaitingData();
       });
       gl.on('idle',()=>drawState(gl,current));
     }catch(error){
