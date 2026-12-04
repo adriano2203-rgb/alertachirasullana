@@ -614,3 +614,5 @@ body.product-page { min-height:100dvh; }
 }
 @media(max-width:355px){.chira-top .chira-wordmark small{display:none}.chira-top .chira-utilities{gap:2px}}
 @media(max-width:365px){.chira-top .chira-wordmark .brand-mark{display:none}}
+
+.core-ai-link { display:inline-flex; align-items:center; min-height:44px; padding:0 8px; font-weight:750; font-size:.83rem; color:var(--product-accent); white-space:nowrap; }

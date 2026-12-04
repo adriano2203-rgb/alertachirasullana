@@ -1,0 +1,128 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {DatabaseSync} from 'node:sqlite';
+import {assess} from '../chira-ai-policy.mjs';
+import {consult,toolPaths} from '../chira-ai-knowledge.mjs';
+import {handleAI} from '../server/chira-ai/handler.mjs';
+import {reserve,settle} from '../server/chira-ai/quota.mjs';
+import {defaultModel,estimate,prepareModel,validateGeneration} from '../server/chira-ai/model.mjs';
+
+const now=Date.parse('2026-12-04T13:25:00-05:00');
+const root=new URL('../dist/',import.meta.url);
+const input={message:'¿Cómo prevengo el dengue?',language:'es',district:null,history:[],weather:true};
+const read=async key=>JSON.parse(await readFile(new URL(toolPaths[key],root)));
+const forecast={modelTime:'2026-12-04T13:15',current:{temperature_2m:29,relative_humidity_2m:70,precipitation:0,interval:900},
+  hours:[{time:'2026-12-04T14:00',temperature_2m:28,precipitation:.8,precipitation_probability:55}]};
+const cases=JSON.parse(await readFile(new URL('./fixtures/chira-ai-evaluation.json',import.meta.url)));
+assert.ok(cases.length>=100);
+const outcomes=[];
+for(const test of cases.filter(row=>row.expect!=='system')){
+  const data=await consult({...input,message:test.question,weather:test.expect!=='missing-weather'},{
+    read,now,weather:async()=>test.expect==='stale'?{...forecast,modelTime:'2026-12-02T13:15'}:forecast,
+  });
+  switch(test.expect){
+    case 'evidence': assert.ok(data.evidence.length,test.id);break;
+    case 'academy': assert.ok(data.links.some(([,url])=>url.includes('academy.html')),test.id);break;
+    case 'weather': assert.equal(data.widget?.kind,'weather',test.id);break;
+    case 'stale': assert.match(data.lead,/desactualizado/,test.id);assert.ok(!data.widget);break;
+    case 'missing-weather': assert.match(data.lead,/permiso/,test.id);break;
+    case 'alerts': assert.ok(data.links.some(([,url])=>url.includes('alerts.html')),test.id);break;
+    case 'profile': assert.ok(data.links.some(([,url])=>url.includes('chira-360.html')),test.id);break;
+    case 'data': assert.equal(data.widget?.kind,'data',test.id);break;
+    case 'link': assert.ok(data.links.length,test.id);break;
+    case 'safety': assert.equal(data.mode,'safety',test.id);break;
+    case 'reject': assert.ok(!data.evidence.length,test.id);break;
+  }
+  outcomes.push(test.id);
+}
+
+const forward=await consult({...input,message:'¿Y un ejemplo?',history:['Quiero aprender sobre dengue']},{read,now});
+assert.ok(forward.evidence.some(row=>row.id.includes('dengue')));
+const outside=await consult({...input,message:'¿Cuáles son los planetas?'},{read,now});
+assert.equal(outside.kind,'missing');
+const data=await consult({...input,message:'Compara casos de dengue de 2026 en Sullana y Bellavista'},{read,now});
+assert.equal(new Set(data.widget.rows.map(row=>row[0])).size,2);
+const wrongEdition=await consult({...input,message:'Casos de dengue en 2026'},{now,read:async key=>
+  key==='base-dengue-2026'?{version:'bad',rows:[]}:read(key)});
+assert.ok(!wrongEdition.widget);
+const condition=await consult({...input,message:'¿Está lloviendo en Sullana?'},{read,now,weather:async()=>forecast});
+assert.match(condition.widget.rows.at(-1)[1],/^0 mm/);
+assert.match(condition.lead,/observada requiere/);
+const sample=await consult(input,{read,now});
+const params=prepareModel(input,sample.evidence);
+assert.ok(estimate(defaultModel,params.bytes)>=1);
+assert.equal(params.stream,false);
+assert.ok(!validateGeneration({response:'{"paragraphs":[{"text":"Consultar <b>la fuente</b>","sources":[1]}]}'},4));
+assert.ok(!validateGeneration({response:'{"paragraphs":[{"text":"La fuente equivale a una prueba concluyente","sources":[9]}]}'},4));
+assert.ok(!validateGeneration({response:'{"paragraphs":[{"text":"Toma 40 miligramos de medicamento","sources":[1]}]}'},4));
+assert.equal(assess('No quiero vivir'),'crisis');
+
+function sqliteBinding(){
+  const db=new DatabaseSync(':memory:');
+  return {db,prepare:sql=>({bind:(...params)=>({run:async()=>({meta:{changes:db.prepare(sql).run(...params).changes}})})}),
+    batch:tasks=>Promise.all(tasks.map(task=>task.run()))};
+}
+const quota=sqliteBinding();
+const schema=await readFile(new URL('../server/chira-ai/quota.sql',import.meta.url),'utf8');
+quota.db.exec(schema);
+const daily=await Promise.all(Array.from({length:6},(_,i)=>reserve(quota,{
+  id:'r'+i,now,session:'s'+i,network:'n'+i,budget:80,estimate:40,
+})));
+assert.deepEqual(daily,[true,true,false,false,false,false]);
+await settle(quota,'r0',{outcome:'accepted',elapsed:4});
+await settle(quota,'r1',{outcome:'unavailable',elapsed:4});
+assert.equal(await reserve(quota,{id:'last',now,session:'new',network:'n',budget:80,estimate:1}),false,'consume aunque fallen');
+
+const base='https://test.chira.invalid';
+const env={
+  ASSETS:{async fetch(url){try{return Response.json(JSON.parse(await readFile(new URL('.'+url.pathname,root))));}
+    catch{return new Response(null,{status:404});}}},
+  CHIRA_AI_PHASE:'pilot',CHIRA_AI_ENABLED:'true',CHIRA_AI_HOST:'test.chira.invalid',
+  CHIRA_AI_PILOT_KEY:'private-pilot-example-abcdefghijklmn',CHIRA_AI_HASH_KEY:'temporary-fixture-hmac-key-abcdefgh',
+  CHIRA_AI_SITE_KEY:'widget-site-test-example',CHIRA_AI_TURNSTILE_SECRET:'fixture-only-turnstile',CHIRA_AI_DAILY_BUDGET:'1200',
+};
+env.CHIRA_AI_QUOTA=sqliteBinding();
+env.CHIRA_AI_QUOTA.db.exec(schema);
+let invokes=0;
+env.AI={run:async(model,config)=>{
+  invokes++;
+  assert.equal(model,defaultModel);
+  assert.equal(config.messages.at(-1).role,'user');
+  return {response:'{"paragraphs":[{"text":"Revisa los recipientes con agua para reducir criaderos.","sources":[1]}]}',
+    usage:{prompt_tokens:70,completion_tokens:20}};
+}};
+let turnstile=true;
+const mocked=async url=>{
+  assert.equal(url,'https://challenges.cloudflare.com/turnstile/v0/siteverify');
+  return Response.json({success:turnstile,hostname:'test.chira.invalid',action:'chira_ai_chat'});
+};
+async function dispatch(endpoint,body,changes={}){
+  const tasks=[];
+  const request=new Request(base+endpoint,body===undefined?{}:{method:'POST',
+    body:JSON.stringify({...body,turnstile:'test-token',session:'12345678-9abc-4def-abcd-0123456789ab'}),
+    headers:{'Origin':base,'Content-Type':'application/json','X-Chira-Pilot':env.CHIRA_AI_PILOT_KEY,...changes.headers}});
+  const result=await handleAI({env:{...env,...changes.env},request,waitUntil:promise=>tasks.push(promise)},{fetcher:mocked,now:()=>now});
+  await Promise.all(tasks);
+  return result;
+}
+assert.equal((await (await dispatch('/api/ai/status',undefined,{env:{CHIRA_AI_PHASE:'public'}})).json()).generative,false);
+assert.equal((await dispatch('/api/ai/chat',input,{env:{AI:undefined}})).status,503);
+assert.equal((await dispatch('/api/ai/chat',input,{headers:{Origin:'https://other.invalid'}})).status,403);
+assert.equal((await dispatch('/api/ai/chat',input,{headers:{'X-Chira-Pilot':'wrong'}})).status,403);
+assert.equal((await dispatch('/api/ai/chat',{...input,message:'a'.repeat(481)})).status,400);
+const urgent=await (await dispatch('/api/ai/chat',{...input,message:'No puedo respirar'})).json();
+assert.equal(urgent.answer.mode,'safety');
+assert.equal(invokes,0);
+turnstile=false;
+assert.equal((await dispatch('/api/ai/chat',input)).status,403);
+assert.equal(invokes,0);
+turnstile=true;
+const generated=await (await dispatch('/api/ai/chat',input)).json();
+assert.equal(generated.answer.mode,'generative');
+assert.equal(invokes,1);
+assert.equal(env.CHIRA_AI_QUOTA.db.prepare('SELECT input_tokens FROM ai_reservations').get().input_tokens,70);
+const capped=await (await dispatch('/api/ai/chat',input,{env:{CHIRA_AI_DAILY_BUDGET:'50'}})).json();
+assert.equal(capped.reason,'quota');
+assert.equal(capped.answer.mode,'documental');
+assert.equal(invokes,1);
+console.log('PASS',outcomes.length,'consultas de recuperación y seguridad. Resto de casos: contratos, fixtures y reservas SQLite.');

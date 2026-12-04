@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#eef4ef">
+  <meta name="description" content="Consulta fuentes públicas de prevención, clima, educación y territorio de la provincia de Sullana.">
+  <title>Chira AI · Alerta Chira Sullana</title>
+  <link rel="icon" href="./icon-192.png">
+  <script src="./tema.js"></script>
+  <link rel="stylesheet" href="./assets/fonts/fonts.css">
+  <link rel="stylesheet" href="./chira-ai.css">
+  <script defer src="./offline.js"></script>
+  <script defer src="./privacidad.js"></script>
+  <script defer src="./privacidad.js"></script>
+  <script defer src="./offline.js"></script>
+  <script defer src="./turnstile.js"></script>
+  <script type="module" src="./chira-ai.mjs"></script>
+</head>
+<body class="ai-page">
+  <a class="ai-skip" href="#ai-question">Ir a la consulta</a>
+  <div class="ai-layout">
+    <aside class="ai-context" aria-label="Contexto de la consulta">
+      <a class="ai-brand" href="./index.html#inicio">
+        <span class="ai-mark">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 17c5-11 17-11 22 0M5 18c4-3 7-3 11 0s7 3 11 0M8 24c3-2 6-2 9 0s6 2 9 0"/></svg>
+        </span>
+        <span><strong>Alerta Chira</strong><small>Sullana, Piura</small></span>
+      </a>
+      <button class="ai-new" id="ai-new" type="button" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>
+        <span>Nueva conversación</span>
+      </button>
+      <div class="ai-settings">
+        <label for="ai-district">Distrito de referencia</label>
+        <select id="ai-district" aria-describedby="ai-district-hint">
+          <option value="">Seleccionar distrito</option>
+        </select>
+        <p id="ai-district-hint">Puedes indicar un distrito en la pregunta.</p>
+      </div>
+      <div class="ai-aside-foot">
+        <div data-theme-control></div>
+        <a href="./offline-centro.html">Datos y descargas</a>
+        <a href="./privacidad.html#preferencias">Privacidad</a>
+      </div>
+    </aside>
+    <main class="ai-main" id="ai-main">
+      <header class="ai-top">
+        <div><strong>Chira AI</strong><span class="ai-divider"></span><span class="ai-status" id="ai-service" role="status">Modo documental</span></div>
+        <button id="ai-new-mobile" class="ai-text-button" disabled type="button">Nuevo</button>
+        <details id="ai-options" class="ai-options">
+          <summary>Opciones</summary>
+          <div class="ai-options-panel">
+            <label for="ai-language">Idioma de respuesta</label>
+            <select id="ai-language"><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option></select>
+            <div id="ai-invite-row" hidden>
+              <label for="ai-invite">Código de acceso al piloto</label>
+              <input id="ai-invite" type="password" autocomplete="off" maxlength="128">
+            </div>
+            <label id="ai-generate-row" class="ai-check" hidden><input id="ai-generate" type="checkbox"> Autorizar el procesamiento de consultas con Workers AI</label>
+            <p>Las fuentes tienen su idioma original. La conversación se guarda solo durante esta visita.</p>
+          </div>
+        </details>
+      </header>
+      <div class="ai-scroll" id="ai-scroll">
+        <div class="ai-content">
+          <section class="ai-welcome" id="ai-welcome" aria-labelledby="ai-heading">
+            <h1 id="ai-heading">¿Qué quieres saber sobre Sullana?</h1>
+            <p class="ai-slogan">Inteligencia al servicio de tu comunidad</p>
+            <p class="ai-intro">Consulta guías de prevención, el clima de tu distrito y datos públicos con su fuente a la vista.</p>
+            <div class="ai-suggestions" aria-label="Consultas sugeridas">
+              <button type="button" data-question="¿Cómo prevengo los criaderos de dengue en casa?"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-3 7-10V5l-7-3-7 3v7c0 7 7 10 7 10zm-3-10 2 2 4-4"/></svg>Prevenir el dengue</button>
+              <button type="button" data-question="¿Cuál es el pronóstico por horas en Sullana?"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h11a4 4 0 1 0-.7-8 5.5 5.5 0 1 0-10.4 3A2.5 2.5 0 1 0 7 18z"/></svg>Consultar el clima</button>
+              <button type="button" data-question="¿Qué centros de salud hay en Bellavista?"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s6-6.1 6-12a6 6 0 1 0-12 0c0 5.9 6 12 6 12zM9 10h6m-3-3v6"/></svg>Encontrar atención</button>
+              <button type="button" data-question="¿Cómo reporto agua estancada?"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c2.6 4.2 6 7.5 6 11.3a6 6 0 1 1-12 0C6 10.5 9.4 7.2 12 3zM11 17h2"/></svg>Reportar agua estancada</button>
+            </div>
+          </section>
+          <section id="ai-thread" class="ai-thread" aria-label="Conversación" hidden>
+            <h1 class="ai-sr">Conversación con Chira AI</h1>
+          </section>
+          <p id="ai-processing" class="ai-processing" role="status" hidden><span></span> Consultando fuentes…</p>
+        </div>
+      </div>
+      <footer class="ai-footer">
+        <p id="ai-notice" role="status" class="ai-notice"></p>
+        <div id="ai-captcha" tabindex="-1" hidden></div>
+        <form id="ai-form" class="ai-form">
+          <label class="ai-sr" for="ai-question">Escribe tu consulta</label>
+          <textarea id="ai-question" enterkeyhint="send" rows="2" maxlength="480" required placeholder="Escribe una pregunta sobre tu comunidad…" aria-describedby="ai-hint"></textarea>
+          <div class="ai-actions">
+            <p id="ai-hint">Evita incluir datos personales.</p>
+            <button type="button" id="ai-stop" class="ai-text-button" hidden>Detener</button>
+            <button type="submit" id="ai-send" class="ai-send"><span>Consultar</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
+          </div>
+        </form>
+        <div id="ai-captcha" tabindex="-1" hidden aria-label="Verificación antibots"></div>
+        <p id="ai-notice" role="status" hidden></p>
+        <p class="ai-disclaimer">Información educativa. Para una emergencia en Perú, <a href="tel:106">llama al 106</a>.</p>
+      </footer>
+      <noscript>Activa JavaScript para consultar o abre el <a href="./salud-facil.html">contenido de Salud fácil</a>.</noscript>
+    </main>
+  </div>
+</body>
+</html>

@@ -15,6 +15,7 @@ import { buildOpen } from './open-build.mjs';
 const source = fileURLToPath(new URL('../',import.meta.url));
 const destination = resolve(source,'dist');
 const files = [
+  "chira-ai.html", "chira-ai.css", "chira-ai.mjs", "chira-ai-policy.mjs", "chira-ai-knowledge.mjs",
   "core-estado.mjs", "core-publico.mjs", "open.html", "open.css", "open.mjs", "open-model.mjs", "open-chart.mjs", "open-export.mjs", "open-rag.mjs", "open-data/history.json", "open-data/openapi.json", "open-data/sentinel-archivo.json",
   "offline-centro.html", "lite.css", "lite.mjs", "lite-client.mjs", "lite-packs.js",
   "_headers", "_routes.json", "app.js", "alerts.html", "alerts.css", "alerts-modelo.mjs", "alerts-fuentes.mjs",

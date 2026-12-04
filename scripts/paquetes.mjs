@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto';
 import {posix} from 'node:path';
+import {toolPaths} from '../chira-ai-knowledge.mjs';
 import {districts} from '../inteligencia-modelo.mjs';
 
 const edition='2026-12-02';
@@ -25,6 +26,7 @@ const definitions=[
   ['open','Catálogo y laboratorio de Chira Open','Territorio','open.html',['open.html','open-rag.mjs','open-chart.mjs','open-export.mjs','sentinel-modelo.mjs','open-data/sentinel-archivo.json',
     'open-data/catalog.json','open-data/documents.json','open-data/openapi.json','open-data/base-dengue-2026.json','open-data/base-lepto-2026.json',
     'open-data/poblacion-2017.json','open-data/exposicion-inundacion.json','open-data/establecimientos-renipress.json','open-data/ipress.geo.json']],
+  ['chira-ai','Chira AI · Consulta documental','Educación','chira-ai.html',['chira-ai.html',...Object.values(toolPaths)]],
   ['report','Borradores de Chira Report','Servicios','reporte.html',['reporte.html']],
 ];
 

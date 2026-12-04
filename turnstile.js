@@ -38,17 +38,20 @@
     return loading;
   }
 
-  async function verify(target, {siteKey, action, focus = false}) {
+  async function verify(target, {siteKey, action, focus = false, signal}) {
     if (!target || !validKey(siteKey)) throw new Error('Falta configurar la verificación antibots.');
     const provider = await loadProvider();
+    if(signal?.aborted)throw new Error('Consulta cancelada.');
     target.hidden = false;
     const style = getComputedStyle(target);
     const innerWidth = target.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-    let timeout, widget;
+    let timeout, widget, abort;
     try {
       return await new Promise((resolve, reject) => {
         const expired = () => reject(new Error('La verificación caducó. Vuelve a intentarlo.'));
         const failed = () => reject(new Error('No se pudo completar la verificación antibots. Vuelve a intentarlo.'));
+        abort=()=>reject(new Error('Consulta cancelada.'));
+        signal?.addEventListener('abort',abort,{once:true});
         timeout = setTimeout(expired, 120000);
         widget = provider.render(target, {
           sitekey: siteKey,
@@ -69,6 +72,7 @@
       });
     } finally {
       clearTimeout(timeout);
+      if(abort)signal?.removeEventListener('abort',abort);
       try {
         if (widget != null) provider.remove(widget);
       } finally {

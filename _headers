@@ -138,3 +138,11 @@
 
 /offline-centro.html
   Cache-Control: no-cache
+
+/chira-ai
+  Cache-Control: no-cache
+  Referrer-Policy: no-referrer
+
+/chira-ai.html
+  Cache-Control: no-cache
+  Referrer-Policy: no-referrer
