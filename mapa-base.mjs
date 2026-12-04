@@ -81,6 +81,7 @@ export function mapBase(map,status,onStatus){
   const desiredTheme=()=>document.documentElement.dataset.theme==='dark'?'dark':'positron';
 
   function report(state){
+    if(status.dataset.mapBase===state)return;
     status.dataset.mapBase=state;
     status.textContent=messages[state];
     action.hidden=!['local','error','blocked','coverage'].includes(state);
@@ -91,6 +92,7 @@ export function mapBase(map,status,onStatus){
   function stop(){
     generation++;
     clearTimeout(timeout);
+    timeout=undefined;
     controller?.abort();
     controller=null;
     if(layer){
@@ -109,8 +111,15 @@ export function mapBase(map,status,onStatus){
   function drawState(gl,current){
     if(current!==generation||!gl.loaded())return;
     clearTimeout(timeout);
+    timeout=undefined;
     const rendered=gl.queryRenderedFeatures().some(feature=>feature.source===vectorSource);
     report(rendered?'ready':'coverage');
+  }
+
+  function awaitingData(){
+    if(timeout!==undefined)return;
+    report('loading');
+    timeout=setTimeout(()=>fail('error'),16000);
   }
 
   async function start(nextTheme){
@@ -118,8 +127,7 @@ export function mapBase(map,status,onStatus){
     const current=++generation;
     controller=new AbortController();
     const signal=controller.signal;
-    report('loading');
-    timeout=setTimeout(()=>fail('error'),16000);
+    awaitingData();
     try{
       const probe=document.createElement('canvas').getContext('webgl2');
       if(!probe){fail('webgl');return;}
@@ -131,6 +139,12 @@ export function mapBase(map,status,onStatus){
         pixelRatio:Math.min(window.devicePixelRatio||1,1.5),
         attributionControl:{customAttribution:attribution},transformRequest:permittedRequest,
       });
+      // A GPU can pass probing and still fail when the renderer creates its context.
+      const remove=layer.onRemove;
+      layer.onRemove=function(leafletMap){
+        if(this.getMaplibreMap())remove.call(this,leafletMap);
+        else this.getContainer()?.remove();
+      };
       layer.addTo(map);
       const gl=layer.getMaplibreMap();
       const canvas=gl.getCanvas();
@@ -140,6 +154,9 @@ export function mapBase(map,status,onStatus){
         if(current===generation)queueMicrotask(()=>{if(current===generation)fail(errorState(event.error));});
       });
       gl.on('webglcontextlost',()=>{if(current===generation)fail('webgl');});
+      gl.on('sourcedataloading',event=>{
+        if(current===generation&&event.sourceId===vectorSource&&event.sourceDataType==='content')awaitingData();
+      });
       gl.on('idle',()=>drawState(gl,current));
     }catch(error){
       if(current===generation)fail(errorState(error));
