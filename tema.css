@@ -66,6 +66,7 @@ html:is([data-chira-mode="lite"],[data-chira-mode="offline"]) [data-standard-art
   cursor: pointer;
 }
 .leaflet-gl-layer { pointer-events: none; }
+html[data-theme="dark"] .leaflet-container { background:#243731; }
 html[data-theme="dark"] .leaflet-control-attribution {
   background: #182823;
   color: #edf7f2;

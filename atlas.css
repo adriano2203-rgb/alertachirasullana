@@ -38,6 +38,7 @@
 }
 [data-theme="dark"] .atlas-viewer { background-color:#192d29; }
 .atlas-map { position:absolute; inset:0; width:100%; height:100%; z-index:0; background:transparent; }
+html .atlas-map.leaflet-container { background:transparent; }
 .atlas-map:focus-visible { outline:2px solid var(--product-accent); outline-offset:-4px; }
 .atlas-map .leaflet-bottom.leaflet-right { margin-right:max(4px,env(safe-area-inset-right)); margin-bottom:28px; }
 .atlas-map .leaflet-control-zoom a { min-width:42px; height:42px; line-height:42px; background:var(--product-surface); color:var(--product-ink); }
