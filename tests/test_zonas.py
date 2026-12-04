@@ -1,5 +1,4 @@
 """Prueba mapa, verificación, propuestas y administración con Chromium y Supabase simulado."""
-import base64
 import json
 from pathlib import Path
 import re
@@ -15,7 +14,6 @@ API = 'https://zonas-prueba.supabase.co'
 TURNSTILE = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
 ROOT = Path(__file__).resolve().parents[1]
 CSP = re.search(r'Content-Security-Policy: ([^\n]+)',(ROOT/'_headers').read_text())[1]
-TILE = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1cAAAAASUVORK5CYII=')
 CONFIG = f"""window.ALERTA_CHIRA_SUPABASE={{
   zonesEnabled:true,communityEnabled:false,schoolPortalEnabled:true,
   url:'{API}',publishableKey:'sb_publishable_test-zone-fixture-12345',
@@ -110,7 +108,6 @@ def open_page(browser,backend,path,width=390,enabled=True):
           return 'fixture';
         },remove(){}};
     """))
-    page.route('https://tile.openstreetmap.org/**',lambda route:route.fulfill(body=TILE,content_type='image/png'))
     page.route('https://api.open-meteo.com/**',lambda route:route.abort())
     page.route(API+'/**',backend.handle)
     page.goto(BASE+path,wait_until='domcontentloaded')

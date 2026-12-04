@@ -62,28 +62,7 @@ export function loadLeaflet(){
   return leafletRequest;
 }
 
-export function mapBase(map,L,onStatus){
-  const base=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
-    maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-  });
-  const allowed=()=>navigator.onLine&&!window.AlertaChiraMode?.local&&window.AlertaChiraPrivacy?.allows('map');
-  function update(){
-    if(allowed()){
-      if(!map.hasLayer(base)){onStatus('Cargando mapa base…');base.addTo(map);}
-    }else{
-      base.remove();
-      onStatus(!navigator.onLine||window.AlertaChiraMode?.local?'Sin conexión. Se muestran las capas públicas disponibles en este equipo.':'Mapa base pendiente de autorización. Puedes explorar los límites locales.');
-    }
-  }
-  let failed=false;
-  base.on('loading',()=>{failed=false;});
-  base.on('tileerror',()=>{if(allowed()){failed=true;onStatus('Error del proveedor del mapa base. Las capas locales siguen disponibles.');}});
-  base.on('load',()=>{if(allowed()&&!failed)onStatus('Mapa base disponible. Cobertura analítica de los ocho distritos de Sullana.');});
-  for(const event of ['chira-privacy-change','chira-mode-change','online','offline'])window.addEventListener(event,update);
-  map.once('unload',()=>{for(const event of ['chira-privacy-change','chira-mode-change','online','offline'])window.removeEventListener(event,update);});
-  update();
-  return base;
-}
+export {mapBase} from './mapa-base.mjs';
 
 export function fitTerritory(map,districts,code){
   const positions=districts.filter(item=>!code||item.code===code).flatMap(item=>item.rings[0].map(([lon,lat])=>[lat,lon]));

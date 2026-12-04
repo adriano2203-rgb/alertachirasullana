@@ -1,3 +1,4 @@
+import {baseCredits} from './mapa-base.mjs';
 import {loadLeaflet,mapBase,fitTerritory} from './cartografia.mjs';
 import {element,addOptions,dateLabel,sourceLink} from './inteligencia-ui.mjs';
 import {districts,districtNames} from './inteligencia-modelo.mjs';
@@ -29,7 +30,7 @@ try {
 const light=window.AlertaChiraMode?.value!=='standard';
 let state=stateFrom(location.href,preference);
 if(light&&!new URL(location.href).searchParams.has('capas'))state.visible.delete('agua');
-let map,tiles,vectorGroup,pointGroup,baseMap,renderedShapes;
+let map,vectorGroup,pointGroup,baseMap,renderedShapes;
 let entrySelection=null,page=0,records=[],previousFocus=null,geoRevision=0;
 
 const descriptions={
@@ -261,18 +262,19 @@ function makeMap(){
   L.control.zoom({position:'bottomright',zoomInTitle:'Acercar',zoomOutTitle:'Alejar'}).addTo(map);
   vectorGroup=L.layerGroup().addTo(map);
   pointGroup=L.layerGroup().addTo(map);
-  tiles=mapBase(map,L,message=>{get('atlas-base-status').textContent=message;});
+  mapBase(map,get('atlas-base-status'),credits);
   map.on('moveend',drawPoints);
   const observer=new ResizeObserver(()=>map.invalidateSize({pan:false,debounceMoveend:true}));
   observer.observe(mapElement);
-  window.addEventListener('chira-privacy-change',credits);
 }
 
 function credits(){
   const at=get('atlas-attribution');
   const labels=[];
   if(state.visible.has('limites'))labels.push(sourceLink({...sources.limites,name:'MEF · INEI'}));
-  if(state.visible.has('agua')||window.AlertaChiraPrivacy?.allows('map'))labels.push(sourceLink({...sources.agua,name:'© OpenStreetMap'}));
+  const external=['ready','coverage'].includes(get('atlas-base-status').dataset.mapBase);
+  if(external)labels.push(...baseCredits.map(sourceLink));
+  else if(state.visible.has('agua'))labels.push(sourceLink({...sources.agua,name:'© OpenStreetMap'}));
   if(state.visible.has('avisos'))labels.push(sourceLink(sources.avisos));
   at.replaceChildren(...labels.flatMap((label,index)=>index?[' · ',label]:[label]));
   at.hidden=!labels.length;
@@ -482,8 +484,7 @@ if(light){
   viewer.setAttribute('data-lite','');
   mapElement.hidden=true;
   get('atlas-full').hidden=true;
-  get('atlas-load-map').hidden=window.AlertaChiraMode?.local===true;
-  addEventListener('online',()=>{if(!map&&!window.AlertaChiraMode?.local)get('atlas-load-map').hidden=false;});
+  get('atlas-load-map').hidden=false;
 }else void loadMap();
 for(const key of new Set([...defaults.filter(key=>key!=='agua'),...state.visible]))void load(key);
 source.map().then(data=>{baseMap=data;fitDistrict();}).catch(()=>{status.textContent='No se pudo cargar el límite provincial.';});

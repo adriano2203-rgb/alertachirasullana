@@ -107,7 +107,7 @@
   background:var(--product-surface); color:var(--product-muted); font-size:.72rem; line-height:1.35;
 }
 .atlas-map-attribution { right:6px; text-align:right; }
-.atlas-global-status { left:6px; max-width:60%; }
+.atlas-global-status { left:6px; bottom:35px; max-width:60%; }
 .atlas-global-status:empty { display:none; }
 .atlas-map .leaflet-control-attribution { display:none; }
 .atlas-feature-icon {
@@ -152,7 +152,7 @@
   .atlas-map-context a { min-height:41px; }
   .atlas-legend-control:has(details[open]) .atlas-list-link { display:none; }
   .atlas-layer-panel { max-height:min(54dvh,470px); }
-  .atlas-map-attribution { max-width:48%; font-size:.64rem; }
+  .atlas-map-attribution { max-width:80%; font-size:.68rem; }
 }
 
 /* Atlas keeps room for the selected record without hiding the cartography. */

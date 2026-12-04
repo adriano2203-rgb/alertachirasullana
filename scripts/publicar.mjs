@@ -32,7 +32,7 @@ const files = [
   "sentinel-admin.html", "sentinel-admin.mjs",
   "atlas.html", "atlas.css", "atlas.mjs", "atlas-modelo.mjs", "atlas-fuentes.mjs",
   "lectura.css", "lectura.js", "manifest.json", "mi-cuenta.js", "mi-plan.css",
-  "mi-plan.html", "mi-plan.js", "privacidad.css", "privacidad.html", "privacidad.js", "producto.mjs", "producto.css", "cartografia.mjs",
+  "mi-plan.html", "mi-plan.js", "privacidad.css", "privacidad.html", "privacidad.js", "producto.mjs", "producto.css", "cartografia.mjs", "mapa-base.mjs",
   "salud-datos.js", "salud-facil-en.html", "salud-facil-pt.html", "salud-facil.css", "salud-facil.html",
   "salud-facil.js", "salud-semanas.js", "salud.css", "salud.html", "salud.js",
   "styles.css", "sw.js", "terminos.html", "turnstile.js", "zonas-datos.js",
@@ -75,6 +75,21 @@ async function inventory(path) {
 }
 
 for (const path of files) await inventory(['avisos','vendor/leaflet'].includes(path)?path+'/':path);
+const mapVendor = {
+  "maplibre-gl-csp.js": "maplibre-gl/dist/maplibre-gl-csp.js",
+  "maplibre-gl-csp-worker.js": "maplibre-gl/dist/maplibre-gl-csp-worker.js",
+  "maplibre-gl.css": "maplibre-gl/dist/maplibre-gl.css",
+  "LICENSE-MapLibre.txt": "maplibre-gl/dist/LICENSE.txt",
+  "leaflet-maplibre-gl.js": "@maplibre/maplibre-gl-leaflet/leaflet-maplibre-gl.js",
+  "LICENSE-Leaflet-MapLibre.txt": "@maplibre/maplibre-gl-leaflet/LICENSE",
+};
+for (const [name,path] of Object.entries(mapVendor)){
+  const target="vendor/maplibre/"+name;
+  const bytes=await readFile(resolve(source,"node_modules",path));
+  checkPublic(target,bytes);
+  catalog.set(target,bytes);
+}
+
 function verifySources(path, globalName, collections) {
   const context = {window:{}};
   runInNewContext(catalog.get(path).toString(),context,{timeout:1000});
@@ -139,7 +154,7 @@ const revision = /^[0-9a-f]{40}$/i.test(commit) ? commit : null;
 const audio = [...catalog.keys()].filter(path=>path.endsWith('.mp3'));
 const core = [...catalog.keys()].filter(path=>staticTypes.test(path) && !path.endsWith('.txt') && !audio.includes(path) &&
   !['_routes.json','academy-docente.html','academy-docente.mjs','colegios.html','mi-plan.html','sentinel-admin.html','sentinel-admin.mjs','cloud-config.js','reporte-admin.html','sw.js','registro-reto-worker.js','vendor/supabase/supabase.js'].includes(path) &&
-  !path.startsWith('vendor/altcha/') && !path.startsWith('avisos/'));
+  !path.startsWith('vendor/maplibre/') && !path.startsWith('vendor/altcha/') && !path.startsWith('avisos/'));
 const hash = createHash('sha256');
 for (const [path,bytes] of [...catalog].sort(([a],[b])=>a.localeCompare(b))) hash.update(path+'\0').update(bytes);
 const build = hash.digest('hex').slice(0,12);

@@ -1,3 +1,9 @@
+## 4.31.1 · Corrección cartográfica
+
+- Corrige la política efectiva de referencia de Atlas y migra los mapas base a OpenFreeMap con estilos vectoriales claro y oscuro.
+- Separa autorización, carga, fallo, bloqueo y cobertura. La cartografía local sigue disponible ante fallos, en modo Lite o sin WebGL.
+- Conserva la preferencia meteorológica y solicita permiso específico para el proveedor cartográfico. [Arquitectura de mapas](MAP_ARCHITECTURE.md).
+
 ## 4.30.0 · Chira Open
 
 ## 4.31.0 · Chira Core

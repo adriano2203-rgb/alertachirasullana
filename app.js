@@ -598,49 +598,17 @@ async function initMap(force=false){
     zoomAnimation:!motionReduced(),markerZoomAnimation:!motionReduced()
   }).setView(pickedPoint || cities[district],pickedPoint?15:13);
   window.AlertaChiraZones?.mount(map,updateGoogleMapsLink);
-  if($('#territory-boundaries')){
-    import('./cartografia.mjs').then(({addTerritorialLayer})=>addTerritorialLayer(map,L,{
-      checkbox:$('#territory-boundaries'),status:$('#territory-boundaries-status'),
-      selected:()=>district,
-    })).catch(()=>{$('#territory-boundaries-status').textContent='Límites distritales no disponibles.';});
-  }
-  const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
-    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    maxZoom:19
-  });
-  let tileFailed = false;
-  const loading = $('#map-loading');
-  const showMapLoading = pending => {
-    el.setAttribute('aria-busy',String(pending));
-    loading.hidden = !pending;
-  };
-  tiles.on('loading', () => {
-    tileFailed=false;
-    showMapLoading(true);
-    status.textContent='Cargando mapa base…';
-  });
-  tiles.on('tileerror', () => {
-    tileFailed=true;
-    showMapLoading(false);
-    status.textContent='No cargó parte del mapa base. Puedes abrir Google Maps o volver a intentarlo con conexión.';
-  });
-  tiles.on('load', () => {
-    showMapLoading(false);
-    if(!tileFailed)status.textContent='';
-  });
-  const updateTiles = () => {
-    if(window.AlertaChiraPrivacy?.allows('map')){
-      if(!map.hasLayer(tiles))tiles.addTo(map);
-    } else {
-      tiles.remove();
-      tileFailed=false;
-      showMapLoading(false);
-      status.textContent='Mapa base en pausa. Puedes buscar, marcar puntos y consultar zonas.';
-    }
-  };
-  window.addEventListener('online', () => { if(tileFailed && map.hasLayer(tiles))tiles.redraw(); });
-  window.addEventListener('chira-privacy-change',updateTiles);
-  updateTiles();
+  import('./cartografia.mjs').then(({addTerritorialLayer,mapBase})=>{
+    const checkbox=$('#territory-boundaries');
+    if(checkbox)void addTerritorialLayer(map,L,{
+      checkbox,status:$('#territory-boundaries-status'),selected:()=>district,
+    });
+    mapBase(map,status,state=>{
+      const pending=state==='loading';
+      el.setAttribute('aria-busy',String(pending));
+      $('#map-loading').hidden=!pending;
+    });
+  }).catch(()=>{status.textContent='No se pudo cargar el mapa base. Puedes seguir usando las herramientas locales.';});
   const resize = new ResizeObserver(() => {
     if(el.clientWidth)map.invalidateSize({debounceMoveend:true});
   });

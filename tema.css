@@ -54,3 +54,20 @@ html:is([data-chira-mode="lite"],[data-chira-mode="offline"]) :is(*,*::before,*:
 }
 html:is([data-chira-mode="lite"],[data-chira-mode="offline"]) :is(.chira-education,.academy .ac-hero,.chira-bento .territorial-overview) { grid-template-columns:minmax(0,1fr); }
 html:is([data-chira-mode="lite"],[data-chira-mode="offline"]) [data-standard-art] { display:none!important; }
+
+.map-base-action {
+  min-height: 44px;
+  padding: .35rem .75rem;
+  border: 1px solid currentColor;
+  border-radius: .5rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.leaflet-gl-layer { pointer-events: none; }
+html[data-theme="dark"] .leaflet-control-attribution {
+  background: #182823;
+  color: #edf7f2;
+}
+html[data-theme="dark"] .leaflet-control-attribution a { color: #ade9d1; }

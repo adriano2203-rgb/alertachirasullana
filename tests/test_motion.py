@@ -170,7 +170,7 @@ with sync_playwright() as playwright:
 
     # Hold actual requests so the test observes the loading state before delivering data.
     pending = browser.new_page(reduced_motion='no-preference',service_workers='block')
-    pending.add_init_script("localStorage.setItem('alerta-chira-v2:privacidad', JSON.stringify({version:1,weather:true,map:true}));")
+    pending.add_init_script("localStorage.setItem('alerta-chira-v2:privacidad', JSON.stringify({version:2,weather:true,map:true}));")
     forecasts = []
     pending.route('https://api.open-meteo.com/**',lambda route: forecasts.append(route))
     pending.goto(BASE+'/#clima',wait_until='domcontentloaded')
@@ -195,7 +195,7 @@ with sync_playwright() as playwright:
     assert animation_properties(pending.locator('[data-view="seguimiento"]')) == []
     assert pending.locator('.view.active').count() == 1
     tiles = []
-    pending.route('https://tile.openstreetmap.org/**', lambda route: tiles.append(route))
+    pending.route('https://tiles.openfreemap.org/styles/**', lambda route: tiles.append(route))
     tool(pending,'inteligencia-territorial','territorio','click')
     expect(pending.locator('#map-loading')).to_be_visible()
     expect(pending.locator('#territory-map')).to_have_attribute('aria-busy','true')
@@ -203,7 +203,7 @@ with sync_playwright() as playwright:
     assert tiles
     tiles.pop().abort()
     expect(pending.locator('#map-loading')).to_be_hidden()
-    expect(pending.locator('#map-status')).to_contain_text('No cargó')
+    expect(pending.locator('#map-status')).to_contain_text('Error del proveedor')
     for tile in tiles:
         tile.abort()
     print('PASS el clima y el mapa muestran peticiones activas, conservan accesos y permiten navegación rápida')

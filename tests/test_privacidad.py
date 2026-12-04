@@ -6,11 +6,11 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 from browser import CHROMIUM
+from map_fixtures import PROVIDER, provider
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = (sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8782').rstrip('/')
 CSP = re.search(r'Content-Security-Policy: ([^\n]+)', (ROOT / '_headers').read_text())[1]
-TILE = (ROOT / 'icon-192.png').read_bytes()
 
 
 with sync_playwright() as automation:
@@ -23,7 +23,7 @@ with sync_playwright() as automation:
     context.route(BASE+'/', lambda route: route.fulfill(
         response=route.fetch(), headers={'content-type': 'text/html', 'content-security-policy': CSP}))
     context.route('https://api.open-meteo.com/**', lambda route: route.fulfill(status=503, body='Fixture'))
-    context.route('https://tile.openstreetmap.org/**', lambda route: route.fulfill(body=TILE, content_type='image/png'))
+    context.route(PROVIDER+'/**', provider)
 
     page = context.new_page()
     page.goto(BASE + '/#inicio')
@@ -39,7 +39,7 @@ with sync_playwright() as automation:
 
     page.goto(BASE + '/#territorio')
     expect(page.get_by_role('button', name='Permitir mapa base')).to_be_visible()
-    expect(page.locator('#map-status')).to_contain_text('Mapa base en pausa')
+    expect(page.locator('#map-status')).to_contain_text('pendiente de autorización')
     page.locator('#map-search-input').fill('Calle Pariñas')
     page.locator('#map-search-input').press('Enter')
     expect(page.locator('#map-search-results')).to_contain_text('Pariñas')
@@ -51,21 +51,21 @@ with sync_playwright() as automation:
     panel = context.new_page()
     panel.goto(BASE + '/privacidad.html#preferencias')
     expect(panel.get_by_role('checkbox', name=re.compile('Open-Meteo'))).not_to_be_checked()
-    expect(panel.get_by_role('checkbox', name=re.compile('OpenStreetMap'))).not_to_be_checked()
+    expect(panel.get_by_role('checkbox', name=re.compile('OpenFreeMap'))).not_to_be_checked()
     panel.get_by_role('checkbox', name=re.compile('Open-Meteo')).check()
     panel.get_by_role('button', name='Guardar preferencias').click()
     expect(panel.locator('[data-privacy-feedback]')).to_contain_text('Preferencias guardadas')
     expect(page.locator('#refresh-weather')).to_be_enabled()
     page.wait_for_function("() => performance.getEntriesByType('resource').some(entry => entry.name.includes('api.open-meteo.com'))")
-    assert 'api.open-meteo.com' in requests and 'tile.openstreetmap.org' not in requests
+    assert 'api.open-meteo.com' in requests and urlsplit(PROVIDER).hostname not in requests
 
     page.goto(BASE + '/#territorio')
     page.get_by_role('button', name='Permitir mapa base').click()
-    expect(page.locator('#territory-map .leaflet-tile-loaded').first).to_be_visible()
-    expect(panel.get_by_role('checkbox', name=re.compile('OpenStreetMap'))).to_be_checked()
+    expect(page.locator('#map-status')).to_have_attribute('data-map-base','ready',timeout=18000)
+    expect(panel.get_by_role('checkbox', name=re.compile('OpenFreeMap'))).to_be_checked()
     panel.get_by_role('button', name='Solo lo necesario').click()
     expect(page.get_by_role('button', name='Permitir mapa base')).to_be_visible()
-    expect(page.locator('#territory-map .leaflet-tile')).to_have_count(0)
+    expect(page.locator('#territory-map canvas.maplibregl-canvas')).to_have_count(0)
     page.goto(BASE + '/#clima')
     expect(page.locator('#refresh-weather')).to_be_disabled()
     assert not page.evaluate("localStorage.getItem('alerta-chira-v2:weather')")
@@ -73,11 +73,11 @@ with sync_playwright() as automation:
     page.goto(BASE + '/barrio.html#servicios')
     page.locator('#services-map-button').click()
     expect(page.get_by_role('button', name='Permitir mapa base')).to_be_visible()
-    expect(page.locator('#service-map .leaflet-tile')).to_have_count(0)
+    expect(page.locator('#service-map canvas.maplibregl-canvas')).to_have_count(0)
     page.get_by_role('button', name='Permitir mapa base').click()
-    expect(page.locator('#service-map .leaflet-tile-loaded').first).to_be_visible()
+    expect(page.locator('#map-notice')).to_have_attribute('data-map-base','ready',timeout=18000)
     panel.get_by_role('button', name='Solo lo necesario').click()
-    expect(page.locator('#service-map .leaflet-tile')).to_have_count(0)
+    expect(page.locator('#service-map canvas.maplibregl-canvas')).to_have_count(0)
     print('PASS consentimiento inicial, opciones independientes, revocación entre pestañas y bloqueo de proveedores')
 
     context.route(BASE+'/cloud-config.js', lambda route: route.fulfill(

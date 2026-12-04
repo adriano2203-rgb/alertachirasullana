@@ -15,8 +15,6 @@ with sync_playwright() as pw:
     page = context.new_page()
     errors = []
     page.on('pageerror',lambda error:errors.append(str(error)))
-    page.route('https://tile.openstreetmap.org/**',lambda route:
-               route.fulfill(body=(Path(__file__).resolve().parents[1]/'icon-192.png').read_bytes(),content_type='image/png'))
     page.route(BASE+'/barrio.html*',lambda route:route.fulfill(response=route.fetch(),
                headers={'content-type':'text/html','content-security-policy':CSP}))
     page.add_init_script("window.print=()=>{window.printRequested=true;}")

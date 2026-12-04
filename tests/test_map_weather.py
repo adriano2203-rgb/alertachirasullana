@@ -1,5 +1,4 @@
 """Playwright integration tests for map, permission handling and district forecasts."""
-import base64
 import re
 import sys
 from datetime import datetime, timedelta
@@ -8,13 +7,13 @@ from urllib.parse import parse_qs, urlparse
 from zoneinfo import ZoneInfo
 from playwright.sync_api import expect, sync_playwright
 from browser import CHROMIUM
+from map_fixtures import PROVIDER, provider
 
 BASE = (sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8766').rstrip('/')
 POINT = {'latitude': -4.91282, 'longitude': -80.66717, 'accuracy': 70}
 LIMA = ZoneInfo('America/Lima')
 TODAY = datetime.now(LIMA).date()
 CSP = re.search(r'Content-Security-Policy: ([^\n]+)',(Path(__file__).resolve().parents[1]/'_headers').read_text())[1]
-TILE = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVQImWNgAAIAAAUAAWJVMogAAAAASUVORK5CYII=')
 
 
 def weather(temperature=28.4):
@@ -36,12 +35,11 @@ def init(browser, *, gps=True, tiles=True):
         options.update(permissions=['geolocation'], geolocation=POINT)
     context = browser.new_context(**options)
     page = context.new_page()
-    page.add_init_script("localStorage.setItem('alerta-chira-v2:privacidad', JSON.stringify({version:1,weather:true,map:true}));")
+    page.add_init_script("localStorage.setItem('alerta-chira-v2:privacidad', JSON.stringify({version:2,weather:true,map:true}));")
     # Run with the same Content Security Policy as the static deployment.
     page.route(BASE+'/', lambda route: route.fulfill(
         response=route.fetch(), headers={'content-type':'text/html', 'content-security-policy':CSP}))
-    page.route('https://tile.openstreetmap.org/**', lambda route:
-               route.fulfill(body=TILE, content_type='image/png') if tiles else route.abort())
+    page.route(PROVIDER+'/**', provider if tiles else lambda route: route.abort())
     def forecast(route):
         query = parse_qs(urlparse(route.request.url).query)
         assert query['timezone']==['America/Lima']
@@ -58,7 +56,7 @@ with sync_playwright() as playwright:
     page.goto(BASE+'/#territorio')
     canvas = page.locator('#territory-map')
     expect(canvas).to_have_class(re.compile('leaflet-container'))
-    expect(canvas.locator('.leaflet-tile-loaded').first).to_be_visible()
+    expect(page.locator('#map-status')).to_have_attribute('data-map-base','ready',timeout=18000)
     map_pane = canvas.locator('.leaflet-map-pane')
     assert map_pane.evaluate("node => getComputedStyle(node).position")== 'absolute'
     assert canvas.evaluate("node => getComputedStyle(node).isolation")== 'isolate'
@@ -102,7 +100,7 @@ with sync_playwright() as playwright:
       getCurrentPosition(ok, fail) { fail({code:1}); }
     }});""")
     page.goto(BASE+'/#territorio')
-    expect(page.locator('#map-status')).to_contain_text('No cargó parte del mapa base')
+    expect(page.locator('#map-status')).to_contain_text('Error del proveedor')
     expect(page.locator('#google-map-link')).to_be_visible()
     page.locator('#my-location').tap()
     expect(page.locator('#location-status')).to_contain_text('No se concedió permiso')
