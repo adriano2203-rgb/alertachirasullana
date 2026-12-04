@@ -55,7 +55,7 @@ async function getService(){
   updateMode();
   if(!navigator.onLine||window.AlertaChiraMode?.local)return;
   try{
-    const result=await fetch(route+'status',{cache:'no-store',signal:AbortSignal.timeout(4500)});
+    const result=await fetch(route+'status',{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(4500)});
     if(result.ok)settings=await result.json();
   }catch{}
   updateMode();
@@ -208,7 +208,7 @@ async function backend(input,signal){
   try{
     const result=await fetch(route+'chat',{method:'POST',headers:{'Content-Type':'application/json',
       ...(settings.invite?{'X-Chira-Pilot':invite}:{})},body:JSON.stringify({...input,turnstile:token,session}),
-      signal:AbortSignal.any([signal,AbortSignal.timeout(36000)]),cache:'no-store'});
+      signal:AbortSignal.any([signal,AbortSignal.timeout(36000)]),credentials:'omit',cache:'no-store'});
     const data=await result.json();
     return result.ok?data:{reason:data.code};
   }catch{return {reason:'unavailable'};}

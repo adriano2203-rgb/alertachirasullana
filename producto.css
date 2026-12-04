@@ -619,6 +619,6 @@ body.product-page { min-height:100dvh; }
 
 .chira-drawer-links .core-ai-drawer { display:none; }
 @media(max-width:590px) {
-  .chira-utilities .core-ai-link { display:none; }
+  .chira-context-actions .core-ai-link { display:none; }
   .chira-drawer-links .core-ai-drawer { display:flex; }
 }

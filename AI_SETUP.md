@@ -7,7 +7,7 @@
 
 | Nombre | Valor inicial o tipo |
 |---|---|
-| CHIRA_AI_HOST | Hostname exacto de Preview |
+| CHIRA_AI_HOST | Hostname exacto de Preview, por ejemplo `chira-ai-4-32-0.alertachirasullana.pages.dev` |
 | CHIRA_AI_PHASE | `private` para desarrollo o `pilot` para el grupo autorizado |
 | CHIRA_AI_ENABLED | `true` solo cuando se quiera comenzar la prueba controlada |
 | CHIRA_AI_PAUSE | `false` en funcionamiento y `true` para pausa |
