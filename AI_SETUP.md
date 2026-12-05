@@ -11,13 +11,13 @@
 | CHIRA_AI_PHASE | `private` para desarrollo o `pilot` para el grupo autorizado |
 | CHIRA_AI_ENABLED | `true` solo cuando se quiera comenzar la prueba controlada |
 | CHIRA_AI_PAUSE | `false` en funcionamiento y `true` para pausa |
-| CHIRA_AI_MODEL | `@cf/meta/llama-3.1-8b-instruct-fp8-fast` |
+| CHIRA_AI_MODEL | `@cf/google/gemma-4-26b-a4b-it` |
 | CHIRA_AI_DAILY_BUDGET | `1600` Neuronas estimadas inicialmente |
 | CHIRA_AI_PILOT_KEY | Secreto de invitación, entre 32 y 128 caracteres alfanuméricos, guion o subrayado |
 | CHIRA_AI_HASH_KEY | Secreto independiente para HMAC, mismo formato |
 
-5. Redespliega Preview. Abre `/api/ai/status` y confirma la fase y `generative`. En Chira AI, abre Opciones, ingresa la invitación, autoriza el procesamiento y completa Turnstile. Usa preguntas sintéticas de `tests/fixtures/chira-ai-evaluation.json`. Comprueba el modo «Respuesta asistida», las fuentes, la latencia y la métrica en D1. Registra textos sintéticos solamente en la evaluación.
-6. Si necesitas revisar consumo, en la consola de D1 consulta `SELECT day,outcome,count(*),sum(reserved),sum(input_tokens),sum(output_tokens),avg(duration_ms) FROM ai_reservations GROUP BY day,outcome ORDER BY day DESC;`. Compara con las Neuronas del panel. Repite con el mismo conjunto y los candidatos de la evaluación.
+5. Redespliega Preview. Abre `/api/ai/status` y confirma la fase y `generative`. Ese estado comprueba la configuración, no que el modelo haya respondido. En Chira AI, abre Opciones, ingresa la invitación, autoriza el procesamiento y completa Turnstile. Empieza con los casos sintéticos `prevencion-08` y `prevencion-06` de `tests/fixtures/chira-ai-evaluation.json`. Confirma `answer.mode === "generative"` en la API, comprueba que cada cita respalde su frase y coteja la latencia y el resultado `accepted` en D1. Una respuesta documental no cuenta como inferencia. Registra textos sintéticos solamente en la evaluación.
+6. Si necesitas revisar consumo, en la consola de D1 consulta `SELECT day,outcome,count(*),sum(reserved),sum(input_tokens),sum(output_tokens),avg(duration_ms) FROM ai_reservations GROUP BY day,outcome ORDER BY day DESC;`. Compara con las Neuronas del panel. Repite con el mismo conjunto si se añade otro candidato verificado.
 7. Mantén Production con `CHIRA_AI_ENABLED=false` durante el piloto. La fase `public` requiere `CHIRA_AI_REVIEW_TECHNICAL=approved`, `CHIRA_AI_REVIEW_PRIVACY=approved` y `CHIRA_AI_REVIEW_HEALTH=approved`, después de la aprobación real registrada, además de los bindings y el hostname de producción. Configura el widget de Production para ese hostname. Verifica de nuevo la ruta y cuota.
 8. Para detener el servicio, configura `CHIRA_AI_PAUSE=true` y redespliega el entorno. Comprueba `generative:false`. Ante una exposición de secretos, revoca el código de piloto y rota las claves desde Cloudflare. Si no habrá nuevos usos, purga metadatos expirados con `DELETE FROM ai_reservations WHERE day < CAST(unixepoch()/86400 AS INTEGER)-7;` y elimina claves de días cerrados. Programa esa limpieza según la retención institucional.
 

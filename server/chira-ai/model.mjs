@@ -1,10 +1,8 @@
 import {assess} from '../../chira-ai-policy.mjs';
 
-export const defaultModel='@cf/meta/llama-3.1-8b-instruct-fp8-fast';
+export const defaultModel='@cf/google/gemma-4-26b-a4b-it';
 export const modelRates={
-  [defaultModel]:[4119,34868],
-  '@cf/meta/llama-3.2-3b-instruct':[4625,30475],
-  '@cf/google/gemma-3-12b-it':[31371,50560],
+  [defaultModel]:[9091,27273],
 };
 const outputTokens=320;
 const language={es:'español peruano',en:'English',pt:'português'};
@@ -46,7 +44,10 @@ export function validateGeneration(result,count){
 export async function runBoundModel(binding,model,{bytes,...options},signal){
   const now=Date.now();
   if(signal.aborted)return {outcome:'timeout',release:true,elapsed:0,input:null,output:null};
-  const task=Promise.resolve().then(()=>binding.run(model,options));
+  const requestOptions=model===defaultModel
+    ? {...options,chat_template_kwargs:{enable_thinking:false}}
+    : options;
+  const task=Promise.resolve().then(()=>binding.run(model,requestOptions));
   let timer;
   let abort;
   const timeout=new Promise(resolve=>{

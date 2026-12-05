@@ -50,7 +50,9 @@ assert.match(condition.widget.rows.at(-1)[1],/^0 mm/);
 assert.match(condition.lead,/observada requiere/);
 const sample=await consult(input,{read,now});
 const params=prepareModel(input,sample.evidence);
+assert.equal(defaultModel,'@cf/google/gemma-4-26b-a4b-it');
 assert.ok(estimate(defaultModel,params.bytes)>=1);
+assert.equal(estimate(defaultModel,10000),116);
 assert.equal(params.stream,false);
 assert.ok(!validateGeneration({response:'{"paragraphs":[{"text":"Consultar <b>la fuente</b>","sources":[1]}]}'},4));
 assert.ok(!validateGeneration({response:'{"paragraphs":[{"text":"La fuente equivale a una prueba concluyente","sources":[9]}]}'},4));
@@ -88,7 +90,8 @@ env.AI={run:async(model,config)=>{
   invokes++;
   assert.equal(model,defaultModel);
   assert.equal(config.messages.at(-1).role,'user');
-  return {response:'{"paragraphs":[{"text":"Revisa los recipientes con agua para reducir criaderos.","sources":[1]}]}',
+  assert.deepEqual(config.chat_template_kwargs,{enable_thinking:false});
+  return {choices:[{message:{content:'{"paragraphs":[{"text":"Revisa los recipientes con agua para reducir criaderos.","sources":[1]}]}'}}],
     usage:{prompt_tokens:70,completion_tokens:20}};
 }};
 let turnstile=true;
@@ -106,6 +109,10 @@ async function dispatch(endpoint,body,changes={}){
   return result;
 }
 assert.equal((await (await dispatch('/api/ai/status',undefined,{env:{CHIRA_AI_PHASE:'public'}})).json()).generative,false);
+for(const model of ['@cf/meta/llama-3.2-3b-instruct','@cf/google/gemma-3-12b-it','@cf/meta/llama-3.1-8b-instruct-fp8-fast']){
+  assert.equal((await (await dispatch('/api/ai/status',undefined,{env:{CHIRA_AI_MODEL:model}})).json()).generative,false);
+}
+assert.equal((await (await dispatch('/api/ai/status')).json()).generative,true);
 assert.equal((await dispatch('/api/ai/chat',input,{env:{AI:undefined}})).status,503);
 assert.equal((await dispatch('/api/ai/chat',input,{headers:{Origin:'https://other.invalid'}})).status,403);
 assert.equal((await dispatch('/api/ai/chat',input,{headers:{'X-Chira-Pilot':'wrong'}})).status,403);
