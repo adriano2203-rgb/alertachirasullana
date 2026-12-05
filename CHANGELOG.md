@@ -1,3 +1,9 @@
+## 4.32.0 · Chira AI
+
+- Añade la consulta documental de Alerta Chira con fuentes, historial de visita, datos estructurados y paquete para Lite.
+- Implementa el adaptador de Workers AI y un piloto con invitación, Turnstile y presupuesto global en D1.
+- Mantiene la generación pública cerrada. [Arquitectura, evaluación y configuración](CHIRA_AI.md).
+
 ## 4.31.1 · Corrección cartográfica
 
 - Corrige la política efectiva de referencia de Atlas y migra los mapas base a OpenFreeMap con estilos vectoriales claro y oscuro.

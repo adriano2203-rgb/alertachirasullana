@@ -2,7 +2,8 @@
   "version": 1,
   "include": [
     "/sentinel-snapshot",
-    "/api/open/v1/*"
+    "/api/open/v1/*",
+    "/api/ai/*"
   ],
   "exclude": []
 }

@@ -4,6 +4,7 @@ import {defaultEpidemiology,diseases,floodLevels,stationMetrics} from '../inteli
 import {courses} from '../academy-cursos.mjs';
 import {snapshotData} from '../sentinel-modelo.mjs';
 import {indexDocuments} from '../open-rag.mjs';
+import {publicReferences} from './chira-ai-sources.mjs';
 import {protectCount,quality,verifyDataset} from '../open-model.mjs';
 
 const reviewed='2026-12-02';
@@ -138,6 +139,11 @@ export function buildOpen(catalog,health,barrio){
     return {id,title:item.title,topic:'Prevención de desastres',district:item.district,source:item.source,
       version:digest(item),reviewed,validFrom:null,validUntil:end?end+'-12-31':null,fragments:[{id:id+'-resumen',text:summary}]};
   });
+  for(const {id,title,topic,institution,published,url,coverage,historical,text} of publicReferences){
+    documents.push({id,title,topic,coverage,district:null,source:source(institution,url,published),
+      version:digest({title,text,url,published}),reviewed:'2026-12-04',validFrom:null,validUntil:null,
+      historical:historical===true,fragments:[{id:id+'-resumen',text}]});
+  }
   for(const item of health.notices){
     const id='aviso-'+item.id;
     documents.push({id,title:item.title,topic:'Vigilancia y prevención',district:item.districts.length===1?item.districts[0]:null,
