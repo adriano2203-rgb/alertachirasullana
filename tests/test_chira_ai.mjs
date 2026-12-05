@@ -97,12 +97,22 @@ env.AI={run:async(model,config)=>{
 }};
 let turnstile=true;
 let searches=0,verifyCase='',verifyIds=[];
+const traced=[];
+const presidentQuestion='¿Quién es el presidente del Perú? Cita una fuente oficial';
+const presidentURL='https://www.gob.pe/institucion/presidencia/funcionarios/261410-keiko-sofia-fujimori-higuchi';
 const mocked=async (url,options)=>{
   if(url==='https://api.tavily.com/search'){
     searches++;
     assert.equal(options.credentials,'omit');
     assert.equal(options.redirect,'error');
     const body=JSON.parse(options.body);
+    if(body.query===presidentQuestion){
+      assert.deepEqual(body.include_domains,['gob.pe']);
+      return Response.json({results:[
+        {url:presidentURL,title:'Ficha oficial de Presidencia',
+          content:'Keiko Sofia Fujimori Higuchi ejerce como presidenta de la República del Perú.'},
+      ]});
+    }
     assert.equal(body.query,'¿Qué publicó la feria escolar?');
     assert.equal(body.search_depth,'basic');
     assert.equal(body.auto_parameters,false);
@@ -119,7 +129,10 @@ const mocked=async (url,options)=>{
   assert.equal(options.body.has('remoteip'),false);
   if(verifyCase){
     verifyIds.push(options.body.get('idempotency_key'));
-    if(verifyCase==='secret')return Response.json({success:false,'error-codes':['invalid-input-secret']},{status:400});
+    if(verifyCase==='secret')return Response.json({success:false,
+      'error-codes':['invalid-input-secret','fixture-provider-data']},{status:400});
+    if(verifyCase==='transport')throw Error('fixture-provider-data');
+    if(verifyCase==='non-json')return new Response('fixture-provider-data',{status:502});
     if(verifyCase==='retry'&&verifyIds.length===1)return Response.json({success:false,'error-codes':['internal-error']},{status:503});
     if(verifyCase==='host')return Response.json({success:true,hostname:'other.invalid',action:'chira_ai_chat'});
   }
@@ -130,7 +143,7 @@ async function dispatch(endpoint,body,changes={}){
   const request=new Request(base+endpoint,body===undefined?{}:{method:'POST',
     body:JSON.stringify({...body,turnstile:'test-token',session:'12345678-9abc-4def-abcd-0123456789ab'}),
     headers:{'Origin':base,'Content-Type':'application/json','X-Chira-Pilot':env.CHIRA_AI_PILOT_KEY,...changes.headers}});
-  const result=await handleAI({env:{...env,...changes.env},request,waitUntil:promise=>tasks.push(promise)},{fetcher:mocked,now:()=>now});
+  const result=await handleAI({env:{...env,...changes.env},request,waitUntil:promise=>tasks.push(promise)},{fetcher:mocked,now:()=>now,log:entry=>traced.push(entry)});
   await Promise.all(tasks);
   return result;
 }
@@ -217,5 +230,28 @@ const official=await searchWeb('¿Quién es el presidente del Perú? Cita una fu
   },
 });
 assert.deepEqual(official.map(row=>row.url),['https://www.gob.pe/presidencia']);
+
+const presidentInput={...input,web:true,message:presidentQuestion};
+for(const test of [
+  {fixture:'secret',code:'captcha-config',attempts:[{status:400,codes:['invalid-input-secret']}]},
+  {fixture:'transport',code:'captcha-unavailable',attempts:Array(2).fill({status:null,outcome:'transport'})},
+  {fixture:'non-json',code:'captcha-unavailable',attempts:Array(2).fill({status:502,outcome:'invalid-json'})},
+]){
+  verifyCase=test.fixture;
+  const failed=await (await dispatch('/api/ai/chat',presidentInput,{env:configuredWeb})).json();
+  assert.equal(failed.code,test.code);
+  assert.deepEqual(traced.at(-1),{event:'chira-ai-preview',requestId:failed.requestId,stage:'turnstile',
+    outcome:test.code,attempts:test.attempts});
+  assert.equal(searches,1);
+}
+verifyCase='';
+const president=await (await dispatch('/api/ai/chat',presidentInput,{env:{...configuredWeb,AI:{run:async()=>{
+  return {response:'{"paragraphs":[{"text":"La presidenta del Perú es Keiko Sofia Fujimori Higuchi.","sources":[1]}]}'};
+}}}})).json();
+assert.equal(president.answer.mode,'generative');
+assert.equal(president.answer.evidence[0].url,presidentURL);
+assert.deepEqual(traced.filter(event=>event.requestId===president.requestId).map(({stage,outcome})=>[stage,outcome]),
+  [['turnstile','accepted'],['web','sources'],['generation','accepted']]);
+assert.ok(!JSON.stringify(traced).match(/fixture-provider-data|test-token|private-pilot|Quién es/));
 
 console.log('PASS',outcomes.length,'consultas de recuperación y seguridad. Resto de casos: contratos, fixtures y reservas SQLite.');

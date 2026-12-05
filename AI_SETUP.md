@@ -29,3 +29,11 @@ Los valores secretos se introducen en la configuración cifrada de Cloudflare. L
 
 ## Búsqueda web optativa (solo Preview)
 Con una cuenta Tavily gratuita, guarda la clave directamente como secreto `TAVILY_API_KEY` de Preview; nunca en GitHub. La opción se habilita únicamente en fase privada, con los controles de invitación y Turnstile existentes. Solo se envía la pregunta marcada para búsqueda, sin historial ni identificadores. Los temas de salud y datos privados no se envían a Tavily. Cada consulta usa como máximo una búsqueda básica, sin respuestas automáticas de Tavily ni lectura directa de URLs, y se reserva en D1 antes de contactar al buscador. El tope compartido de 1600 y la reserva de 160 por búsqueda permiten como máximo 10 intentos web al día por proyecto. No actives recarga o pago automático. Una cita web indica su procedencia, no certifica su contenido.
+
+### Diagnóstico de Turnstile en Preview
+
+Abre los registros en vivo de Functions para el despliegue de Preview antes de reproducir la consulta. Cloudflare Pages no conserva ese registro después de cerrar la transmisión. Filtra por `chira-ai-preview` y por la «Referencia de la solicitud» que aparece cuando falla el servidor. Los eventos incluyen únicamente la referencia, etapa, resultado y códigos conocidos de Turnstile. Una falla del widget anterior al POST aparece como tal y carece de referencia del servidor.
+
+Para una prueba de aceptación, abre la URL estable de Preview, usa tu invitación vigente, autoriza Workers AI, activa «Buscar en internet» y pregunta «¿Quién es el presidente del Perú? Cita una fuente oficial». El flujo exitoso registra `turnstile: accepted`, `web: sources` y `generation: accepted`. Verifica además que el texto respalde el nombre con una cita pertinente de Presidencia, porque la existencia de una cita por sí sola no confirma la respuesta. Al compartir un fallo basta la referencia y la línea filtrada, sin cabeceras, credenciales ni cuerpos de la petición.
+
+[Registros de Cloudflare Pages Functions](https://developers.cloudflare.com/pages/functions/debugging-and-logging/).

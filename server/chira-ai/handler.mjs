@@ -72,35 +72,50 @@ async function hasPilotKey(request,secret){
   return different===0;
 }
 
+const siteverifyErrors=new Set(['missing-input-secret','invalid-input-secret','missing-input-response',
+  'invalid-input-response','bad-request','timeout-or-duplicate','internal-error']);
+
 async function verifiedHuman(fetcher,env,token,host,signal){
   const body=new URLSearchParams({
     secret:env.CHIRA_AI_TURNSTILE_SECRET.trim(),response:token,idempotency_key:crypto.randomUUID(),
   });
+  const attempts=[];
+  const finished=code=>({code,attempts});
   for(let attempt=0;attempt<2&&!signal.aborted;attempt++){
+    const timeout=AbortSignal.timeout(7000);
+    let status=null;
     try{
       const result=await fetcher('https://challenges.cloudflare.com/turnstile/v0/siteverify',{
         method:'POST',body,redirect:'error',credentials:'omit',
-        signal:AbortSignal.any([signal,AbortSignal.timeout(7000)]),
+        signal:AbortSignal.any([signal,timeout]),
       });
+      status=result.status;
       const proof=await result.json();
-      const codes=Array.isArray(proof?.['error-codes'])?proof['error-codes']:[];
-      if(codes.some(code=>code==='invalid-input-secret'||code==='missing-input-secret'))return 'captcha-config';
+      const codes=Array.isArray(proof?.['error-codes'])?proof['error-codes'].filter(code=>siteverifyErrors.has(code)):[];
+      attempts.push({status,codes});
+      if(codes.some(code=>code==='invalid-input-secret'||code==='missing-input-secret'))return finished('captcha-config');
       if(result.ok&&proof?.success===true)
-        return proof.hostname===host&&proof.action===captchaAction?null:'captcha-mismatch';
-      if(codes.includes('timeout-or-duplicate'))return 'captcha-expired';
-      if(result.status<500&&result.status!==429&&!codes.includes('internal-error'))return 'captcha';
+        return finished(proof.hostname===host&&proof.action===captchaAction?null:'captcha-mismatch');
+      if(codes.includes('timeout-or-duplicate'))return finished('captcha-expired');
+      if(result.status<500&&result.status!==429&&!codes.includes('internal-error'))return finished('captcha');
     }catch{
-      // Retry only transport/provider failures and reuse this validation's idempotency key.
+      const outcome=signal.aborted?'aborted':timeout.aborted?'timeout':status===null?'transport':'invalid-json';
+      attempts.push({status,outcome});
     }
   }
-  return 'captcha-unavailable';
+  return finished('captcha-unavailable');
 }
 
-export async function handleAI({request,env,waitUntil=()=>{}},{fetcher=(...args)=>globalThis.fetch(...args),now=Date.now}={}){
+export async function handleAI({request,env,waitUntil=()=>{}},
+  {fetcher=(...args)=>globalThis.fetch(...args),now=Date.now,log=entry=>console.info(JSON.stringify(entry))}={}){
   const url=new URL(request.url);
   const route=url.pathname.replace(/\/$/,'').split('/').at(-1);
   const id=crypto.randomUUID();
   const config=configuration(env,url);
+  // This trace runs only for the configured private preview with web access.
+  const trace=(stage,outcome,details={})=>{
+    if(config.web)log({event:'chira-ai-preview',requestId:id,stage,outcome,...details});
+  };
   if(request.method==='GET'&&(route==='status'||route==='capabilities')){
     const common={generative:config.active,phase:config.phase,invite:config.active&&config.phase!=='public',
       siteKey:config.active?env.CHIRA_AI_SITE_KEY:null,web:config.web};
@@ -118,7 +133,8 @@ export async function handleAI({request,env,waitUntil=()=>{}},{fetcher=(...args)
   const guard=assess(input.message);
   if(guard)return response({requestId:id,answer:decision(guard,input.language)});
   const trustedIP=request.headers.get('CF-Connecting-IP')??'unknown';
-  const verification=await verifiedHuman(fetcher,env,input.turnstile,url.hostname,request.signal);
+  const {code:verification,attempts}=await verifiedHuman(fetcher,env,input.turnstile,url.hostname,request.signal);
+  trace('turnstile',verification??'accepted',{attempts});
   if(verification){
     const serviceIssue=verification==='captcha-config'||verification==='captcha-unavailable';
     return fail(id,serviceIssue?503:403,verification);
@@ -148,13 +164,19 @@ export async function handleAI({request,env,waitUntil=()=>{}},{fetcher=(...args)
   const cost=input.web?webReservation:estimate(config.model,parameters.bytes);
   try{
     const [session,network]=await Promise.all([input.session,'ip:'+trustedIP].map(value=>hashedIdentity(env.CHIRA_AI_HASH_KEY,day,value)));
-    if(!await reserve(db,{id,now:now(),session,network,estimate:cost,budget:input.web?Math.min(config.budget,1600):config.budget}))
+    if(!await reserve(db,{id,now:now(),session,network,estimate:cost,budget:input.web?Math.min(config.budget,1600):config.budget})){
+      trace('quota','denied');
       return response({requestId:id,reason:'quota',answer:documental});
-  }catch{return response({requestId:id,reason:'budget-unavailable',answer:documental});}
+    }
+  }catch{
+    trace('quota','unavailable');
+    return response({requestId:id,reason:'budget-unavailable',answer:documental});
+  }
 
   if(input.web){
     try{
       const evidence=await searchWeb(input.message,{key:env.TAVILY_API_KEY,fetcher,signal:request.signal});
+      trace('web',evidence.length?'sources':'empty');
       if(!evidence.length){
         waitUntil(settle(db,id,{outcome:'unavailable',elapsed:now()-started}));
         return response({requestId:id,reason:'web-empty',answer:documental});
@@ -162,6 +184,7 @@ export async function handleAI({request,env,waitUntil=()=>{}},{fetcher=(...args)
       answer={mode:'documental',kind:'web',lead:'Fuentes externas encontradas para esta consulta.',evidence,links:[]};
       parameters=prepareModel(modelInput,evidence,{web:true});
     }catch{
+      trace('web','unavailable');
       waitUntil(settle(db,id,{outcome:'unavailable',elapsed:now()-started}));
       return response({requestId:id,reason:'web-unavailable',answer:documental});
     }
@@ -169,6 +192,7 @@ export async function handleAI({request,env,waitUntil=()=>{}},{fetcher=(...args)
   const meter=await runBoundModel(env.AI,config.model,parameters,request.signal);
   const paragraphs=meter.outcome==='pending'?validateGeneration(meter.result,answer.evidence.length,input.web?answer.evidence:null):null;
   const outcome=paragraphs?'accepted':meter.outcome==='pending'?'invalid':meter.outcome;
+  trace('generation',outcome);
   waitUntil(Promise.allSettled([
     settle(db,id,{...meter,outcome,citations:paragraphs?new Set(paragraphs.flatMap(row=>row.sources)).size:0}),
     ageReservations(db,now()),

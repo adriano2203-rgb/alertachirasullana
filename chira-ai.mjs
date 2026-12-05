@@ -30,7 +30,8 @@ const reasons={
   unavailable:'Workers AI no respondió. Se muestran las fuentes disponibles.',
   invalid:'La respuesta generada no superó la validación de formato y referencias.',
   invite:'El código del piloto no se pudo verificar.',
-  captcha:'La verificación antibots no se completó.',
+  captcha:'Turnstile no aceptó la verificación enviada. Vuelve a intentar.',
+  'captcha-widget':'El widget de Turnstile no completó la verificación. La consulta no llegó al servidor.',
   documental:'El servicio está en modo documental.',
   interrupted:'Consulta detenida. Puedes volver a intentar.',
 };
@@ -158,13 +159,17 @@ function citations(rows){
   return details;
 }
 
-function renderAnswer(turn,answer,reason,retry){
+function renderAnswer(turn,answer,reason,retry,requestId){
   const article=element('article',undefined,'ai-answer');
   if(answer.mode==='safety')article.classList.add('ai-safety');
   const sources=citations(answer.evidence??[]);
   article.append(element('h2',answer.kind==='web-failed'?'Chira AI · Búsqueda web no completada':answer.kind==='web'?(answer.mode==='generative'?'Chira AI · Respuesta con fuentes web':'Chira AI · Resultados web sin síntesis'):answer.mode==='generative'?'Chira AI · Respuesta asistida':
     answer.mode==='safety'?'Orientación de salud':'Chira AI Lite · Consulta documental'));
-  if(reason)article.append(element('p',reasons[reason]??reasons['request-failed'],'ai-doc-note'));
+  if(reason){
+    article.append(element('p',reasons[reason]??reasons['request-failed'],'ai-doc-note'));
+    if(typeof requestId==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(requestId))
+      article.append(element('p','Referencia de la solicitud: '+requestId,'ai-doc-note'));
+  }
   const lead=element('p',answer.lead);
   if(sources&&answer.widget){
     const open=button('[1]',()=>{sources.open=true;sources.querySelector('li')?.focus();},'ai-cite');
@@ -222,14 +227,15 @@ async function backend(input,signal,webRequested){
   let token;
   try{
     token=await window.AlertaChiraTurnstile.verify(get('captcha'),{siteKey:settings.siteKey,action:'chira_ai_chat',focus:true,signal});
-  }catch{return {reason:'captcha'};}
+  }catch{return {reason:'captcha-widget'};}
   if(signal.aborted)return null;
   try{
     const result=await fetch(route+'chat',{method:'POST',headers:{'Content-Type':'application/json',
       ...(settings.invite?{'X-Chira-Pilot':invite}:{})},body:JSON.stringify({...input,web:webRequested,turnstile:token,session}),
       signal:AbortSignal.any([signal,AbortSignal.timeout(46000)]),credentials:'omit',cache:'no-store'});
     const data=await result.json();
-    return result.ok?data:{reason:data.code==='invalid'?'request-invalid':(data.code??'request-failed')};
+    return result.ok?data:{requestId:data.requestId,
+      reason:data.code==='invalid'?'request-invalid':(data.code??'request-failed')};
   }catch{return {reason:'unavailable'};}
 }
 
@@ -269,7 +275,7 @@ async function ask(raw,existing){
     let result=preventative?{answer:preventative}:await backend(input,signal,webRequested);
     if(signal.aborted)return;
     if(webRequested&&!preventative&&result?.answer?.kind!=='web'){
-      result={reason:result?.reason??'web-off',answer:{kind:'web-failed',mode:'documental',
+      result={requestId:result?.requestId,reason:result?.reason??'web-off',answer:{kind:'web-failed',mode:'documental',
         lead:'No se obtuvo una respuesta web para esta consulta.',evidence:[],links:[]}};
     }
     if(!result?.answer){
@@ -279,7 +285,7 @@ async function ask(raw,existing){
     }
     if(id!==sequence||signal.aborted)return;
     const reason=result.reason??(result.answer.kind==='web-topic'?'web-suggest':result.answer.unavailable?'unavailable':null);
-    renderAnswer(turn,result.answer,reason,message);
+    renderAnswer(turn,result.answer,reason,message,result.requestId);
     if(!guard&&!existing){
       history=[...history,message].slice(-MAX_HISTORY);
       const effective=result.answer.district;

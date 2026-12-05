@@ -20,7 +20,7 @@ FORECAST={'current':{'time':MODEL,'temperature_2m':31,'interval':900,'precipitat
           'hourly':{'time':[FUTURE],'precipitation':[.4],'temperature_2m':[28],'precipitation_probability':[23]}}
 SITE='fixture-widget-site'
 KEY='fixture-pilot-authorized-abcdefghijklmn'
-BETA={'generative':True,'phase':'pilot','invite':True,'siteKey':SITE}
+BETA={'generative':True,'phase':'pilot','invite':True,'siteKey':SITE,'web':True}
 LITE={'generative':False,'phase':'private'}
 TURNSTILE='''window.turnstile={render(target,options){
   const b=document.createElement('button');b.type='button';b.textContent='Verificar prueba';
@@ -106,7 +106,11 @@ with sync_playwright() as pw:
         sent.append(route.request.post_data_json)
         assert route.request.headers['x-chira-pilot']==KEY
         assert route.request.post_data_json['turnstile']=='fixture-token'
-        route.fulfill(json={'answer':REPLY} if len(sent)==1 else {'code':'unavailable'},status=200 if len(sent)==1 else 503)
+        if len(sent)==3:
+            assert sent[-1]['web'] is True
+            route.fulfill(status=503,json={'code':'captcha-config','requestId':'1909db42-7522-4a74-bdde-dfda86122d3a'})
+        else:
+            route.fulfill(json={'answer':REPLY} if len(sent)==1 else {'code':'unavailable'},status=200 if len(sent)==1 else 503)
     p.route('**/api/ai/chat',chat)
     p.goto(BASE+'/chira-ai.html')
     expect(p.locator('#ai-service')).to_have_text('Piloto autorizado')
@@ -126,6 +130,13 @@ with sync_playwright() as pw:
     expect(a.get_by_role('button',name='Volver a intentar')).to_be_visible()
     assert sent[-1]['history']==['Prevención del dengue']
     capture(p,'error-fixture')
+    p.get_by_text('Opciones',exact=True).click()
+    p.locator('#ai-web').check()
+    p.get_by_text('Opciones',exact=True).click()
+    a=ask(p,'¿Quién es el presidente del Perú? Cita una fuente oficial')
+    p.get_by_role('button',name='Verificar prueba').click()
+    expect(a).to_contain_text('Cloudflare rechazó la clave privada')
+    expect(a).to_contain_text('Referencia de la solicitud: 1909db42-7522-4a74-bdde-dfda86122d3a')
     ask(p,'¿Cómo prevengo el dengue?')
     expect(p.get_by_role('button',name='Verificar prueba')).to_be_visible()
     p.get_by_role('button',name='Detener').click()
