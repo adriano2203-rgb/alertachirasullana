@@ -1,5 +1,7 @@
 # Configuración del piloto en Cloudflare Pages
 
+En la rama de Preview, los bindings `AI` y `CHIRA_AI_QUOTA`, el hostname y los ajustes públicos se declaran en `wrangler.toml`. El dashboard los muestra como solo lectura. En **Settings → Preview → Variables and secrets**, guarda únicamente los tres valores privados como **Secret**. Después de guardarlos, vuelve a desplegar esta rama. No copies secretos al repositorio ni alteres Production.
+
 1. Mantén el proyecto actual de Pages. Confirma `npm run build`, directorio `dist` y plan gratuito. Usa Preview como entorno. El host de la rama permite repetir pruebas sin cambiar de URL al hacer push.
 2. En la configuración del proyecto, añade un binding de Workers AI llamado **AI** para Preview. Crea una base D1 exclusiva para Chira AI y ejecuta el contenido de `server/chira-ai/quota.sql` en su consola. Vincúlala con el nombre **CHIRA_AI_QUOTA**. Usa otra base si en el futuro se configura Production.
 3. Configura un widget Turnstile para el hostname exacto de Preview, sin esquema ni ruta. Añade la sitekey como variable `CHIRA_AI_SITE_KEY` y la clave secreta como secreto cifrado `CHIRA_AI_TURNSTILE_SECRET`. Se verifican la acción `chira_ai_chat` y el hostname.
