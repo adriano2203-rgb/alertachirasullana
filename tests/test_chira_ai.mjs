@@ -126,6 +126,12 @@ async function dispatch(endpoint,body,changes={}){
   return result;
 }
 assert.equal((await (await dispatch('/api/ai/status',undefined,{env:{CHIRA_AI_PHASE:'public'}})).json()).generative,false);
+const nextKey='replacement-fixture-key-not-for-production';
+const rotation={CHIRA_AI_PILOT_USE_NEXT:'true',CHIRA_AI_PILOT_KEY_NEXT:nextKey};
+assert.equal((await (await dispatch('/api/ai/status',undefined,{env:rotation})).json()).generative,true);
+assert.equal((await (await dispatch('/api/ai/status',undefined,{env:{...rotation,CHIRA_AI_PILOT_KEY_NEXT:undefined}})).json()).generative,false);
+assert.equal((await dispatch('/api/ai/chat',input,{env:rotation})).status,403);
+assert.equal((await dispatch('/api/ai/chat',{...input,message:'a'},{env:rotation,headers:{'X-Chira-Pilot':nextKey}})).status,400);
 for(const model of ['@cf/meta/llama-3.2-3b-instruct','@cf/google/gemma-3-12b-it','@cf/meta/llama-3.1-8b-instruct-fp8-fast']){
   assert.equal((await (await dispatch('/api/ai/status',undefined,{env:{CHIRA_AI_MODEL:model}})).json()).generative,false);
 }

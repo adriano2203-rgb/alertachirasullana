@@ -19,9 +19,10 @@ function configuration(env,url){
   const model=env.CHIRA_AI_MODEL||defaultModel;
   const configuredBudget=env.CHIRA_AI_DAILY_BUDGET??'1600';
   const budget=/^\d{2,4}$/.test(configuredBudget)?Number(configuredBudget):NaN;
+  const pilotKey=env.CHIRA_AI_PILOT_USE_NEXT==='true'?env.CHIRA_AI_PILOT_KEY_NEXT:env.CHIRA_AI_PILOT_KEY;
   const approval=phase==='public'
     ? ['TECHNICAL','PRIVACY','HEALTH'].every(key=>env['CHIRA_AI_REVIEW_'+key]==='approved')
-    : /^[A-Za-z0-9_-]{32,128}$/.test(env.CHIRA_AI_PILOT_KEY??'');
+    : /^[A-Za-z0-9_-]{32,128}$/.test(pilotKey??'');
   const active=env.CHIRA_AI_ENABLED==='true'&&env.CHIRA_AI_PAUSE!=='true'&&approval&&url.hostname===env.CHIRA_AI_HOST&&
     typeof env.AI?.run==='function'&&typeof env.CHIRA_AI_QUOTA?.prepare==='function'&&
     /^[A-Za-z0-9_-]{32,128}$/.test(env.CHIRA_AI_HASH_KEY??'')&&
@@ -29,7 +30,7 @@ function configuration(env,url){
     env.CHIRA_AI_TURNSTILE_SECRET.length>=15&&Object.hasOwn(modelRates,model)&&budget>=50&&budget<=5000;
   const web=active&&phase==='private'&&env.CHIRA_AI_WEB_ENABLED==='true'&&
     typeof env.TAVILY_API_KEY==='string'&&env.TAVILY_API_KEY.length>=16;
-  return {active,phase,model,budget,web};
+  return {active,phase,model,budget,web,pilotKey};
 }
 
 async function checkedJSON(request){
@@ -97,7 +98,7 @@ export async function handleAI({request,env,waitUntil=()=>{}},{fetcher=fetch,now
   if(request.headers.get('Origin')!==url.origin||request.headers.get('Sec-Fetch-Site')==='cross-site'||url.search)
     return fail(id,403,'origin');
   if(!config.active)return fail(id,503,'documental');
-  if(config.phase!=='public'&&!await hasPilotKey(request,env.CHIRA_AI_PILOT_KEY))return fail(id,403,'invite');
+  if(config.phase!=='public'&&!await hasPilotKey(request,config.pilotKey))return fail(id,403,'invite');
   const input=inputOf(await checkedJSON(request));
   if(!input)return fail(id,400,'invalid');
   const guard=assess(input.message);
