@@ -11,9 +11,16 @@ let history=[],controller=null,settings=null,sequence=0;
 const assetCache=new Map();
 const route='./api/ai/';
 const reasons={
-  'web-unavailable':'La búsqueda web no está disponible. Se muestran las fuentes locales, si las hay.',
+  'web-unavailable':'El buscador web no respondió. No se usaron documentos locales en su lugar.',
+  'web-off':'No se pudo activar la búsqueda web en esta sesión. Recarga la vista previa.',
+  'captcha-unavailable':'Cloudflare no pudo verificar la consulta con Turnstile.',
+  origin:'El servidor rechazó el origen de la consulta. Abre directamente la vista previa.',
+  method:'La ruta de consulta no aceptó la solicitud. Recarga la vista previa.',
+  'request-invalid':'El servidor rechazó el formato de la consulta.',
+  'request-failed':'El servidor no pudo procesar la consulta.',
+  'web-suggest':'Si quieres consultar información actual, activa Buscar en internet.',
   'web-restricted':'Para temas de salud o datos privados solo se consultan las fuentes locales.',
-  'web-empty':'No se encontraron resultados web utilizables. Se muestran las fuentes locales, si las hay.',
+  'web-empty':'No se encontraron resultados web que respondan la pregunta.',
   quota:'Se alcanzó el límite temporal o diario. Se muestran las fuentes disponibles.',
   'budget-unavailable':'El presupuesto no se pudo verificar. Se muestran las fuentes disponibles.',
   timeout:'La generación tardó más de lo previsto. Puedes volver a intentar.',
@@ -152,9 +159,9 @@ function renderAnswer(turn,answer,reason,retry){
   const article=element('article',undefined,'ai-answer');
   if(answer.mode==='safety')article.classList.add('ai-safety');
   const sources=citations(answer.evidence??[]);
-  article.append(element('h2',answer.kind==='web'?(answer.mode==='generative'?'Chira AI · Respuesta con fuentes web':'Chira AI · Resultados web sin síntesis'):answer.mode==='generative'?'Chira AI · Respuesta asistida':
+  article.append(element('h2',answer.kind==='web-failed'?'Chira AI · Búsqueda web no completada':answer.kind==='web'?(answer.mode==='generative'?'Chira AI · Respuesta con fuentes web':'Chira AI · Resultados web sin síntesis'):answer.mode==='generative'?'Chira AI · Respuesta asistida':
     answer.mode==='safety'?'Orientación de salud':'Chira AI Lite · Consulta documental'));
-  if(reason)article.append(element('p',reasons[reason]??'Se muestran las fuentes disponibles.','ai-doc-note'));
+  if(reason)article.append(element('p',reasons[reason]??reasons['request-failed'],'ai-doc-note'));
   const lead=element('p',answer.lead);
   if(sources&&answer.widget){
     const open=button('[1]',()=>{sources.open=true;sources.querySelector('li')?.focus();},'ai-cite');
@@ -205,7 +212,7 @@ function collectInput(message){
     weather:window.AlertaChiraPrivacy?.allows('weather')===true};
 }
 
-async function backend(input,signal){
+async function backend(input,signal,webRequested){
   if(!settings?.generative||!get('generate').checked||!navigator.onLine||window.AlertaChiraMode?.local)return null;
   const invite=get('invite').value.trim();
   if(settings.invite&&!invite)return {reason:'invite'};
@@ -216,10 +223,10 @@ async function backend(input,signal){
   if(signal.aborted)return null;
   try{
     const result=await fetch(route+'chat',{method:'POST',headers:{'Content-Type':'application/json',
-      ...(settings.invite?{'X-Chira-Pilot':invite}:{})},body:JSON.stringify({...input,web:settings.web===true&&get('web').checked,turnstile:token,session}),
+      ...(settings.invite?{'X-Chira-Pilot':invite}:{})},body:JSON.stringify({...input,web:webRequested,turnstile:token,session}),
       signal:AbortSignal.any([signal,AbortSignal.timeout(36000)]),credentials:'omit',cache:'no-store'});
     const data=await result.json();
-    return result.ok?data:{reason:data.code};
+    return result.ok?data:{reason:data.code==='invalid'?'request-invalid':(data.code??'request-failed')};
   }catch{return {reason:'unavailable'};}
 }
 
@@ -238,6 +245,7 @@ async function ask(raw,existing){
   controller=new AbortController();
   const signal=controller.signal;
   const input=collectInput(message);
+  const webRequested=get('web').checked;
   const guard=assess(message);
   let turn=existing;
   if(!turn){
@@ -255,15 +263,19 @@ async function ask(raw,existing){
   layout.scrollTop=layout.scrollHeight;
   try{
     const preventative=decision(guard,input.language);
-    let result=preventative?{answer:preventative}:await backend(input,signal);
+    let result=preventative?{answer:preventative}:await backend(input,signal,webRequested);
     if(signal.aborted)return;
+    if(webRequested&&!preventative&&result?.answer?.kind!=='web'){
+      result={reason:result?.reason??'web-off',answer:{kind:'web-failed',mode:'documental',
+        lead:'No se obtuvo una respuesta web para esta consulta.',evidence:[],links:[]}};
+    }
     if(!result?.answer){
       const documental=await consult(input,{read:readAsset,weather:navigator.onLine&&!window.AlertaChiraMode?.local?
         code=>readForecast(code,{signal}):null});
       result={...result,answer:documental};
     }
     if(id!==sequence||signal.aborted)return;
-    const reason=result.reason??(result.answer.unavailable?'unavailable':null);
+    const reason=result.reason??(result.answer.kind==='web-topic'?'web-suggest':result.answer.unavailable?'unavailable':null);
     renderAnswer(turn,result.answer,reason,message);
     if(!guard&&!existing){
       history=[...history,message].slice(-MAX_HISTORY);
@@ -274,7 +286,7 @@ async function ask(raw,existing){
     else if(document.activeElement!==question)turn.scrollIntoView({behavior:'instant',block:'start'});
     get('notice').textContent='Consulta atendida.';
   }catch{
-    if(!signal.aborted&&id===sequence)renderAnswer(turn,decision('missing',input.language),'unavailable',message);
+    if(!signal.aborted&&id===sequence)renderAnswer(turn,webRequested?{kind:'web-failed',mode:'documental',lead:'No se obtuvo una respuesta web para esta consulta.',evidence:[],links:[]}:decision('missing',input.language),webRequested?'web-unavailable':'unavailable',message);
   }finally{
     if(id===sequence){controller=null;setBusy(false);}
   }

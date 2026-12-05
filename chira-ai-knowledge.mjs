@@ -163,6 +163,11 @@ export async function consult(input,{read,weather,now=Date.now()}){
   const district=districtFor(input.message,input.district)??districtFor(query,null);
   const name=districtNames.get(district);
   const q=normal(query);
+  if(/\b(?:quien (?:es|gobierna)|nombre del|presidente actual|actual presidente)\b/.test(q)&&
+    /\bpresident[ea]\b/.test(q)){
+    return {mode:'documental',kind:'web-topic',
+      lead:'El catálogo de Alerta Chira no registra autoridades nacionales en tiempo real.',evidence:[],links:[],district};
+  }
   const day=localDay(now);
   const comparison=/\b(?:compara|comparacion|comparar|compare)\b/.test(q) ? [...districtNames].filter(([,label])=>
     new RegExp('\\b'+normal(label)+'\\b').test(normal(input.message))).map(([code])=>code) : [];

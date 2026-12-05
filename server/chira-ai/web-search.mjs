@@ -10,9 +10,11 @@ function compact(value,max){
 
 export async function searchWeb(query,{key,fetcher,signal}){
   // Send only the current opt-in question, never history, session, IP or invitation.
+  const normalized=query.normalize('NFD').replace(/\p{M}/gu,'');
+  const asksPeruOfficial=/\bperu\b/i.test(normalized)&&/\b(?:fuentes? oficial(?:es)?|president[ea]|gobierno|minedu)\b/iu.test(query);
   const result=await fetcher('https://api.tavily.com/search',{
     method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
-    body:JSON.stringify({query,search_depth:'basic',auto_parameters:false,max_results:4,include_answer:false,include_raw_content:false}),
+    body:JSON.stringify({query,search_depth:'basic',auto_parameters:false,max_results:4,include_answer:false,include_raw_content:false,...(asksPeruOfficial?{include_domains:['gob.pe']}: {})}),
     signal:AbortSignal.any([signal,AbortSignal.timeout(6500)]),redirect:'error',credentials:'omit',
   });
   if(!result.ok)throw Error('Search unavailable');
@@ -23,6 +25,7 @@ export async function searchWeb(query,{key,fetcher,signal}){
     try{url=new URL(row?.url);}catch{continue;}
     if(url.protocol!=='https:'||url.username||url.password||url.port||url.hostname.endsWith('.local')||
       !/[a-z]/.test(url.hostname.split('.').at(-1))||!url.hostname.includes('.'))continue;
+    if(asksPeruOfficial&&!/(^|\.)gob\.pe$/i.test(url.hostname))continue;
     url.hash='';
     if(seen.has(url.href))continue;
     const title=compact(row.title,160),fragment=compact(row.content,650);

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {DatabaseSync} from 'node:sqlite';
+import {searchWeb} from '../server/chira-ai/web-search.mjs';
 import {assess} from '../chira-ai-policy.mjs';
 import {consult,toolPaths} from '../chira-ai-knowledge.mjs';
 import {handleAI} from '../server/chira-ai/handler.mjs';
@@ -181,5 +182,19 @@ assert.equal(webAnswer.answer.evidence[0].url,'https://www.example.org/feria');
 assert.match(webAnswer.answer.paragraphs[0].text,/2027/);
 assert.equal(validateGeneration({response:'{"paragraphs":[{"text":"La feria será en junio de 2028.","sources":[1]}]}'},1,webAnswer.answer.evidence),null);
 assert.equal(env.CHIRA_AI_QUOTA.db.prepare('SELECT reserved FROM ai_reservations ORDER BY rowid DESC LIMIT 1').get().reserved,160);
+
+const office=await consult({...input,message:'¿Quién es el presidente del Perú? Cita una fuente oficial.'},{read,now});
+assert.equal(office.kind,'web-topic');
+assert.deepEqual(office.evidence,[]);
+const official=await searchWeb('¿Quién es el presidente del Perú? Cita una fuente oficial.',{
+  key:'fixture-not-a-key',signal:new AbortController().signal,fetcher:async(_url,options)=>{
+    assert.deepEqual(JSON.parse(options.body).include_domains,['gob.pe']);
+    return Response.json({results:[
+      {url:'https://not-gob.pe/autoridades',title:'No oficial',content:'Texto no oficial.'},
+      {url:'https://www.gob.pe/presidencia',title:'Presidencia',content:'Ficha oficial de la Presidencia.'},
+    ]});
+  },
+});
+assert.deepEqual(official.map(row=>row.url),['https://www.gob.pe/presidencia']);
 
 console.log('PASS',outcomes.length,'consultas de recuperación y seguridad. Resto de casos: contratos, fixtures y reservas SQLite.');
