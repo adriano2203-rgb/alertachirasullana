@@ -5,6 +5,8 @@ import {readForecast} from '../../inteligencia-fuentes.mjs';
 import {ageReservations,dayOf,hashedIdentity,reserve,settle} from './quota.mjs';
 import {defaultModel,estimate,modelRates,prepareModel,runBoundModel,validateGeneration} from './model.mjs';
 
+import {canSearchWeb,searchWeb,webReservation} from './web-search.mjs';
+
 const PHASES=['private','pilot','public'];
 const bodyLimit=8500;
 const captchaAction='chira_ai_chat';
@@ -25,7 +27,9 @@ function configuration(env,url){
     /^[A-Za-z0-9_-]{32,128}$/.test(env.CHIRA_AI_HASH_KEY??'')&&
     /^[A-Za-z0-9_-]{10,120}$/.test(env.CHIRA_AI_SITE_KEY??'')&&typeof env.CHIRA_AI_TURNSTILE_SECRET==='string'&&
     env.CHIRA_AI_TURNSTILE_SECRET.length>=15&&Object.hasOwn(modelRates,model)&&budget>=50&&budget<=5000;
-  return {active,phase,model,budget};
+  const web=active&&phase==='private'&&env.CHIRA_AI_WEB_ENABLED==='true'&&
+    typeof env.TAVILY_API_KEY==='string'&&env.TAVILY_API_KEY.length>=16;
+  return {active,phase,model,budget,web};
 }
 
 async function checkedJSON(request){
@@ -47,10 +51,10 @@ async function checkedJSON(request){
 
 function inputOf(value){
   if(!value||Object.getPrototypeOf(value)!==Object.prototype||
-    Object.keys(value).some(key=>!['message','history','district','language','turnstile','session','weather'].includes(key))||
+    Object.keys(value).some(key=>!['message','history','district','language','turnstile','session','weather','web'].includes(key))||
     !validQuestion(value.message)||!Array.isArray(value.history)||value.history.length>MAX_HISTORY||
     !value.history.every(validQuestion)||!locales.includes(value.language)||
-    value.district!==null&&!districtNames.has(value.district)||typeof value.weather!=='boolean'||
+    value.district!==null&&!districtNames.has(value.district)||typeof value.weather!=='boolean'||(value.web!==undefined&&typeof value.web!=='boolean')||
     typeof value.turnstile!=='string'||!/^[A-Za-z0-9_.-]{4,2048}$/.test(value.turnstile)||
     typeof value.session!=='string'||!/^[0-9a-f-]{36}$/i.test(value.session))return null;
   return {...value,message:value.message.trim(),history:value.history.filter(q=>!assess(q)).map(q=>q.trim())};
@@ -84,7 +88,7 @@ export async function handleAI({request,env,waitUntil=()=>{}},{fetcher=fetch,now
   const config=configuration(env,url);
   if(request.method==='GET'&&(route==='status'||route==='capabilities')){
     const common={generative:config.active,phase:config.phase,invite:config.active&&config.phase!=='public',
-      siteKey:config.active?env.CHIRA_AI_SITE_KEY:null};
+      siteKey:config.active?env.CHIRA_AI_SITE_KEY:null,web:config.web};
     return response(route==='status'?common:{...common,locales,tools:[
       'clima','pronostico-horario','avisos','perfil','directorio','estadisticas','documentos','academy','navegacion','estado-servicios',
     ],history:MAX_HISTORY});
@@ -116,24 +120,43 @@ export async function handleAI({request,env,waitUntil=()=>{}},{fetcher=fetch,now
   const documental=await consult(input,{read,now:started,weather:district=>readForecast(district,{
     fetcher:(target,options)=>fetcher(target,{...options,redirect:'error',credentials:'omit'}),signal:request.signal,
   })});
-  if(!documental.evidence.length||documental.unavailable||request.signal.aborted||env.CHIRA_AI_PAUSE==='true')
+  if(input.web&&(!config.web||!canSearchWeb(input.message)))
+    return response({requestId:id,reason:config.web?'web-restricted':'web-unavailable',answer:documental});
+  if((!input.web&&(!documental.evidence.length||documental.unavailable))||request.signal.aborted||env.CHIRA_AI_PAUSE==='true')
     return response({requestId:id,answer:documental});
-  let parameters;
-  try{parameters=prepareModel(input,documental.evidence);}catch{return response({requestId:id,answer:documental});}
-  const cost=estimate(config.model,parameters.bytes);
+  let parameters,answer=documental;
+  const modelInput=input.web?{...input,history:[]}:input;
+  if(!input.web){
+    try{parameters=prepareModel(modelInput,documental.evidence);}catch{return response({requestId:id,answer:documental});}
+  }
+  const cost=input.web?webReservation:estimate(config.model,parameters.bytes);
   try{
     const [session,network]=await Promise.all([input.session,'ip:'+trustedIP].map(value=>hashedIdentity(env.CHIRA_AI_HASH_KEY,day,value)));
-    if(!await reserve(db,{id,now:now(),session,network,estimate:cost,budget:config.budget}))
+    if(!await reserve(db,{id,now:now(),session,network,estimate:cost,budget:input.web?Math.min(config.budget,1600):config.budget}))
       return response({requestId:id,reason:'quota',answer:documental});
   }catch{return response({requestId:id,reason:'budget-unavailable',answer:documental});}
 
+  if(input.web){
+    try{
+      const evidence=await searchWeb(input.message,{key:env.TAVILY_API_KEY,fetcher,signal:request.signal});
+      if(!evidence.length){
+        waitUntil(settle(db,id,{outcome:'unavailable',elapsed:now()-started}));
+        return response({requestId:id,reason:'web-empty',answer:documental});
+      }
+      answer={mode:'documental',kind:'web',lead:'Fuentes externas encontradas para esta consulta.',evidence,links:[]};
+      parameters=prepareModel(modelInput,evidence,{web:true});
+    }catch{
+      waitUntil(settle(db,id,{outcome:'unavailable',elapsed:now()-started}));
+      return response({requestId:id,reason:'web-unavailable',answer:documental});
+    }
+  }
   const meter=await runBoundModel(env.AI,config.model,parameters,request.signal);
-  const paragraphs=meter.outcome==='pending'?validateGeneration(meter.result,documental.evidence.length):null;
+  const paragraphs=meter.outcome==='pending'?validateGeneration(meter.result,answer.evidence.length,input.web?answer.evidence:null):null;
   const outcome=paragraphs?'accepted':meter.outcome==='pending'?'invalid':meter.outcome;
   waitUntil(Promise.allSettled([
     settle(db,id,{...meter,outcome,citations:paragraphs?new Set(paragraphs.flatMap(row=>row.sources)).size:0}),
     ageReservations(db,now()),
   ]));
-  if(!paragraphs)return response({requestId:id,reason:outcome,answer:documental});
-  return response({requestId:id,answer:{...documental,mode:'generative',paragraphs}});
+  if(!paragraphs)return response({requestId:id,reason:outcome,answer});
+  return response({requestId:id,answer:{...answer,mode:'generative',paragraphs}});
 }

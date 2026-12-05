@@ -26,3 +26,6 @@ En la rama de Preview, los bindings `AI` y `CHIRA_AI_QUOTA`, el hostname y los a
 Los valores secretos se introducen en la configuración cifrada de Cloudflare. La configuración por defecto del repositorio deja disponible la consulta documental.
 
 [Bindings de Pages](https://developers.cloudflare.com/pages/functions/bindings/) · [Turnstile Siteverify](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/).
+
+## Búsqueda web optativa (solo Preview)
+Con una cuenta Tavily gratuita, guarda la clave directamente como secreto `TAVILY_API_KEY` de Preview; nunca en GitHub. La opción se habilita únicamente en fase privada, con los controles de invitación y Turnstile existentes. Solo se envía la pregunta marcada para búsqueda, sin historial ni identificadores. Los temas de salud y datos privados no se envían a Tavily. Cada consulta usa como máximo una búsqueda básica, sin respuestas automáticas de Tavily ni lectura directa de URLs, y se reserva en D1 antes de contactar al buscador. El tope compartido de 1600 y la reserva de 160 por búsqueda permiten como máximo 10 intentos web al día por proyecto. No actives recarga o pago automático. Una cita web indica su procedencia, no certifica su contenido.

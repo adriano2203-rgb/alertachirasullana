@@ -95,7 +95,24 @@ env.AI={run:async(model,config)=>{
     usage:{prompt_tokens:70,completion_tokens:20}};
 }};
 let turnstile=true;
-const mocked=async url=>{
+let searches=0;
+const mocked=async (url,options)=>{
+  if(url==='https://api.tavily.com/search'){
+    searches++;
+    assert.equal(options.credentials,'omit');
+    assert.equal(options.redirect,'error');
+    const body=JSON.parse(options.body);
+    assert.equal(body.query,'¿Qué publicó la feria escolar?');
+    assert.equal(body.search_depth,'basic');
+    assert.equal(body.auto_parameters,false);
+    assert.equal(body.history,undefined);
+    assert.equal(body.include_answer,false);
+    assert.equal(body.include_raw_content,false);
+    return Response.json({results:[
+      {url:'https://www.example.org/feria',title:'Agenda oficial de la feria',content:'La feria escolar está anunciada para junio de 2027.'},
+      {url:'javascript:alert(1)',title:'Descartar',content:'Descartar dirección no segura'},
+    ]});
+  }
   assert.equal(url,'https://challenges.cloudflare.com/turnstile/v0/siteverify');
   return Response.json({success:turnstile,hostname:'test.chira.invalid',action:'chira_ai_chat'});
 };
@@ -132,4 +149,31 @@ const capped=await (await dispatch('/api/ai/chat',input,{env:{CHIRA_AI_DAILY_BUD
 assert.equal(capped.reason,'quota');
 assert.equal(capped.answer.mode,'documental');
 assert.equal(invokes,1);
+const configuredWeb={CHIRA_AI_PHASE:'private',CHIRA_AI_WEB_ENABLED:'true',TAVILY_API_KEY:'fixture-key-not-for-production'};
+const questionWeb={...input,web:true,message:'¿Qué publicó la feria escolar?',history:['Esta frase nunca debe enviarse al buscador']};
+const disabledWeb=await (await dispatch('/api/ai/chat',questionWeb)).json();
+assert.equal(disabledWeb.reason,'web-unavailable');
+assert.equal(searches,0);
+const restrictedWeb=await (await dispatch('/api/ai/chat',{...input,web:true},{env:configuredWeb})).json();
+assert.equal(restrictedWeb.reason,'web-restricted');
+assert.equal(searches,0);
+assert.equal((await (await dispatch('/api/ai/status',undefined,{env:configuredWeb})).json()).web,true);
+assert.equal((await (await dispatch('/api/ai/status',undefined,{env:{...configuredWeb,TAVILY_API_KEY:''}})).json()).web,false);
+const refusedWeb=await (await dispatch('/api/ai/chat',questionWeb,{env:{...configuredWeb,CHIRA_AI_DAILY_BUDGET:'50'}})).json();
+assert.equal(refusedWeb.reason,'quota');
+assert.equal(searches,0);
+const webAnswer=await (await dispatch('/api/ai/chat',questionWeb,{env:{...configuredWeb,AI:{run:async(_model,options)=>{
+  const user=JSON.parse(options.messages.at(-1).content);
+  assert.deepEqual(user.history,[]);
+  assert.equal(user.sources.length,1);
+  return {response:'{"paragraphs":[{"text":"La feria está anunciada para junio de 2027.","sources":[1]}]}'};
+}}}})).json();
+assert.equal(searches,1);
+assert.equal(webAnswer.answer.kind,'web');
+assert.equal(webAnswer.answer.mode,'generative');
+assert.equal(webAnswer.answer.evidence[0].url,'https://www.example.org/feria');
+assert.match(webAnswer.answer.paragraphs[0].text,/2027/);
+assert.equal(validateGeneration({response:'{"paragraphs":[{"text":"La feria será en junio de 2028.","sources":[1]}]}'},1,webAnswer.answer.evidence),null);
+assert.equal(env.CHIRA_AI_QUOTA.db.prepare('SELECT reserved FROM ai_reservations ORDER BY rowid DESC LIMIT 1').get().reserved,160);
+
 console.log('PASS',outcomes.length,'consultas de recuperación y seguridad. Resto de casos: contratos, fixtures y reservas SQLite.');

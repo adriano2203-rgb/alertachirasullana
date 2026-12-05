@@ -11,6 +11,9 @@ let history=[],controller=null,settings=null,sequence=0;
 const assetCache=new Map();
 const route='./api/ai/';
 const reasons={
+  'web-unavailable':'La búsqueda web no está disponible. Se muestran las fuentes locales, si las hay.',
+  'web-restricted':'Para temas de salud o datos privados solo se consultan las fuentes locales.',
+  'web-empty':'No se encontraron resultados web utilizables. Se muestran las fuentes locales, si las hay.',
   quota:'Se alcanzó el límite temporal o diario. Se muestran las fuentes disponibles.',
   'budget-unavailable':'El presupuesto no se pudo verificar. Se muestran las fuentes disponibles.',
   timeout:'La generación tardó más de lo previsto. Puedes volver a intentar.',
@@ -48,7 +51,13 @@ function updateMode(){
   modeStatus.textContent=available?(settings.phase==='private'?'Desarrollo privado':settings.invite?'Piloto autorizado':'Generación disponible'):(online?'Modo documental':'Documental sin conexión');
   get('invite-row').hidden=!(available&&settings.invite);
   get('generate-row').hidden=!available;
+  const web=Boolean(available&&settings.web);
+  get('web-row').hidden=get('web-note').hidden=!web;
+  get('web').disabled=!web||!get('generate').checked;
+  if(get('web').disabled)get('web').checked=false;
 }
+
+get('generate').addEventListener('change',updateMode);
 
 async function getService(){
   settings=null;
@@ -143,7 +152,7 @@ function renderAnswer(turn,answer,reason,retry){
   const article=element('article',undefined,'ai-answer');
   if(answer.mode==='safety')article.classList.add('ai-safety');
   const sources=citations(answer.evidence??[]);
-  article.append(element('h2',answer.mode==='generative'?'Chira AI · Respuesta asistida':
+  article.append(element('h2',answer.kind==='web'?(answer.mode==='generative'?'Chira AI · Respuesta con fuentes web':'Chira AI · Resultados web sin síntesis'):answer.mode==='generative'?'Chira AI · Respuesta asistida':
     answer.mode==='safety'?'Orientación de salud':'Chira AI Lite · Consulta documental'));
   if(reason)article.append(element('p',reasons[reason]??'Se muestran las fuentes disponibles.','ai-doc-note'));
   const lead=element('p',answer.lead);
@@ -207,7 +216,7 @@ async function backend(input,signal){
   if(signal.aborted)return null;
   try{
     const result=await fetch(route+'chat',{method:'POST',headers:{'Content-Type':'application/json',
-      ...(settings.invite?{'X-Chira-Pilot':invite}:{})},body:JSON.stringify({...input,turnstile:token,session}),
+      ...(settings.invite?{'X-Chira-Pilot':invite}:{})},body:JSON.stringify({...input,web:settings.web===true&&get('web').checked,turnstile:token,session}),
       signal:AbortSignal.any([signal,AbortSignal.timeout(36000)]),credentials:'omit',cache:'no-store'});
     const data=await result.json();
     return result.ok?data:{reason:data.code};
