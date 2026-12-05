@@ -10,3 +10,11 @@ binding = "AI"
 binding = "CHIRA_AI_QUOTA"
 database_name = "chira-ai-preview"
 database_id = "4a45a5c5-04cc-4369-8648-139f1afea026"
+
+[env.preview.vars]
+CHIRA_AI_HOST = "chira-ai-4-32-0.alertachirasullana.pages.dev"
+CHIRA_AI_PHASE = "private"
+CHIRA_AI_ENABLED = "true"
+CHIRA_AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"
+CHIRA_AI_DAILY_BUDGET = "1600"
+CHIRA_AI_SITE_KEY = "0x4AAAAAAGhc-443y-I4jMQQ"
