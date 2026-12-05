@@ -1,4 +1,4 @@
-import {assess,decision,districtOptions,MAX_HISTORY,validQuestion} from './chira-ai-policy.mjs';
+import {assess,decision,districtOptions,MAX_HISTORY,validPilotCode,validQuestion} from './chira-ai-policy.mjs';
 import {consult,safeLink,toolPaths} from './chira-ai-knowledge.mjs';
 import {readForecast} from './inteligencia-fuentes.mjs';
 
@@ -29,7 +29,8 @@ const reasons={
   timeout:'La generación tardó más de lo previsto. Puedes volver a intentar.',
   unavailable:'Workers AI no respondió. Se muestran las fuentes disponibles.',
   invalid:'La respuesta generada no superó la validación de formato y referencias.',
-  invite:'El código del piloto no se pudo verificar.',
+  invite:'Preview no aceptó ese código. Usa la invitación vigente y vuelve a intentar.',
+  'invite-format':'Introduce la invitación completa del piloto en Opciones antes de verificar con Turnstile.',
   captcha:'Turnstile no aceptó la verificación enviada. Vuelve a intentar.',
   'captcha-widget':'El widget de Turnstile no completó la verificación. La consulta no llegó al servidor.',
   documental:'El servicio está en modo documental.',
@@ -223,7 +224,7 @@ function collectInput(message){
 async function backend(input,signal,webRequested){
   if(!settings?.generative||!get('generate').checked||!navigator.onLine||window.AlertaChiraMode?.local)return null;
   const invite=get('invite').value.trim();
-  if(settings.invite&&!invite)return {reason:'invite'};
+  if(settings.invite&&!validPilotCode(invite))return {reason:'invite-format'};
   let token;
   try{
     token=await window.AlertaChiraTurnstile.verify(get('captcha'),{siteKey:settings.siteKey,action:'chira_ai_chat',focus:true,signal});
@@ -293,7 +294,16 @@ async function ask(raw,existing){
     }
     if(matchMedia('(min-width:760px)').matches)turn.scrollIntoView({behavior:'instant',block:'start'});
     else if(document.activeElement!==question)turn.scrollIntoView({behavior:'instant',block:'start'});
-    get('notice').textContent='Consulta atendida.';
+    if(reason==='invite'||reason==='invite-format'){
+      const field=get('invite');
+      get('options').open=true;
+      field.setAttribute('aria-invalid','true');
+      get('notice').textContent='Revisa el código del piloto. Puedes volver a intentar la misma pregunta.';
+      field.focus();
+      field.select();
+    }else{
+      get('notice').textContent=result.answer.kind==='web-failed'?'Búsqueda web no completada.':'Consulta atendida.';
+    }
   }catch{
     if(!signal.aborted&&id===sequence)renderAnswer(turn,webRequested?{kind:'web-failed',mode:'documental',lead:'No se obtuvo una respuesta web para esta consulta.',evidence:[],links:[]}:decision('missing',input.language),webRequested?'web-unavailable':'unavailable',message);
   }finally{
@@ -320,6 +330,7 @@ function reset(){
   question.focus({preventScroll:true});
 }
 
+get('invite').addEventListener('input',event=>event.currentTarget.removeAttribute('aria-invalid'));
 for(const [id,name] of districtOptions)district.add(new Option(name,id));
 for(const el of document.querySelectorAll('[data-question]'))el.addEventListener('click',()=>{
   question.value=el.dataset.question;

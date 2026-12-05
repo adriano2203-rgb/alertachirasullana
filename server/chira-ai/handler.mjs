@@ -1,4 +1,4 @@
-import {assess,decision,locales,validQuestion,MAX_HISTORY} from '../../chira-ai-policy.mjs';
+import {assess,decision,locales,validPilotCode,validQuestion,MAX_HISTORY} from '../../chira-ai-policy.mjs';
 import {consult,toolPaths} from '../../chira-ai-knowledge.mjs';
 import {districtNames} from '../../inteligencia-modelo.mjs';
 import {readForecast} from '../../inteligencia-fuentes.mjs';
@@ -22,7 +22,7 @@ function configuration(env,url){
   const pilotKey=env.CHIRA_AI_PILOT_USE_NEXT==='true'?env.CHIRA_AI_PILOT_KEY_NEXT:env.CHIRA_AI_PILOT_KEY;
   const approval=phase==='public'
     ? ['TECHNICAL','PRIVACY','HEALTH'].every(key=>env['CHIRA_AI_REVIEW_'+key]==='approved')
-    : /^[A-Za-z0-9_-]{32,128}$/.test(pilotKey??'');
+    : validPilotCode(pilotKey);
   const active=env.CHIRA_AI_ENABLED==='true'&&env.CHIRA_AI_PAUSE!=='true'&&approval&&url.hostname===env.CHIRA_AI_HOST&&
     typeof env.AI?.run==='function'&&typeof env.CHIRA_AI_QUOTA?.prepare==='function'&&
     /^[A-Za-z0-9_-]{32,128}$/.test(env.CHIRA_AI_HASH_KEY??'')&&
@@ -63,7 +63,7 @@ function inputOf(value){
 
 async function hasPilotKey(request,secret){
   const supplied=request.headers.get('X-Chira-Pilot')??'';
-  if(!/^[A-Za-z0-9_-]{32,128}$/.test(supplied))return false;
+  if(!validPilotCode(supplied))return false;
   const encoder=new TextEncoder();
   const [a,b]=await Promise.all([supplied,secret].map(value=>crypto.subtle.digest('SHA-256',encoder.encode(value))));
   const left=new Uint8Array(a),right=new Uint8Array(b);

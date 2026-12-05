@@ -71,3 +71,7 @@ export function validQuestion(value){
   return typeof value==='string'&&value.trim().length>=3&&value.length<=MAX_QUESTION&&
     !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(value);
 }
+
+export function validPilotCode(value){
+  return typeof value==='string'&&/^[A-Za-z0-9_-]{32,128}$/.test(value);
+}

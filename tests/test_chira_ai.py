@@ -104,13 +104,18 @@ with sync_playwright() as pw:
     sent=[]
     def chat(route):
         sent.append(route.request.post_data_json)
-        assert route.request.headers['x-chira-pilot']==KEY
+        expected=KEY if len(sent)!=4 else 'fixture-outdated-invite-abcdefghijk'
+        assert route.request.headers['x-chira-pilot']==expected
         assert route.request.post_data_json['turnstile']=='fixture-token'
         if len(sent)==3:
             assert sent[-1]['web'] is True
             route.fulfill(status=503,json={'code':'captcha-config','requestId':'1909db42-7522-4a74-bdde-dfda86122d3a'})
+        elif len(sent)==4:
+            route.fulfill(status=403,json={'code':'invite','requestId':'1909db42-7522-4a74-bdde-dfda86122d3a'})
         else:
-            route.fulfill(json={'answer':REPLY} if len(sent)==1 else {'code':'unavailable'},status=200 if len(sent)==1 else 503)
+            accepted=len(sent) in (1,5)
+            answer={**REPLY,'kind':'web'} if len(sent)==5 else REPLY
+            route.fulfill(json={'answer':answer} if accepted else {'code':'unavailable'},status=200 if accepted else 503)
     p.route('**/api/ai/chat',chat)
     p.goto(BASE+'/chira-ai.html')
     expect(p.locator('#ai-service')).to_have_text('Piloto autorizado')
@@ -137,6 +142,29 @@ with sync_playwright() as pw:
     p.get_by_role('button',name='Verificar prueba').click()
     expect(a).to_contain_text('Cloudflare rechazó la clave privada')
     expect(a).to_contain_text('Referencia de la solicitud: 1909db42-7522-4a74-bdde-dfda86122d3a')
+    p.get_by_text('Opciones',exact=True).click()
+    p.locator('#ai-invite').fill('corta')
+    p.get_by_text('Opciones',exact=True).click()
+    question='¿Quién es el presidente del Perú? Cita una fuente oficial'
+    a=ask(p,question)
+    expect(a).to_contain_text('Introduce la invitación completa')
+    expect(p.locator('#ai-invite')).to_be_focused()
+    expect(p.get_by_role('button',name='Verificar prueba')).to_be_hidden()
+    assert len(sent)==3
+    p.locator('#ai-invite').fill('fixture-outdated-invite-abcdefghijk')
+    a.get_by_role('button',name='Volver a intentar').click()
+    p.get_by_role('button',name='Verificar prueba').click()
+    expect(a).to_contain_text('Preview no aceptó ese código')
+    expect(a).to_contain_text('Referencia de la solicitud: 1909db42-7522-4a74-bdde-dfda86122d3a')
+    expect(p.locator('#ai-notice')).to_contain_text('Revisa el código del piloto')
+    expect(p.locator('#ai-invite')).to_be_focused()
+    expect(p.locator('#ai-invite')).to_have_attribute('aria-invalid','true')
+    p.locator('#ai-invite').fill(KEY)
+    expect(p.locator('#ai-invite')).not_to_have_attribute('aria-invalid','true')
+    a.get_by_role('button',name='Volver a intentar').click()
+    p.get_by_role('button',name='Verificar prueba').click()
+    expect(a).to_contain_text('Respuesta con fuentes web')
+    assert sent[-1]['message']==question
     ask(p,'¿Cómo prevengo el dengue?')
     expect(p.get_by_role('button',name='Verificar prueba')).to_be_visible()
     p.get_by_role('button',name='Detener').click()

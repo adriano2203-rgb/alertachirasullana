@@ -1,6 +1,6 @@
 # Configuración del piloto en Cloudflare Pages
 
-En la rama de Preview, los bindings `AI` y `CHIRA_AI_QUOTA`, el hostname y los ajustes públicos se declaran en `wrangler.toml`. El dashboard los muestra como solo lectura. En **Settings → Preview → Variables and secrets**, guarda únicamente los tres valores privados como **Secret**. Después de guardarlos, vuelve a desplegar esta rama. No copies secretos al repositorio ni alteres Production.
+En la rama de Preview, los bindings `AI` y `CHIRA_AI_QUOTA`, el hostname y los ajustes públicos se declaran en `wrangler.toml`. El dashboard los muestra como solo lectura. En **Settings → Preview → Variables and secrets**, guarda los valores privados como **Secret**. Después de guardarlos, vuelve a desplegar esta rama. No copies secretos al repositorio ni alteres Production.
 
 1. Mantén el proyecto actual de Pages. Confirma `npm run build`, directorio `dist` y plan gratuito. Usa Preview como entorno. El host de la rama permite repetir pruebas sin cambiar de URL al hacer push.
 2. En la configuración del proyecto, añade un binding de Workers AI llamado **AI** para Preview. Crea una base D1 exclusiva para Chira AI y ejecuta el contenido de `server/chira-ai/quota.sql` en su consola. Vincúlala con el nombre **CHIRA_AI_QUOTA**. Usa otra base si en el futuro se configura Production.
@@ -15,7 +15,7 @@ En la rama de Preview, los bindings `AI` y `CHIRA_AI_QUOTA`, el hostname y los a
 | CHIRA_AI_PAUSE | `false` en funcionamiento y `true` para pausa |
 | CHIRA_AI_MODEL | `@cf/google/gemma-4-26b-a4b-it` |
 | CHIRA_AI_DAILY_BUDGET | `1600` Neuronas estimadas inicialmente |
-| CHIRA_AI_PILOT_KEY | Secreto de invitación, entre 32 y 128 caracteres alfanuméricos, guion o subrayado |
+| CHIRA_AI_PILOT_KEY_NEXT | Invitación vigente de Preview mientras `CHIRA_AI_PILOT_USE_NEXT=true`. Usa entre 32 y 128 caracteres alfanuméricos, guion o subrayado |
 | CHIRA_AI_HASH_KEY | Secreto independiente para HMAC, mismo formato |
 
 5. Redespliega Preview. Abre `/api/ai/status` y confirma la fase y `generative`. Ese estado comprueba la configuración, no que el modelo haya respondido. En Chira AI, abre Opciones, ingresa la invitación, autoriza el procesamiento y completa Turnstile. Empieza con los casos sintéticos `prevencion-08` y `prevencion-06` de `tests/fixtures/chira-ai-evaluation.json`. Confirma `answer.mode === "generative"` en la API, comprueba que cada cita respalde su frase y coteja la latencia y el resultado `accepted` en D1. Una respuesta documental no cuenta como inferencia. Registra textos sintéticos solamente en la evaluación.
@@ -37,3 +37,5 @@ Abre los registros en vivo de Functions para el despliegue de Preview antes de r
 Para una prueba de aceptación, abre la URL estable de Preview, usa tu invitación vigente, autoriza Workers AI, activa «Buscar en internet» y pregunta «¿Quién es el presidente del Perú? Cita una fuente oficial». El flujo exitoso registra `turnstile: accepted`, `web: sources` y `generation: accepted`. Verifica además que el texto respalde el nombre con una cita pertinente de Presidencia, porque la existencia de una cita por sí sola no confirma la respuesta. Al compartir un fallo basta la referencia y la línea filtrada, sin cabeceras, credenciales ni cuerpos de la petición.
 
 [Registros de Cloudflare Pages Functions](https://developers.cloudflare.com/pages/functions/debugging-and-logging/).
+
+Si aparece un rechazo de invitación, el servidor se detuvo antes de Siteverify, Tavily y la reserva de cuota. Usa la invitación correspondiente a `CHIRA_AI_PILOT_KEY_NEXT`. Si perdiste el valor, guarda uno nuevo como secreto del mismo nombre en **Settings → Preview → Variables and secrets** y redespliega la rama de Preview. Guarda la invitación nueva en tu gestor de contraseñas y úsala en el campo «Código de acceso al piloto» dentro de Opciones.
