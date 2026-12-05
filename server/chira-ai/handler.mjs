@@ -72,17 +72,31 @@ async function hasPilotKey(request,secret){
   return different===0;
 }
 
-async function verifiedHuman(fetcher,env,token,host,ip){
-  const result=await fetcher('https://challenges.cloudflare.com/turnstile/v0/siteverify',{
-    method:'POST',headers:{'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.timeout(4500),
-    body:JSON.stringify({secret:env.CHIRA_AI_TURNSTILE_SECRET,response:token,...(ip?{remoteip:ip}:{})}),
+async function verifiedHuman(fetcher,env,token,host,signal){
+  const body=new URLSearchParams({
+    secret:env.CHIRA_AI_TURNSTILE_SECRET.trim(),response:token,idempotency_key:crypto.randomUUID(),
   });
-  if(!result.ok)throw Error('Verification unavailable');
-  const proof=await result.json();
-  return proof.success===true&&proof.hostname===host&&proof.action===captchaAction;
+  for(let attempt=0;attempt<2&&!signal.aborted;attempt++){
+    try{
+      const result=await fetcher('https://challenges.cloudflare.com/turnstile/v0/siteverify',{
+        method:'POST',body,redirect:'error',credentials:'omit',
+        signal:AbortSignal.any([signal,AbortSignal.timeout(7000)]),
+      });
+      const proof=await result.json();
+      const codes=Array.isArray(proof?.['error-codes'])?proof['error-codes']:[];
+      if(codes.some(code=>code==='invalid-input-secret'||code==='missing-input-secret'))return 'captcha-config';
+      if(result.ok&&proof?.success===true)
+        return proof.hostname===host&&proof.action===captchaAction?null:'captcha-mismatch';
+      if(codes.includes('timeout-or-duplicate'))return 'captcha-expired';
+      if(result.status<500&&result.status!==429&&!codes.includes('internal-error'))return 'captcha';
+    }catch{
+      // Retry only transport/provider failures and reuse this validation's idempotency key.
+    }
+  }
+  return 'captcha-unavailable';
 }
 
-export async function handleAI({request,env,waitUntil=()=>{}},{fetcher=fetch,now=Date.now}={}){
+export async function handleAI({request,env,waitUntil=()=>{}},{fetcher=(...args)=>globalThis.fetch(...args),now=Date.now}={}){
   const url=new URL(request.url);
   const route=url.pathname.replace(/\/$/,'').split('/').at(-1);
   const id=crypto.randomUUID();
@@ -104,10 +118,11 @@ export async function handleAI({request,env,waitUntil=()=>{}},{fetcher=fetch,now
   const guard=assess(input.message);
   if(guard)return response({requestId:id,answer:decision(guard,input.language)});
   const trustedIP=request.headers.get('CF-Connecting-IP')??'unknown';
-  try{
-    if(!await verifiedHuman(fetcher,env,input.turnstile,url.hostname,trustedIP==='unknown'?null:trustedIP))
-      return fail(id,403,'captcha');
-  }catch{return fail(id,503,'captcha-unavailable');}
+  const verification=await verifiedHuman(fetcher,env,input.turnstile,url.hostname,request.signal);
+  if(verification){
+    const serviceIssue=verification==='captcha-config'||verification==='captcha-unavailable';
+    return fail(id,serviceIssue?503:403,verification);
+  }
 
   const started=now();
   const db=env.CHIRA_AI_QUOTA;

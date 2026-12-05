@@ -13,7 +13,10 @@ const route='./api/ai/';
 const reasons={
   'web-unavailable':'El buscador web no respondió. No se usaron documentos locales en su lugar.',
   'web-off':'No se pudo activar la búsqueda web en esta sesión. Recarga la vista previa.',
-  'captcha-unavailable':'Cloudflare no pudo verificar la consulta con Turnstile.',
+  'captcha-unavailable':'El servidor no pudo contactar con Turnstile. No se realizó la búsqueda.',
+  'captcha-config':'Cloudflare rechazó la clave privada de este widget de Turnstile.',
+  'captcha-mismatch':'La verificación no corresponde a esta dirección o a esta acción.',
+  'captcha-expired':'La verificación caducó o ya se usó. Vuelve a intentar una vez.',
   origin:'El servidor rechazó el origen de la consulta. Abre directamente la vista previa.',
   method:'La ruta de consulta no aceptó la solicitud. Recarga la vista previa.',
   'request-invalid':'El servidor rechazó el formato de la consulta.',
@@ -224,7 +227,7 @@ async function backend(input,signal,webRequested){
   try{
     const result=await fetch(route+'chat',{method:'POST',headers:{'Content-Type':'application/json',
       ...(settings.invite?{'X-Chira-Pilot':invite}:{})},body:JSON.stringify({...input,web:webRequested,turnstile:token,session}),
-      signal:AbortSignal.any([signal,AbortSignal.timeout(36000)]),credentials:'omit',cache:'no-store'});
+      signal:AbortSignal.any([signal,AbortSignal.timeout(46000)]),credentials:'omit',cache:'no-store'});
     const data=await result.json();
     return result.ok?data:{reason:data.code==='invalid'?'request-invalid':(data.code??'request-failed')};
   }catch{return {reason:'unavailable'};}

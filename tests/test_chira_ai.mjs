@@ -96,7 +96,7 @@ env.AI={run:async(model,config)=>{
     usage:{prompt_tokens:70,completion_tokens:20}};
 }};
 let turnstile=true;
-let searches=0;
+let searches=0,verifyCase='',verifyIds=[];
 const mocked=async (url,options)=>{
   if(url==='https://api.tavily.com/search'){
     searches++;
@@ -115,6 +115,14 @@ const mocked=async (url,options)=>{
     ]});
   }
   assert.equal(url,'https://challenges.cloudflare.com/turnstile/v0/siteverify');
+  assert.equal(options.body.get('response'),'test-token');
+  assert.equal(options.body.has('remoteip'),false);
+  if(verifyCase){
+    verifyIds.push(options.body.get('idempotency_key'));
+    if(verifyCase==='secret')return Response.json({success:false,'error-codes':['invalid-input-secret']},{status:400});
+    if(verifyCase==='retry'&&verifyIds.length===1)return Response.json({success:false,'error-codes':['internal-error']},{status:503});
+    if(verifyCase==='host')return Response.json({success:true,hostname:'other.invalid',action:'chira_ai_chat'});
+  }
   return Response.json({success:turnstile,hostname:'test.chira.invalid',action:'chira_ai_chat'});
 };
 async function dispatch(endpoint,body,changes={}){
@@ -156,6 +164,19 @@ const capped=await (await dispatch('/api/ai/chat',input,{env:{CHIRA_AI_DAILY_BUD
 assert.equal(capped.reason,'quota');
 assert.equal(capped.answer.mode,'documental');
 assert.equal(invokes,1);
+verifyCase='secret';
+assert.equal((await (await dispatch('/api/ai/chat',input)).json()).code,'captcha-config');
+assert.equal(verifyIds.length,1);
+verifyCase='host';
+assert.equal((await (await dispatch('/api/ai/chat',input)).json()).code,'captcha-mismatch');
+verifyIds=[];
+verifyCase='retry';
+const retried=await (await dispatch('/api/ai/chat',input)).json();
+assert.equal(retried.answer.mode,'generative');
+assert.equal(verifyIds.length,2);
+assert.ok(verifyIds[0]);
+assert.equal(verifyIds[0],verifyIds[1]);
+verifyCase='';
 const configuredWeb={CHIRA_AI_PHASE:'private',CHIRA_AI_WEB_ENABLED:'true',TAVILY_API_KEY:'fixture-key-not-for-production'};
 const questionWeb={...input,web:true,message:'¿Qué publicó la feria escolar?',history:['Esta frase nunca debe enviarse al buscador']};
 const disabledWeb=await (await dispatch('/api/ai/chat',questionWeb)).json();
